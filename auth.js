@@ -88,13 +88,16 @@
     function sessionFromResponse(data) {
       var expiresAt = data.expires_at ||
         (data.expires_in ? nowSeconds() + data.expires_in : null);
+      var meta = (data.user && data.user.user_metadata) || {};
       return {
         accessToken: data.access_token,
         refreshToken: data.refresh_token,
         expiresAt: expiresAt, // epoch seconds, may be null
         tokenType: data.token_type || "bearer",
         user: data.user
-          ? { id: data.user.id || null, email: data.user.email || null }
+          ? { id: data.user.id || null, email: data.user.email || null,
+              name: meta.full_name || meta.name || meta.user_name || null,
+              userName: meta.user_name || null }
           : null
       };
     }
@@ -219,6 +222,108 @@
       });
     }
 
+    /* ---- GitHub OAuth (sign-in and repo connection) ----
+       The provider token lives only in this browser under a techx.*
+       key. It is never part of the devdeck.* sync snapshot, so it is
+       never uploaded with the user's workspace data. */
+    var PROVIDER_TOKEN_KEY = "techx.github.token.v1";
+    var OAUTH_INTENT_KEY = "techx.github.intent.v1";
+
+    function storeProviderToken(token) {
+      if (!storage) return;
+      try {
+        if (token) storage.setItem(PROVIDER_TOKEN_KEY, String(token));
+        else storage.removeItem(PROVIDER_TOKEN_KEY);
+      } catch (e) {}
+    }
+    function getProviderToken() {
+      if (!storage) return null;
+      try { return storage.getItem(PROVIDER_TOKEN_KEY) || null; }
+      catch (e) { return null; }
+    }
+    function clearProviderToken() { storeProviderToken(null); }
+
+    function githubOAuthUrl(redirectTo, scopes) {
+      var url = baseUrl + "/auth/v1/authorize?provider=github" +
+        "&redirect_to=" + encodeURIComponent(redirectTo);
+      if (scopes) url += "&scopes=" + encodeURIComponent(scopes);
+      return url;
+    }
+
+    // Starts the redirect. intent: "login" | "connect".
+    function signInWithGitHub(redirectTo, intent, navigate) {
+      try {
+        if (storage) storage.setItem(OAUTH_INTENT_KEY, intent || "login");
+      } catch (e) {}
+      var scopes = intent === "connect" ? "repo" : null;
+      var url = githubOAuthUrl(redirectTo, scopes);
+      if (navigate) { navigate(url); return url; }
+      if (typeof global.location !== "undefined") global.location.href = url;
+      return url;
+    }
+
+    function parseHashParams(hash) {
+      var out = {};
+      String(hash || "").replace(/^#/, "").split("&").forEach(function (pair) {
+        if (!pair) return;
+        var i = pair.indexOf("=");
+        var k = decodeURIComponent(i === -1 ? pair : pair.slice(0, i));
+        out[k] = i === -1 ? "" : decodeURIComponent(pair.slice(i + 1).replace(/\+/g, " "));
+      });
+      return out;
+    }
+
+    // On return from GitHub, the account service redirects back with
+    // the session in the URL hash. Consume it exactly like an OTP
+    // session, keep any provider token locally, and report the intent.
+    // Resolves null when the hash carries no OAuth result.
+    function consumeOAuthReturn(hash) {
+      var params = parseHashParams(
+        hash !== undefined ? hash :
+        (typeof global.location !== "undefined" ? global.location.hash : ""));
+      var intent = null;
+      try {
+        if (storage) {
+          intent = storage.getItem(OAUTH_INTENT_KEY);
+          storage.removeItem(OAUTH_INTENT_KEY);
+        }
+      } catch (e) {}
+      if (params.error || params.error_description) {
+        return Promise.resolve({ error: params.error_description || params.error,
+                                 intent: intent });
+      }
+      if (!params.access_token || !params.refresh_token) {
+        return Promise.resolve(null);
+      }
+      if (params.provider_token) storeProviderToken(params.provider_token);
+      var session = sessionFromResponse({
+        access_token: params.access_token,
+        refresh_token: params.refresh_token,
+        expires_in: params.expires_in ? Number(params.expires_in) : null,
+        expires_at: params.expires_at ? Number(params.expires_at) : null,
+        token_type: params.token_type || "bearer",
+        user: null
+      });
+      storeSession(session);
+      // Fill in the user (id, email, GitHub name) from the account service.
+      return request("/auth/v1/user", {
+        method: "GET", bearer: session.accessToken
+      }, "user").then(function (user) {
+        var meta = (user && user.user_metadata) || {};
+        session.user = {
+          id: user.id || null, email: user.email || null,
+          name: meta.full_name || meta.name || meta.user_name || null,
+          userName: meta.user_name || null
+        };
+        storeSession(session);
+        return { session: session, intent: intent,
+                 providerToken: params.provider_token || null };
+      }, function () {
+        return { session: session, intent: intent,
+                 providerToken: params.provider_token || null };
+      });
+    }
+
     function getSession() {
       return readStoredSession();
     }
@@ -268,6 +373,7 @@
       Object.keys(dataSyncs).forEach(function (app) {
         try { dataSyncs[app].stop(); } catch (e) {}
       });
+      clearProviderToken();
       storeSession(null); // local sign-out always succeeds
       if (!session || !session.accessToken) {
         return Promise.resolve({ remoteOk: false });
@@ -411,6 +517,7 @@
         key.indexOf("techx.auth.") === 0 ||
         key.indexOf("techx.guest.") === 0 ||
         key.indexOf("techx.profile.") === 0 ||
+        key.indexOf("techx.github.") === 0 ||
         key.indexOf("techx.sync.") === 0;
     }
 
@@ -779,6 +886,11 @@
     return {
       sendOtp: sendOtp,
       verifyOtp: verifyOtp,
+      signInWithGitHub: signInWithGitHub,
+      githubOAuthUrl: githubOAuthUrl,
+      consumeOAuthReturn: consumeOAuthReturn,
+      getProviderToken: getProviderToken,
+      clearProviderToken: clearProviderToken,
       getSession: getSession,
       getValidSession: getValidSession,
       refreshSession: refreshSession,

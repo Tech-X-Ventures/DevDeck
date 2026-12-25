@@ -5,7 +5,8 @@ Ship and run all your products from one place.
 
 DevDeck is a complete dashboard for solo developers: projects, launches,
 releases, feedback, and insights in a single app with one login. Sign in
-with a 6-digit code emailed to you — no password. Your workspace is
+with a 6-digit code emailed to you — no password. GitHub sign-in is
+coming soon. Your workspace is
 private and follows your account, so signing in again brings your
 projects and data back.
 
@@ -25,8 +26,9 @@ Every new user starts with a completely fresh, empty workspace.
 
 ## Status
 
-Live. Email sign-in, private workspaces, projects, launch checklist,
-releases, feedback and Insights work today. Coming soon: Google and
-GitHub sign-in, publishing releases straight to GitHub, download counts
-and live-site checks. Until GitHub publishing arrives, launches are
-recorded in your workspace only and nothing is sent to GitHub.
+Live — v1.0.0. Email sign-in, private workspaces, projects, launch
+checklist, releases recorded in your workspace, feedback and Insights
+work today. Coming soon: GitHub sign-in, real GitHub connection and
+publishing, Google sign-in, download counts and live-site checks.
+Until GitHub publishing launches, nothing is published to GitHub from
+DevDeck.
