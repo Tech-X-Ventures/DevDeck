@@ -1,11 +1,13 @@
 # DevDeck
+**Live link** - https://tech-x-ventures.github.io/DevDeck/
 
 Ship and run all your products from one place.
 
 DevDeck is a complete dashboard for solo developers: projects, launches,
-releases, feedback, and insights in a single app with one login. Connect
-GitHub first, link a repository to each product, and publish releases
-straight to the repo from the Launch tab.
+releases, feedback, and insights in a single app with one login. Sign in
+with a 6-digit code emailed to you — no password. Your workspace is
+private and follows your account, so signing in again brings your
+projects and data back.
 
 ## Modules
 
@@ -23,4 +25,8 @@ Every new user starts with a completely fresh, empty workspace.
 
 ## Status
 
-In development. Live link will be added at launch.
+Live. Email sign-in, private workspaces, projects, launch checklist,
+releases, feedback and Insights work today. Coming soon: Google and
+GitHub sign-in, publishing releases straight to GitHub, download counts
+and live-site checks. Until GitHub publishing arrives, launches are
+recorded in your workspace only and nothing is sent to GitHub.
