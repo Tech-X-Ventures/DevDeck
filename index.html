@@ -1,0 +1,3011 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>DevDeck — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --surface:#ffffff; --surface2:#f8f8f8; --hover:#fdf2f3;
+    --line:#e8e8e8; --line2:#d8d8d8;
+    --text:#1c1c1c; --muted:#696969; --faint:#9c9c9c;
+    --red:#e23744; --red-dark:#cb202d; --red-soft:#fdf2f3;
+    --green:#24963f; --green-soft:#eaf6ec; --amber:#b45309; --amber-soft:#fdf6e9;
+    --shadow:0 2px 8px rgba(28,28,28,.08);
+    --shadow-lg:0 12px 32px rgba(28,28,28,.16);
+    --header-bg:rgba(255,255,255,.96);
+  }
+  html[data-theme="dark"]{
+    --bg:#161616; --surface:#212121; --surface2:#2a2a2a; --hover:#2e2123;
+    --line:#333333; --line2:#444444;
+    --text:#f5f5f5; --muted:#b5b5b5; --faint:#8a8a8a;
+    --red:#f04b57; --red-dark:#e23744; --red-soft:#332024;
+    --green:#3fb85c; --green-soft:#1d2f21; --amber:#f0b35e; --amber-soft:#33291a;
+    --shadow:0 2px 10px rgba(0,0,0,.35);
+    --shadow-lg:0 14px 36px rgba(0,0,0,.55);
+    --header-bg:rgba(22,22,22,.96);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit}
+  a{color:var(--red);text-decoration:none;font-weight:600}
+  a:hover{text-decoration:underline}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+  :focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px 72px}
+
+  /* ---------- Header (Zomato-style) ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;background:var(--header-bg);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-in{
+    max-width:1100px;margin:0 auto;padding:14px 20px;
+    display:flex;align-items:center;gap:18px;
+  }
+  .wordmark{
+    font-size:30px;font-weight:800;font-style:italic;letter-spacing:-.03em;
+    color:var(--red);line-height:1;white-space:nowrap;
+  }
+  .proto-tag{
+    font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line2);border-radius:99px;
+    padding:2px 8px;white-space:nowrap;margin-left:-8px;
+  }
+  .search{position:relative;flex:1;max-width:560px}
+  .search input{
+    width:100%;height:48px;border:1px solid var(--line);background:var(--surface);
+    color:var(--text);border-radius:12px;padding:0 16px 0 46px;font-size:15px;
+    outline:none;box-shadow:var(--shadow);
+  }
+  .search input::placeholder{color:var(--faint)}
+  .search input:focus{border-color:var(--red)}
+  .search>svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--red)}
+  .iconbtn{
+    width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);color:var(--muted);display:grid;place-items:center;flex:none;padding:0;
+  }
+  .iconbtn:hover{color:var(--red);border-color:var(--red)}
+  .iconbtn svg{width:18px;height:18px}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;flex:none;background:var(--red);color:#fff;
+    font-size:16px;font-weight:800;display:grid;place-items:center;
+  }
+  .head-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+
+  /* ---------- Category tiles ---------- */
+  .cats{
+    display:flex;gap:8px;overflow-x:auto;padding:20px 2px 6px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .cats::-webkit-scrollbar{display:none}
+  .cat{
+    flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;
+    background:none;border:0;color:var(--text);padding:6px 10px;border-radius:16px;min-width:86px;
+  }
+  .cat .disc{
+    width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+    background:var(--surface2);border:2px solid transparent;color:var(--muted);
+    transition:border-color .15s,color .15s,background .15s;
+  }
+  .cat .disc svg{width:27px;height:27px}
+  .cat .clabel{font-size:13.5px;font-weight:700;line-height:1.2}
+  .cat .csub{font-size:10.5px;font-weight:600;color:var(--faint);line-height:1.2;margin-top:-5px}
+  .cat:hover .disc{border-color:var(--line2)}
+  .cat.active{color:var(--red)}
+  .cat.active .disc{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+  /* ---------- Insights ---------- */
+  .ins-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .ins-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+  .ins-head{display:flex;align-items:flex-start;gap:12px}
+  .ins-head .plogo{width:44px;height:44px}
+  .ins-name{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+  .ins-desc{font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px}
+  .ins-pills{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 4px}
+  .ins-check{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .ins-check .bar{flex:1}
+  .ins-check .num{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:13px;white-space:nowrap}
+  .ins-pending{font-size:12.5px;color:var(--amber);font-weight:600;margin-top:7px;line-height:1.5}
+  .ins-pending.done{color:var(--green)}
+  .ins-rows{margin-top:14px;border-top:1px dashed var(--line2)}
+  .ins-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:baseline}
+  .ins-row:last-child{border-bottom:0;padding-bottom:2px}
+  .ins-row .k{color:var(--faint);font-weight:600;width:118px;flex:none}
+  .ins-row .v{font-weight:600;min-width:0;overflow-wrap:anywhere;line-height:1.5}
+  .ins-actions{display:flex;gap:9px;margin-top:16px}
+  .ins-actions .btn{flex:1;justify-content:center;min-height:44px}
+  .bar-row{display:grid;grid-template-columns:128px 1fr 82px;gap:12px;align-items:center;padding:9px 0}
+  .bar-row .bl{font-size:13.5px;font-weight:700;line-height:1.35}
+  .bar-row .bv{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:600;color:var(--muted);text-align:right;white-space:nowrap}
+  .bar i.green{background:var(--green)}
+  .chart-pad{padding:8px 18px 16px}
+  .metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .metric-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+  .metric-card .mk{font-size:12px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+  .metric-card .mv{font-size:20px;font-weight:800;margin:6px 0;line-height:1.3}
+  .metric-card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.65}
+  @media (max-width:900px){.metric-grid{grid-template-columns:1fr}}
+  @media (max-width:720px){
+    .ins-grid{grid-template-columns:1fr}
+    .bar-row{grid-template-columns:104px 1fr 72px;gap:9px}
+    .ins-row .k{width:104px}
+  }
+
+  .view{display:none}
+  .view.active{display:block}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+  /* ---------- Headings & buttons ---------- */
+  .secttl{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:34px 0 4px;line-height:1.2}
+  .secsub{font-size:14.5px;color:var(--muted);margin:0 0 18px;line-height:1.6;max-width:660px}
+  .sec-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+  .sec-head .spacer{margin-left:auto}
+  .btn{
+    border:1.5px solid var(--line2);background:var(--surface);color:var(--text);
+    border-radius:10px;padding:0 16px;height:40px;font-size:14px;font-weight:700;
+    display:inline-flex;align-items:center;gap:7px;text-decoration:none;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--red);color:var(--red)}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.primary:hover{background:var(--red-dark);color:#fff}
+  .btn.small{height:34px;padding:0 13px;font-size:13px;border-radius:9px}
+  .tag{
+    font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;
+    border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:var(--surface2);
+  }
+  .tag.red{color:var(--red);background:var(--red-soft);border-color:transparent}
+
+  /* ---------- Summary strip ---------- */
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 6px}
+  .summary .cell{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:16px 18px;box-shadow:var(--shadow);
+  }
+  .summary .k{font-size:12px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+  .summary .v{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:3px 0 2px;line-height:1.15}
+  .summary .v .accent{color:var(--red)}
+  .summary .d{font-size:12.5px;color:var(--muted);line-height:1.5}
+
+  /* ---------- Product cards (restaurant-style) ---------- */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  .pcard{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    overflow:hidden;box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%;
+    padding:0;color:inherit;font:inherit;display:block;
+    transition:box-shadow .18s ease,transform .18s ease;
+  }
+  .pcard:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+  .pcard .visual{position:relative;height:150px;overflow:hidden}
+  .pcard .visual svg.art{position:absolute;inset:0;width:100%;height:100%}
+  .live-pill{
+    position:absolute;top:12px;right:12px;z-index:2;
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--green);color:#fff;font-size:12.5px;font-weight:800;
+    border-radius:7px;padding:3px 9px;line-height:1.35;
+  }
+  .live-pill .dot{width:6px;height:6px;border-radius:50%;background:#fff}
+  .ver-pill{
+    position:absolute;left:12px;bottom:12px;z-index:2;
+    background:rgba(28,28,28,.82);color:#fff;font-family:"JetBrains Mono",monospace;
+    font-size:12px;font-weight:600;border-radius:7px;padding:3px 9px;
+  }
+  .pcard .body{padding:16px 18px 18px}
+  .pcard .pname{font-size:19px;font-weight:800;letter-spacing:-.015em;line-height:1.25}
+  .pcard .pdesc{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.5;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pcard .meta{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    border-top:1px dashed var(--line2);margin-top:14px;padding-top:13px;
+    font-size:13px;color:var(--muted);font-weight:600;
+  }
+  .pcard .meta .sep{color:var(--line2)}
+  .checkchip{
+    display:inline-flex;align-items:center;gap:6px;background:var(--surface2);
+    border:1px solid var(--line);border-radius:99px;padding:3px 10px 3px 8px;
+    font-size:12.5px;font-weight:700;color:var(--text);
+  }
+  .checkchip svg{width:13px;height:13px;color:var(--red)}
+  .checkchip .num{font-family:"JetBrains Mono",monospace;font-weight:600}
+  .pcard .activity{margin-left:auto;color:var(--faint);font-size:12.5px;font-weight:600;text-align:right}
+  .card-actions{display:flex;gap:10px;margin-top:15px}
+  .card-actions .btn{flex:1;justify-content:center;min-height:44px}
+  .btn .bic{width:17px;height:17px;flex:none}
+
+  /* ---------- Panels & lists ---------- */
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .panelhead{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;flex-wrap:wrap}
+  .panelhead h2,.panelhead h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .panelhead .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .split{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:start}
+  .stack{display:grid;gap:22px}
+  .listrow{display:flex;gap:13px;padding:14px 18px;border-top:1px solid var(--line);align-items:flex-start}
+  .listrow .ic{flex:none;margin-top:1px;color:var(--amber);background:var(--amber-soft);
+    width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
+  .listrow .ic svg{width:16px;height:16px}
+  .listrow .t{font-size:14.5px;font-weight:700;line-height:1.45}
+  .listrow .s{font-size:13px;color:var(--muted);line-height:1.55;margin-top:2px}
+  .listrow .right{margin-left:auto;flex:none;align-self:center}
+  .plogo{
+    width:40px;height:40px;border-radius:12px;flex:none;color:#fff;
+    font-weight:800;font-size:16px;display:grid;place-items:center;
+  }
+  .status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .status .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+  .status.live{color:var(--green)} .status.live .dot{background:var(--green)}
+  .status.pending{color:var(--amber)} .status.pending .dot{background:var(--amber)}
+  .empty{padding:34px 22px;text-align:center}
+  .empty .big{font-size:16px;font-weight:800;margin-bottom:5px}
+  .empty p{margin:0 auto;max-width:430px;font-size:13.5px;color:var(--muted);line-height:1.65}
+
+  .phaserow{display:grid;grid-template-columns:92px 190px 1fr auto;gap:16px;
+    padding:15px 18px;border-top:1px solid var(--line);align-items:baseline}
+  .phaserow:first-child{border-top:0}
+  .phaserow .pn{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;color:var(--red)}
+  .phaserow h4{margin:0;font-size:15px;font-weight:800}
+  .phaserow p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.6}
+
+  /* ---------- Launch ---------- */
+  .chips{display:flex;gap:9px;flex-wrap:wrap;margin:4px 0 20px}
+  .chip{
+    border:1.5px solid var(--line2);background:var(--surface);color:var(--text);
+    border-radius:99px;padding:8px 17px;font-size:14px;font-weight:700;min-height:40px;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .chip:hover{border-color:var(--red);color:var(--red)}
+  .chip.active{background:var(--red);border-color:var(--red);color:#fff}
+  .chip .cdot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .chip.active .cdot{background:#fff}
+  .bar{height:7px;border-radius:99px;background:var(--surface2);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .25s ease}
+  .checkrow{
+    display:flex;align-items:center;gap:13px;padding:13px 18px;width:100%;
+    border:0;border-top:1px solid var(--line);background:none;text-align:left;color:inherit;min-height:54px;
+  }
+  .checkrow:hover{background:var(--hover)}
+  .box{
+    width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);
+    display:grid;place-items:center;flex:none;color:#fff;background:var(--surface);
+  }
+  .checkrow.done .box{background:var(--red);border-color:var(--red)}
+  .box svg{width:13px;height:13px;opacity:0}
+  .checkrow.done .box svg{opacity:1}
+  .checkrow .ct{font-size:14.5px;font-weight:700;display:block;line-height:1.35}
+  .checkrow.done .ct{color:var(--muted)}
+  .checkrow .cs{font-size:12.5px;color:var(--faint);display:block;line-height:1.45}
+  .checkrow .st{margin-left:auto;flex:none}
+  .relcard{display:flex;gap:14px;padding:15px 18px;border-top:1px solid var(--line);align-items:flex-start}
+  .relver{
+    font-family:"JetBrains Mono",monospace;font-weight:600;font-size:12.5px;flex:none;
+    background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:4px 9px;margin-top:1px;
+  }
+  .relcard .note{font-size:13.5px;color:var(--muted);line-height:1.65;min-width:0}
+  .relcard .st{margin-left:auto;flex:none;padding-top:3px}
+
+  /* ---------- Drawer / modal / toast ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(28,28,28,.5);opacity:0;pointer-events:none;transition:opacity .18s;z-index:40}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{
+    display:none;position:fixed;top:0;right:0;height:100dvh;width:min(420px,94vw);
+    background:var(--surface);z-index:50;overflow-y:auto;
+    padding:20px 20px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    box-shadow:var(--shadow-lg);border-radius:20px 0 0 20px;
+  }
+  .drawer.on{display:block}
+  .drawer .dhead{display:flex;align-items:flex-start;gap:13px}
+  .drawer .plogo{width:52px;height:52px;border-radius:14px;font-size:21px}
+  .drawer h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.015em;line-height:1.25}
+  .drawer .dsub{color:var(--muted);font-size:13.5px;line-height:1.55;margin-top:3px}
+  .kv{margin:20px 0 4px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .kv .row{display:flex;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid var(--line);font-size:13.5px}
+  .kv .row:last-child{border-bottom:0}
+  .kv .k{color:var(--faint);font-weight:600;width:132px;flex:none}
+  .kv .v{font-weight:700;min-width:0}
+  .drawer h3{font-size:15px;font-weight:800;margin:24px 0 4px}
+  .linkrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+  .linkrow:last-child{border-bottom:0}
+  .linkrow .val{margin-left:auto;color:var(--muted);font-size:13px;font-weight:600;text-align:right}
+  .modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px;background:rgba(28,28,28,.5)}
+  .modal.on{display:grid}
+  .modal .sheet{
+    background:var(--surface);border-radius:18px;padding:24px;width:min(440px,100%);
+    max-height:90dvh;overflow-y:auto;box-shadow:var(--shadow-lg);
+  }
+  .modal h2{margin:0 0 5px;font-size:20px;font-weight:800;letter-spacing:-.015em}
+  .modal .msub{color:var(--muted);font-size:13.5px;margin:0 0 18px;line-height:1.6}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+  .field input,.field select,.field textarea{
+    width:100%;border:1.5px solid var(--line2);background:var(--surface);color:var(--text);
+    border-radius:11px;padding:10px 13px;font-size:14.5px;outline:none;min-height:44px;
+  }
+  .field textarea{min-height:76px;resize:vertical}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red)}
+  .modal .mfoot{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;
+    background:#1c1c1c;color:#fff;padding:12px 19px;border-radius:12px;
+    font-size:13.5px;font-weight:600;z-index:80;transition:transform .2s ease,opacity .2s ease;
+    max-width:min(92vw,560px);text-align:center;box-shadow:var(--shadow-lg);line-height:1.5;
+  }
+  html[data-theme="dark"] .toast{background:#f5f5f5;color:#1c1c1c}
+  .toast.on{transform:translate(-50%,0);opacity:1}
+
+  /* ---------- Preview / Test / Launch ---------- */
+  .modal .sheet.wide{width:min(560px,100%)}
+  .pv-visual{position:relative;height:140px;border-radius:14px;overflow:hidden;margin-bottom:18px}
+  .pv-visual svg.art{position:absolute;inset:0;width:100%;height:100%}
+  .pv-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .pv-head h2{flex:1;min-width:180px}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;border-radius:7px;padding:3px 9px;line-height:1.4;white-space:nowrap}
+  .pill.green{background:var(--green);color:#fff}
+  .pill.amber{background:var(--amber-soft);color:var(--amber)}
+  .pill.gray{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+  .pill.red{background:var(--red);color:#fff}
+  .pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:16px 0}
+  .pv-cell{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .pv-cell .k{font-size:11.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+  .pv-cell .v{font-size:15px;font-weight:800;margin-top:3px;line-height:1.4}
+  .pv-cell .v .mono{font-size:14px}
+  .notice{display:flex;gap:11px;border-radius:12px;padding:13px 15px;font-size:13.5px;line-height:1.6;margin:14px 0}
+  .notice.amber{background:var(--amber-soft);color:var(--text)}
+  .notice.gray{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+  .notice svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--amber)}
+  .notice.gray svg{color:var(--faint)}
+  .notice b{font-weight:800}
+  .addlink{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
+  .addlink input{flex:1;min-width:200px;border:1.5px solid var(--line2);background:var(--surface);color:var(--text);border-radius:11px;padding:10px 13px;font-size:14px;outline:none;min-height:44px}
+  .addlink input:focus{border-color:var(--red)}
+  .mfoot.wrap{flex-wrap:wrap}
+  .mfoot.wrap .btn{flex:1;justify-content:center;min-height:44px}
+  .teststeps{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0 6px}
+  .teststep{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
+  .teststep:first-child{border-top:0}
+  .teststep .tic{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--surface2);color:var(--faint);border:1.5px solid var(--line2)}
+  .teststep .tic svg{width:14px;height:14px}
+  .teststep.running .tic{border-color:var(--red);color:var(--red)}
+  .teststep.running .tic svg{animation:spin .8s linear infinite}
+  .teststep.pass .tic{background:var(--green);border-color:var(--green);color:#fff}
+  .teststep.pending .tic{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+  .teststep.notchecked .tic{background:var(--surface2);color:var(--muted)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .teststep .tt{font-size:14.5px;font-weight:800;line-height:1.4}
+  .teststep .ts{font-size:13px;color:var(--muted);line-height:1.55;margin-top:2px}
+  .teststep .tres{margin-left:auto;flex:none;padding-top:2px}
+  .test-summary{font-size:13.5px;color:var(--muted);line-height:1.65;margin:12px 2px 0}
+  .launch-hero{
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:20px 22px;margin-bottom:22px;
+  }
+  .launch-hero .lh-main{flex:1;min-width:220px}
+  .launch-hero h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.015em;line-height:1.3}
+  .launch-hero .lh-sub{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:4px}
+  .launch-hero .lh-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .btn.launch-big{height:52px;padding:0 28px;font-size:16px;border-radius:12px;justify-content:center}
+  .btn.launch-big svg{width:19px;height:19px}
+  .success-ic{width:64px;height:64px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;margin:6px auto 16px}
+  .success-ic svg{width:30px;height:30px}
+  .success-wrap{text-align:center;padding:8px 4px 2px}
+  .success-wrap h2{margin-bottom:6px}
+  .small-note{font-size:12.5px;color:var(--faint);line-height:1.6;margin-top:14px}
+  @media (max-width:720px){
+    .pv-grid{grid-template-columns:1fr 1fr}
+    .launch-hero{padding:18px}
+    .launch-hero .btn.launch-big{flex:1 1 100%;width:100%}
+    .teststep{padding:13px 14px}
+  }
+
+  /* ---------- GitHub connection ---------- */
+  .gh-card{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px 20px;margin:22px 0 4px}
+  .gh-ic{width:52px;height:52px;border-radius:50%;background:#1c1c1c;color:#fff;display:grid;place-items:center;flex:none}
+  html[data-theme="dark"] .gh-ic{background:#f5f5f5;color:#1c1c1c}
+  .gh-ic svg{width:28px;height:28px}
+  .gh-main{flex:1;min-width:210px}
+  .gh-main h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .gh-main p{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .btn.dark{background:#1c1c1c;border-color:#1c1c1c;color:#fff}
+  .btn.dark:hover{background:#333;color:#fff;border-color:#333}
+  html[data-theme="dark"] .btn.dark{background:#f5f5f5;border-color:#f5f5f5;color:#1c1c1c}
+  .btn.dark svg{width:18px;height:18px;flex:none}
+  .repo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 18px}
+  .repo-row .rt{font-size:14.5px;font-weight:800}
+  .repo-row .rs{font-size:13px;color:var(--muted);line-height:1.55;margin-top:2px;overflow-wrap:anywhere}
+  .target-box{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:14px 0}
+  .target-box .row{display:flex;gap:12px;align-items:center;padding:11px 15px;border-bottom:1px solid var(--line);font-size:13.5px;flex-wrap:wrap}
+  .target-box .row:last-child{border-bottom:0}
+  .target-box .k{color:var(--faint);font-weight:600;width:120px;flex:none}
+  .target-box .v{font-weight:700;overflow-wrap:anywhere;min-width:0}
+  @media (max-width:720px){.gh-card{padding:16px}.gh-card .btn{flex:1 1 100%;justify-content:center;min-height:46px}.target-box .k{width:104px}}
+
+
+  /* ---------- Login ---------- */
+  body.logged-out .topbar, body.logged-out .wrap, body.logged-out .bottomnav{display:none!important}
+  body:not(.logged-out) #login-screen{display:none!important}
+  #login-screen{min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);
+    padding:18px 20px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .login-top{display:flex;align-items:center;justify-content:space-between;max-width:1100px;width:100%;margin:0 auto}
+  .login-main{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding:34px 0 20px}
+  .login-card{width:min(440px,100%);background:var(--surface);border:1px solid var(--line);
+    border-radius:20px;box-shadow:var(--shadow-lg);padding:34px 32px 28px}
+  .login-wordmark{font-size:42px;font-weight:800;font-style:italic;letter-spacing:-.03em;color:var(--red);line-height:1;text-align:center}
+  .login-promise{text-align:center;color:var(--muted);font-size:15px;line-height:1.55;margin:12px auto 6px;max-width:320px}
+  .login-proto{display:flex;justify-content:center;margin:10px 0 22px}
+  .login-card h1{font-size:21px;font-weight:800;letter-spacing:-.015em;margin:0 0 4px}
+  .login-sub{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 18px}
+  .login-field{margin-bottom:14px}
+  .login-field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+  .login-field label .opt{color:var(--faint);font-weight:600}
+  .login-field input{width:100%;height:50px;border:1.5px solid var(--line2);background:var(--surface);
+    color:var(--text);border-radius:12px;padding:0 14px;font-size:15px;outline:none}
+  .login-field input:focus{border-color:var(--red)}
+  .login-field input.invalid{border-color:var(--red);background:var(--red-soft)}
+  .login-error{display:none;color:var(--red);font-size:13px;font-weight:600;line-height:1.5;margin:-6px 0 12px}
+  .login-error.on{display:block}
+  .btn.login-big{width:100%;height:52px;justify-content:center;font-size:15.5px;border-radius:12px}
+  .social-stack{display:grid;gap:10px}
+  .btn.google{background:#ffffff;border-color:#dadce0;color:#1f1f1f;box-shadow:0 1px 2px rgba(28,28,28,.06)}
+  .btn.google:hover{background:#f8f9fa;border-color:#c9ccd1;color:#1f1f1f}
+  .btn.google svg{width:20px;height:20px;flex:none}
+  .btn.login-big:disabled{opacity:.45;cursor:not-allowed}
+  .btn.skip-login{background:var(--red-soft);border-color:var(--red);color:var(--red);margin-top:14px}
+  .btn.skip-login:hover{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.skip-login svg{width:19px;height:19px;flex:none}
+  .skip-login-note{font-size:12.5px;color:var(--muted);line-height:1.55;text-align:center;margin:9px 0 0}
+  .login-divider{display:flex;align-items:center;gap:14px;color:var(--faint);font-size:12.5px;font-weight:700;margin:20px 0}
+  .login-divider::before,.login-divider::after{content:"";flex:1;border-top:1px solid var(--line)}
+  .login-note{font-size:12.5px;color:var(--faint);line-height:1.65;text-align:center;margin:16px 0 0}
+  .otp-row{display:flex;gap:9px;margin:4px 0 6px}
+  .otp-row input{flex:1;min-width:0;height:58px;text-align:center;font-family:"JetBrains Mono",monospace;
+    font-size:23px;font-weight:600;border:1.5px solid var(--line2);border-radius:12px;
+    background:var(--surface);color:var(--text);outline:none;padding:0}
+  .otp-row input:focus{border-color:var(--red)}
+  .otp-row input.invalid{border-color:var(--red);background:var(--red-soft)}
+  .otp-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    font-size:13px;color:var(--muted);margin:10px 0 18px;line-height:1.5}
+  .linkbtn{background:none;border:0;color:var(--red);font-weight:700;font-size:13.5px;padding:6px 2px;min-height:36px}
+  .linkbtn:disabled{color:var(--faint);cursor:not-allowed}
+  .login-back{margin-bottom:14px}
+  .profile-wrap{position:relative}
+  button.avatar{border:0;cursor:pointer;padding:0}
+  .profile-menu{display:none;position:absolute;right:0;top:calc(100% + 10px);width:min(280px,86vw);
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);
+    padding:16px;z-index:45}
+  .profile-menu.on{display:block}
+  .profile-menu .pname2{font-size:16px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+  .profile-menu .pemail{font-size:13px;color:var(--muted);line-height:1.55;margin-top:2px;overflow-wrap:anywhere}
+  .profile-menu .btn{width:100%;justify-content:center;margin-top:14px;min-height:44px}
+  @media (max-width:720px){
+    #login-screen{padding:14px 16px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .login-main{align-items:flex-start;padding-top:22px}
+    .login-card{padding:28px 20px 24px;border-radius:18px}
+    .login-wordmark{font-size:38px}
+    .otp-row{gap:7px}
+    .otp-row input{height:54px;font-size:21px;border-radius:10px}
+  }
+
+  .bottomnav{display:none}
+
+  /* ---------- New-user welcome / empty states ---------- */
+  .welcome{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:38px 34px 32px;margin-top:26px}
+  .welcome h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:0 0 8px}
+  .welcome .wsub{color:var(--muted);font-size:15px;line-height:1.65;margin:0 0 8px;max-width:560px}
+  .welcome .privacy{font-weight:700;color:var(--text);font-size:14.5px;line-height:1.6;margin:0 0 24px}
+  .welcome .btn.primary{min-height:52px;padding:0 28px;font-size:16px;border-radius:12px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+  .step{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .step .num{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center;margin-bottom:12px}
+  .step h3{margin:0 0 5px;font-size:15.5px;font-weight:800;line-height:1.4}
+  .step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .empty .btn{margin-top:18px;min-height:46px;padding:0 22px}
+  .live-pill.draft{background:var(--amber)}
+  @media (max-width:720px){
+    .welcome{padding:28px 20px 24px}
+    .welcome h2{font-size:25px}
+    .welcome .btn.primary{width:100%;justify-content:center}
+    .steps{grid-template-columns:1fr;gap:12px}
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:900px){
+    .split{grid-template-columns:1fr}
+    .summary{grid-template-columns:repeat(2,1fr)}
+    .phaserow{grid-template-columns:82px 1fr;row-gap:3px}
+    .phaserow p{grid-column:2}
+    .phaserow .tag{grid-column:2;justify-self:start;margin-top:5px}
+  }
+  @media (max-width:720px){
+    .wrap{padding:0 16px 110px}
+    .topbar-in{padding:12px 16px;gap:12px;flex-wrap:wrap}
+    .wordmark{font-size:26px}
+    .search{order:3;flex-basis:100%;max-width:none}
+    .search input{height:46px}
+    .cards{grid-template-columns:1fr;gap:18px}
+    .pcard .visual{height:140px}
+    .secttl{font-size:23px;margin-top:28px}
+    .cats{margin:0 -16px;padding:16px 16px 4px}
+    .cat{min-width:76px}
+    .cat .disc{width:58px;height:58px}
+    .summary{gap:11px}
+    .summary .cell{padding:14px 15px}
+    .summary .v{font-size:24px}
+    .drawer{border-radius:0}
+    .bottomnav{
+      display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;
+      background:var(--surface);border-top:1px solid var(--line);
+      padding:5px 8px calc(5px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      box-shadow:0 -2px 12px rgba(28,28,28,.07);
+    }
+    .bottomnav button{
+      background:none;border:0;color:var(--faint);font-size:11.5px;font-weight:700;
+      display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;
+      border-radius:12px;min-height:50px;
+    }
+    .bottomnav button svg{width:21px;height:21px}
+    .bottomnav button.active{color:var(--red)}
+    .toast{bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+
+  /* ---------- Account / help / footer / feedback ---------- */
+  .profile-menu .menu-links{display:grid;gap:2px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .profile-menu .menu-links button{background:none;border:0;text-align:left;font-size:14px;font-weight:700;
+    color:var(--text);padding:9px 8px;border-radius:9px;min-height:40px}
+  .profile-menu .menu-links button:hover{background:var(--hover);color:var(--red)}
+  .acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;margin-top:20px}
+  .acct-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px}
+  .acct-card h3{margin:0 0 4px;font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .acct-card .sub{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 14px}
+  .acct-rows{border-top:1px dashed var(--line2)}
+  .acct-row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:center;flex-wrap:wrap}
+  .acct-row:last-child{border-bottom:0}
+  .acct-row .k{color:var(--faint);font-weight:600;width:150px;flex:none}
+  .acct-row .v{font-weight:700;min-width:0;overflow-wrap:anywhere}
+  .setrow{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .setrow:last-child{border-bottom:0}
+  .setrow .st{flex:1;min-width:0}
+  .setrow .st b{display:block;font-size:14.5px;line-height:1.4}
+  .setrow .st span{display:block;font-size:13px;color:var(--muted);line-height:1.55;margin-top:2px}
+  .switch{position:relative;width:52px;height:30px;flex:none;border-radius:99px;border:1.5px solid var(--line2);
+    background:var(--surface2);padding:0;transition:background .15s,border-color .15s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
+    background:var(--surface);border:1px solid var(--line2);transition:left .15s}
+  .switch.on{background:var(--red);border-color:var(--red)}
+  .switch.on::after{left:24px;background:#fff;border-color:#fff}
+  .seg{display:inline-flex;border:1.5px solid var(--line2);border-radius:11px;overflow:hidden;flex:none}
+  .seg button{border:0;background:var(--surface);color:var(--muted);font-size:13.5px;font-weight:700;
+    padding:0 16px;min-height:40px}
+  .seg button.active{background:var(--red);color:#fff}
+  .danger-card{border-color:var(--red)}
+  .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.danger:hover{background:var(--red-dark);color:#fff}
+  .faq{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden;margin-top:20px}
+  .faq details{border-top:1px solid var(--line)}
+  .faq details:first-child{border-top:0}
+  .faq summary{cursor:pointer;font-size:15.5px;font-weight:800;padding:17px 20px;line-height:1.45;list-style:none;
+    display:flex;align-items:center;gap:12px;min-height:54px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";margin-left:auto;color:var(--red);font-size:20px;font-weight:800;flex:none}
+  .faq details[open] summary::after{content:"–"}
+  .faq .ans{padding:0 20px 19px;color:var(--muted);font-size:14.5px;line-height:1.7;max-width:760px}
+  .faq .ans p{margin:0 0 10px}.faq .ans p:last-child{margin-bottom:0}
+  .doc{max-width:760px}
+  .doc h3{font-size:17px;font-weight:800;margin:26px 0 6px}
+  .doc p,.doc li{color:var(--muted);font-size:14.5px;line-height:1.75}
+  .doc p{margin:0 0 12px}.doc ul{margin:0 0 12px;padding-left:20px}
+  .ob-step{display:flex;gap:14px;padding:16px 18px;border-top:1px solid var(--line);align-items:flex-start}
+  .ob-step:first-child{border-top:0}
+  .ob-step .box{margin-top:1px}
+  .ob-step.done .box{background:var(--green);border-color:var(--green)}
+  .ob-step.done .box svg{opacity:1}
+  .ob-step .t{font-size:15px;font-weight:800;line-height:1.45}
+  .ob-step .s{font-size:13.5px;color:var(--muted);line-height:1.6;margin-top:2px}
+  .ob-step .right{margin-left:auto;flex:none;align-self:center}
+  .fb-row{padding:15px 18px;border-top:1px solid var(--line)}
+  .fb-row:first-child{border-top:0}
+  .fb-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .fb-top .who{font-size:14.5px;font-weight:800}
+  .fb-top .when{font-size:12.5px;color:var(--faint);font-weight:600}
+  .fb-msg{font-size:14px;color:var(--muted);line-height:1.65;margin:7px 0 12px;overflow-wrap:anywhere}
+  .fb-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .fb-actions .lbl{font-size:12.5px;font-weight:700;color:var(--faint)}
+  .stbtn{border:1.5px solid var(--line2);background:var(--surface);color:var(--muted);border-radius:99px;
+    padding:5px 13px;font-size:12.5px;font-weight:800;min-height:34px}
+  .stbtn.active-new{background:var(--red);border-color:var(--red);color:#fff}
+  .stbtn.active-seen{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+  .stbtn.active-fixed{background:var(--green);border-color:var(--green);color:#fff}
+  .cl-entry{padding:15px 2px;border-bottom:1px solid var(--line)}
+  .cl-entry:last-child{border-bottom:0}
+  .cl-entry .note{font-size:14px;color:var(--muted);line-height:1.7;margin-top:7px}
+  .spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;
+    border-top-color:transparent;animation:spin .7s linear infinite;flex:none}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  footer.appfoot{margin-top:56px;border-top:1px solid var(--line);padding:26px 2px 8px}
+  .appfoot .frow{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .appfoot .fmark{font-size:22px;font-weight:800;font-style:italic;letter-spacing:-.03em;color:var(--red)}
+  .appfoot .fby{font-size:13.5px;color:var(--muted);font-weight:600}
+  .appfoot nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .appfoot nav button{background:none;border:0;color:var(--muted);font-size:13.5px;font-weight:700;
+    padding:8px 10px;border-radius:9px;min-height:38px}
+  .appfoot nav button:hover{color:var(--red);background:var(--hover)}
+  .appfoot .fnote{font-size:12.5px;color:var(--faint);line-height:1.65;margin:12px 0 0;max-width:720px}
+  @media (max-width:900px){.acct-grid{grid-template-columns:1fr}}
+  @media (max-width:720px){
+    .acct-row .k{width:118px}
+    .appfoot nav{margin-left:0}
+    .faq summary{padding:15px 16px}
+    .faq .ans{padding:0 16px 17px}
+  }
+</style>
+</head>
+<body class="logged-out">
+
+
+<!-- Login -->
+<div id="login-screen">
+  <div class="login-top">
+    <span class="proto-tag" style="margin-left:0">Prototype</span>
+    <button class="iconbtn" id="login-themebtn" aria-label="Toggle light and dark theme" title="Toggle theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+  </div>
+  <main class="login-main">
+    <div class="login-card">
+      <div class="login-wordmark">DevDeck</div>
+      <p class="login-promise">Ship and run all your products from one place</p>
+      <div class="login-proto"><span class="tag">Prototype login</span></div>
+
+      <!-- Step 1: details -->
+      <div id="login-step1">
+        <h1>Log in</h1>
+        <p class="login-sub">Enter your details and we will send a 6-digit code to your email.</p>
+        <form id="login-form" novalidate>
+          <div class="login-field">
+            <label for="login-name">Name</label>
+            <input id="login-name" type="text" autocomplete="name" placeholder="Your name">
+          </div>
+          <div class="login-field">
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+          </div>
+          <div class="login-field">
+            <label for="login-phone">Phone <span class="opt">(optional)</span></label>
+            <input id="login-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 …">
+          </div>
+          <p class="login-error" id="login-error" role="alert"></p>
+          <button type="submit" class="btn primary login-big" id="send-otp-btn">Send OTP</button>
+        </form>
+        <div class="login-divider">or</div>
+        <div class="social-stack">
+        <button type="button" class="btn google login-big" id="google-login-btn">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.3-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+          Continue with Google
+        </button>
+        <button type="button" class="btn dark login-big" id="github-login-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          Continue with GitHub
+        </button>
+        </div>
+        <button type="button" class="btn skip-login login-big" id="skip-login-btn">
+          Skip login
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
+        </button>
+        <p class="skip-login-note">Owner preview for Prateek — go straight to Home, no sign-in needed.</p>
+        <p class="login-note" style="color:var(--text);font-weight:700">Your workspace is private. No other user can see your projects or data.</p>
+        <p class="login-note">Prototype only — no real email is sent and no real account is created. Google and GitHub sign-in are simulated here, no real account is accessed, and your password is never asked for.</p>
+      </div>
+
+      <!-- Step 2: OTP -->
+      <div id="login-step2" style="display:none">
+        <button type="button" class="linkbtn login-back" id="otp-back">← Change details</button>
+        <h1>Enter the code</h1>
+        <p class="login-sub" id="otp-sub"></p>
+        <form id="otp-form" novalidate>
+          <div class="otp-row" id="otp-row" role="group" aria-label="6-digit code">
+            <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+          </div>
+          <p class="login-error" id="otp-error" role="alert"></p>
+          <div class="otp-meta">
+            <span id="otp-expiry">Code expires in 5:00</span>
+            <button type="button" class="linkbtn" id="otp-resend" disabled>Resend code</button>
+          </div>
+          <button type="submit" class="btn primary login-big">Verify and continue</button>
+        </form>
+        <p class="login-note">Prototype only — no email was actually sent. Any 6-digit code works here.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Header -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="wordmark">DevDeck</div>
+    <span class="proto-tag">Prototype</span>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchbox" type="search" placeholder="Search products, releases, feedback" aria-label="Search products, releases, feedback">
+    </div>
+    <div class="head-actions">
+      <button class="iconbtn" id="themebtn" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <div class="profile-wrap">
+        <button class="avatar" id="avatar-btn" aria-label="Your profile" aria-haspopup="true" aria-expanded="false" title="Your profile">P</button>
+        <div class="profile-menu" id="profile-menu" role="menu">
+          <div class="pname2" id="profile-name">—</div>
+          <div class="pemail" id="profile-email"></div>
+          <div class="menu-links">
+            <button type="button" data-menu-goto="account">Profile &amp; settings</button>
+            <button type="button" data-menu-goto="onboarding">Onboarding checklist</button>
+            <button type="button" data-menu-goto="help">Help &amp; FAQ</button>
+            <button type="button" data-menu-goto="privacy">Privacy Policy</button>
+          </div>
+          <button type="button" class="btn" id="logout-btn">Log out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- Category tiles -->
+  <nav class="cats" id="cats" aria-label="Modules"></nav>
+
+  <!-- ============ HOME ============ -->
+  <section class="view active" data-view="home">
+    <div class="welcome" id="home-welcome" style="display:none">
+      <h2>Welcome to DevDeck</h2>
+      <p class="wsub">This is your own fresh workspace. Add your first project and DevDeck will help you launch it, track its releases and see how it is doing.</p>
+      <p class="privacy">Your workspace is private. No other user can see your projects or data.</p>
+      <button type="button" class="btn primary" data-add-project>Add your first project</button>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><h3>Add a project</h3><p>Give your product a name and a one-line description to get started.</p></div>
+        <div class="step"><span class="num">2</span><h3>Connect GitHub and link its repository</h3><p>Connect GitHub, then link one repository to your project so launches publish to the right place.</p></div>
+        <div class="step"><span class="num">3</span><h3>Launch your first release</h3><p>Work through the launch checklist, then launch from the Launch tab.</p></div>
+      </div>
+    </div>
+    <div id="home-main">
+    <div class="summary" role="group" aria-label="Summary">
+      <div class="cell"><div class="k">Live products</div><div class="v" id="stat-projects">0</div><div class="d" id="stat-projects-d">No products launched yet</div></div>
+      <div class="cell"><div class="k">Needs attention</div><div class="v"><span class="accent" id="stat-attention">0</span></div><div class="d" id="stat-attention-d">Nothing needs attention</div></div>
+      <div class="cell"><div class="k">Checklist</div><div class="v" id="stat-checklist">—</div><div class="d" id="stat-checklist-d">Starts with your first project</div></div>
+      <div class="cell"><div class="k">Feedback inbox</div><div class="v" id="stat-feedback">0</div><div class="d" id="stat-feedback-d">No feedback received yet</div></div>
+    </div>
+
+    <div class="gh-card" id="gh-home"></div>
+
+    <div class="sec-head">
+      <div>
+        <h2 class="secttl">Your products</h2>
+        <p class="secsub" style="margin-bottom:0">Ship and run all your products from one place.</p>
+      </div>
+      <span class="spacer"><button class="btn primary" id="addproj-home">+ Add project</button></span>
+    </div>
+    <div class="cards" id="home-cards" style="margin-top:18px"></div>
+
+    <h2 class="secttl">Needs attention</h2>
+    <p class="secsub">Open items across your products, in one list.</p>
+    <div class="split">
+      <div class="panel">
+        <div class="panelhead"><h3>Open items</h3><span class="right tag red" id="attention-count">0 open</span></div>
+        <div id="attention"></div>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><h3>Latest releases</h3><span class="right"><button class="btn small" data-goto="launch">Launch center</button></span></div>
+        <div id="latest-releases"></div>
+      </div>
+    </div>
+
+    <div id="build-plan">
+    <h2 class="secttl">Build plan</h2>
+    <p class="secsub">One complete app, finished phase by phase. This is Phase 1 — design first, on real product data, before accounts and sync.</p>
+    <div class="panel">
+      <div class="phaserow"><span class="pn">Phase 1</span><h4>Prototype</h4><p>Home, Projects, Launch and Insights for your products.</p><span class="tag red">Current</span></div>
+      <div class="phaserow"><span class="pn">Phase 2</span><h4>Real core</h4><p>Login, add and edit projects, releases, feedback inbox, uptime checks, checklist.</p></div>
+      <div class="phaserow"><span class="pn">Phase 3</span><h4>Insights measured for real + launch</h4><p>Downloads, uptime and feedback counted for real in Insights. DevDeck launches through its own Launch center.</p></div>
+    </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section class="view" data-view="projects">
+    <div class="sec-head">
+      <div>
+        <h2 class="secttl" style="margin-top:26px">Projects</h2>
+        <p class="secsub" id="projects-sub" style="margin-bottom:0">One record per product — landing page, download button and changelog read from the same place. Preview or test any product right from its card.</p>
+      </div>
+      <span class="spacer"><button class="btn primary" id="addproj-btn">+ Add project</button></span>
+    </div>
+    <div class="cards" id="all-cards" style="margin-top:20px"></div>
+    <div class="panel empty" id="projects-empty" style="display:none;margin-top:20px">
+      <div class="big">No projects yet</div>
+      <p>Your workspace is empty and private — no other user can see your projects or data. Add your first project to get started.</p>
+      <button type="button" class="btn primary" data-add-project>Add project</button>
+    </div>
+    <div class="panel empty" id="noresults" style="display:none;margin-top:20px">
+      <div class="big">No products match that search</div>
+      <p>Try a different name, or clear the search to see every product.</p>
+    </div>
+  </section>
+
+  <!-- ============ LAUNCH ============ -->
+  <section class="view" data-view="launch">
+    <h2 class="secttl" style="margin-top:26px">Launch center</h2>
+    <p class="secsub">Releases, changelog, feedback, uptime and the launch checklist — the same checklist for every product, every time.</p>
+    <div class="panel empty" id="launch-empty" style="display:none">
+      <div class="big">Add a project first</div>
+      <p>The Launch center works per project — its checklist, releases and repository. Add your first project, then come back here to connect GitHub and launch.</p>
+      <button type="button" class="btn primary" data-add-project>Add your first project</button>
+    </div>
+    <div id="launch-main">
+    <div class="chips" id="launch-tabs" role="tablist" aria-label="Choose a product"></div>
+
+    <div class="gh-card" id="gh-launch" style="margin-top:0;margin-bottom:16px"></div>
+    <div class="panel" id="repo-panel" style="margin-bottom:16px"></div>
+
+    <div class="launch-hero">
+      <div class="lh-main">
+        <h3 id="lh-title">Launch</h3>
+        <div class="lh-sub" id="lh-sub"></div>
+        <div class="lh-meta" id="lh-meta"></div>
+      </div>
+      <button class="btn primary launch-big" id="launch-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2"/><path d="M14 4c3-2 7-2 7-2s0 4-2 7l-8 8H7v-4l7-9Z"/><circle cx="15" cy="9" r="2"/></svg>
+        Launch
+      </button>
+    </div>
+
+    <div class="split">
+      <div class="stack">
+        <div class="panel">
+          <div class="panelhead">
+            <h3 id="check-title">Launch checklist</h3>
+            <span class="right tag red" id="check-count"></span>
+          </div>
+          <div style="padding:2px 18px 14px"><div class="bar"><i id="check-bar"></i></div></div>
+          <div id="checklist"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panelhead">
+            <h3>Release history</h3>
+            <span class="right"><button class="btn small primary" id="newrelease-btn">+ New release</button></span>
+          </div>
+          <div id="releases"></div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <div class="panelhead"><h3>Website status</h3></div>
+          <div style="padding:4px 18px 18px">
+            <span class="status"><span class="dot"></span>Not checked yet</span>
+            <p class="secsub" style="margin:10px 0 15px">Live up/down checks with instant alerts arrive in Phase 2. DevDeck never shows a status it has not actually checked.</p>
+            <button class="btn small" id="uptime-btn">Check now</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panelhead"><h3>Feedback inbox</h3><span class="right tag red" id="fb-count">0</span></div>
+          <div id="fb-list"></div>
+          <div style="padding:14px 18px 18px;border-top:1px solid var(--line)">
+            <p class="secsub" style="margin:0 0 12px">Try the inbox: send feedback the way a user of this product would. In this prototype it lands here instantly — in the real product it arrives from your product's feedback form.</p>
+            <button class="btn primary" id="fb-send-btn" style="min-height:44px">Send feedback</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panelhead"><h3>Public changelog</h3></div>
+          <div style="padding:4px 18px 18px">
+            <p class="secsub" style="margin:0 0 15px">Generated automatically from release notes, so users always see what changed in the latest version.</p>
+            <button class="btn small" id="changelog-btn">Preview changelog</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ INSIGHTS ============ -->
+  <section class="view" data-view="insights">
+    <h2 class="secttl" style="margin-top:26px">Insights</h2>
+    <p class="secsub">What DevDeck actually knows about your products today — live versions, checklist progress and open work. Anything not measured yet says so, instead of showing a made-up number.</p>
+
+    <div id="insights-empty" style="display:none">
+      <div class="panel empty">
+        <div class="big">No products yet</div>
+        <p>Insights start after your first project and launch. Until then there is nothing to measure — and DevDeck will not show you anyone else's numbers.</p>
+        <button type="button" class="btn primary" data-add-project>Add your first project</button>
+      </div>
+      <div class="metric-grid" style="margin-top:22px">
+        <div class="metric-card"><div class="mk">Downloads</div><div class="mv">Not tracked yet</div><p>Download counts start after your first launch.</p></div>
+        <div class="metric-card"><div class="mk">Website uptime</div><div class="mv">Not checked yet</div><p>Uptime checks start once your product has a live site.</p></div>
+        <div class="metric-card"><div class="mk">Feedback</div><div class="mv">No feedback yet</div><p>Feedback counts start once users can reach your product.</p></div>
+      </div>
+    </div>
+    <div id="insights-main">
+    <div class="summary" id="ins-summary" role="group" aria-label="Insights overview" style="margin-top:4px"></div>
+
+    <h2 class="secttl">Products at a glance</h2>
+    <p class="secsub">Every product, its latest version and how launch-ready it is.</p>
+    <div class="ins-grid" id="ins-products"></div>
+
+    <div class="split" style="margin-top:34px">
+      <div class="panel">
+        <div class="panelhead"><h3>Checklist completion</h3><span class="right tag red" id="ins-chart-tag"></span></div>
+        <div class="chart-pad">
+          <div id="ins-chart-products"></div>
+          <div style="border-top:1px dashed var(--line2);margin-top:10px;padding-top:10px">
+            <div style="font-size:13px;font-weight:800;margin-bottom:4px">By checklist item, across all products</div>
+            <div id="ins-chart-items"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><h3>Latest versions</h3></div>
+        <div id="ins-versions"></div>
+      </div>
+    </div>
+
+    <h2 class="secttl">Needs attention</h2>
+    <p class="secsub">The real open items behind the numbers above.</p>
+    <div class="panel">
+      <div class="panelhead"><h3>Open items</h3><span class="right tag red" id="ins-attention-count"></span></div>
+      <div id="ins-attention"></div>
+    </div>
+
+    <h2 class="secttl">Not tracked yet</h2>
+    <p class="secsub">These arrive with the real app. Until then DevDeck shows the honest state, not a guess.</p>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="mk">Downloads</div>
+        <div class="mv">Not tracked yet</div>
+        <p>In the real app, DevDeck will count downloads from each product's download button and its release files, per product and per version.</p>
+      </div>
+      <div class="metric-card">
+        <div class="mk">Website uptime</div>
+        <div class="mv">Not checked yet</div>
+        <p>In the real app, DevDeck will check each live site on a schedule, record when it is up or down, and alert you straight away.</p>
+      </div>
+      <div class="metric-card">
+        <div class="mk">Feedback</div>
+        <div class="mv" id="ins-feedback-mv">No feedback yet</div>
+        <p id="ins-feedback-p">Bug reports and user feedback land in the inbox per product — new, seen, fixed. Counts from your own inbox show here.</p>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ ACCOUNT ============ -->
+  <section class="view" data-view="account">
+    <h2 class="secttl" style="margin-top:26px">Profile &amp; settings</h2>
+    <p class="secsub">Your account, your plan and your preferences. Your workspace is private — no other user can see your projects or data.</p>
+    <div class="acct-grid">
+      <div class="stack">
+        <div class="acct-card">
+          <h3>Profile</h3>
+          <p class="sub">How you are signed in to DevDeck.</p>
+          <div class="acct-rows" id="acct-profile"></div>
+        </div>
+        <div class="acct-card">
+          <h3>Plan</h3>
+          <p class="sub">DevDeck is planned to be free for up to 2 projects. Pro, for more projects and measured insights, comes later.</p>
+          <div class="acct-rows" id="acct-plan"></div>
+        </div>
+        <div class="acct-card danger-card">
+          <h3>Delete account</h3>
+          <p class="sub">Prototype only: this deletes this simulated account and your data in this prototype, and logs you out. It does not touch any other user's workspace. In the real product, account deletion removes your account and your data for good.</p>
+          <button type="button" class="btn danger" id="delete-account-btn" style="min-height:46px">Delete my account (prototype)</button>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="acct-card">
+          <h3>Settings</h3>
+          <p class="sub">Preferences for this workspace.</p>
+          <div class="setrow">
+            <div class="st"><b>Theme</b><span>Light or dark, across the whole app.</span></div>
+            <span class="seg" role="group" aria-label="Theme">
+              <button type="button" id="theme-light-btn">Light</button>
+              <button type="button" id="theme-dark-btn">Dark</button>
+            </span>
+          </div>
+          <div class="setrow">
+            <div class="st"><b>Notifications</b><span>Launch results, feedback and website alerts. Prototype setting — no notifications are actually sent yet.</span></div>
+            <button type="button" class="switch on" id="notif-switch" role="switch" aria-checked="true" aria-label="Notifications"></button>
+          </div>
+          <div class="setrow">
+            <div class="st"><b>Keyboard shortcuts</b><span>1–4 switch modules · Ctrl/⌘ K search · N new project · ? help · Esc close</span></div>
+          </div>
+        </div>
+        <div class="acct-card">
+          <h3>GitHub connection</h3>
+          <p class="sub">Launches publish to each product's linked repository. DevDeck never asks for your GitHub password or any token.</p>
+          <div id="acct-github"></div>
+          <h3 style="margin-top:22px">Linked repositories</h3>
+          <div class="acct-rows" id="acct-repos"></div>
+        </div>
+        <div class="acct-card">
+          <h3>Session</h3>
+          <p class="sub">Log out of this workspace. Your projects stay private to your account.</p>
+          <button type="button" class="btn" id="acct-logout-btn" style="min-height:46px">Log out</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ONBOARDING ============ -->
+  <section class="view" data-view="onboarding">
+    <h2 class="secttl" style="margin-top:26px">Onboarding checklist</h2>
+    <p class="secsub">Getting started with DevDeck, step by step. Steps tick themselves off from your own workspace as you go.</p>
+    <div class="panel">
+      <div class="panelhead"><h3>Your setup</h3><span class="right tag red" id="ob-count"></span></div>
+      <div style="padding:2px 18px 14px"><div class="bar"><i id="ob-bar"></i></div></div>
+      <div id="ob-steps"></div>
+    </div>
+    <p class="small-note" style="margin-top:16px">Every product you add also gets its own launch checklist in the Launch tab — landing page, download button, privacy page, onboarding, link preview, sitemap, favicon and a real-phone test.</p>
+  </section>
+
+  <!-- ============ HELP ============ -->
+  <section class="view" data-view="help">
+    <h2 class="secttl" style="margin-top:26px">Help &amp; FAQ</h2>
+    <p class="secsub">Plain answers about how DevDeck works.</p>
+    <div class="faq">
+      <details open>
+        <summary>How does launching work?</summary>
+        <div class="ans">
+          <p>Pick your product in the Launch tab, work through its launch checklist, then press Launch. You confirm the version and release notes, and DevDeck publishes the release to the product's linked GitHub repository. The release joins the product's history marked Live, the download button points to it, and the public changelog updates from the release notes.</p>
+          <p>If checklist items are still pending, DevDeck warns you before you launch — nothing ships half-checked by accident.</p>
+        </div>
+      </details>
+      <details>
+        <summary>How does the GitHub connection work?</summary>
+        <div class="ans">
+          <p>Connect GitHub once, then link one repository to each product. Every launch then publishes to the right repository automatically. Connecting happens through GitHub's own sign-in page — DevDeck never asks for your GitHub password or any token.</p>
+          <p>You can disconnect at any time from Profile &amp; settings. Your linked repository names are kept, but launching pauses until you reconnect.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Is my workspace private? Can other users see my data?</summary>
+        <div class="ans">
+          <p>Yes, your workspace is private. Every account starts with a fresh, empty workspace, and no other user can see your projects, releases, feedback or data. What you add is visible only in your account.</p>
+        </div>
+      </details>
+      <details>
+        <summary>What does DevDeck cost?</summary>
+        <div class="ans">
+          <p>The plan: DevDeck is free for up to 2 projects, with the full launch checklist, releases, changelog and feedback inbox. A Pro plan for more projects and measured insights — downloads, uptime and feedback counts — comes later. Pricing will be announced before Pro launches; nothing is charged in this prototype.</p>
+        </div>
+      </details>
+      <details>
+        <summary>What do Preview and Test do?</summary>
+        <div class="ans">
+          <p>Preview shows your product the way DevDeck knows it — version, platform, checklist progress, repository and live link — and opens the live site when a link is recorded. Test runs step-by-step checks on what DevDeck knows: version, checklist, live link and repository. Anything DevDeck has not actually checked is marked "Not checked", never shown as a pass.</p>
+        </div>
+      </details>
+      <details>
+        <summary>How does the feedback inbox work?</summary>
+        <div class="ans">
+          <p>Bug reports and feedback from your product's users land in the inbox per product. Each item is New until you mark it Seen, and Fixed when you have dealt with it. Counts show on Home and in Insights, from your own inbox only.</p>
+        </div>
+      </details>
+      <details>
+        <summary>How do I delete my account?</summary>
+        <div class="ans">
+          <p>Open Profile &amp; settings and choose Delete account. You will be asked to confirm, because in the real product this removes your account and your data for good. In this prototype it only resets your simulated account and your data.</p>
+        </div>
+      </details>
+      <details>
+        <summary>What is this prototype, exactly?</summary>
+        <div class="ans">
+          <p>This is a working design prototype of DevDeck. Sign-in, the GitHub connection and launching are simulated so the full flow can be tried safely — no real account is accessed, no email is sent and nothing is published. Numbers shown come from your own workspace and your data; anything not measured yet says so instead of showing a made-up figure.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Keyboard shortcuts</summary>
+        <div class="ans">
+          <p>Press 1, 2, 3 or 4 to switch between Home, Projects, Launch and Insights. Ctrl/⌘ K jumps to search, N starts a new project, ? opens this help page, and Esc closes dialogs.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ PRIVACY ============ -->
+  <section class="view" data-view="privacy">
+    <h2 class="secttl" style="margin-top:26px">Privacy Policy</h2>
+    <p class="secsub">How DevDeck treats your account and your data, in plain English.</p>
+    <div class="doc">
+      <h3>Your workspace is private</h3>
+      <p>Every DevDeck account has its own private workspace. Your projects, releases, feedback and settings are visible only in your account. No other user can see your projects or data, and every new account starts completely empty.</p>
+      <h3>What DevDeck keeps</h3>
+      <p>To run your workspace, DevDeck keeps the details you give it: your name and contact details for sign-in, the projects you add, their releases and checklist progress, feedback sent to your products, and your preferences such as theme and notifications.</p>
+      <h3>GitHub connection</h3>
+      <p>When you connect GitHub, DevDeck uses that connection only to publish releases to the repositories you link. DevDeck never asks for your GitHub password or any token, and you can disconnect at any time from Profile &amp; settings.</p>
+      <h3>What DevDeck does not do</h3>
+      <ul>
+        <li>DevDeck does not sell your data.</li>
+        <li>DevDeck does not show your projects or data to other users.</li>
+        <li>DevDeck does not ask for passwords or tokens for your other accounts.</li>
+      </ul>
+      <h3>Deleting your account</h3>
+      <p>You can delete your account from Profile &amp; settings. In the real product, deleting your account removes your account and your data. If you need help with deletion, contact the team and it will be handled for you.</p>
+      <h3>This prototype</h3>
+      <p>This page is part of a design prototype. Sign-in and connections here are simulated: no real account is created or accessed, and your data stays tied to your account. The real product will publish its full privacy policy before launch.</p>
+      <h3>Questions</h3>
+      <p>Questions about privacy can be sent to the DevDeck team at Tech-X-Ventures. This policy will be updated as the real product takes shape, and changes will be announced in the app.</p>
+    </div>
+  </section>
+
+  <footer class="appfoot">
+    <div class="frow">
+      <span class="fmark">DevDeck</span>
+      <span class="fby">by Tech-X-Ventures</span>
+      <span class="tag">Prototype</span>
+      <nav aria-label="About">
+        <button type="button" data-goto="onboarding">Onboarding</button>
+        <button type="button" data-goto="help">Help &amp; FAQ</button>
+        <button type="button" data-goto="privacy">Privacy Policy</button>
+        <button type="button" data-goto="account">Profile &amp; settings</button>
+      </nav>
+    </div>
+    <p class="fnote">DevDeck is a working name and may change before launch. This is a prototype: sign-in, the GitHub connection and launching are simulated, and your workspace is private to your account.</p>
+  </footer>
+
+</div>
+
+<!-- Mobile bottom nav -->
+<nav class="bottomnav" id="bottomnav" aria-label="Main"></nav>
+
+<!-- Project drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Project details">
+  <div class="dhead">
+    <div class="plogo" id="d-logo">P</div>
+    <div style="min-width:0">
+      <h2 id="d-name">Project</h2>
+      <div class="dsub" id="d-desc"></div>
+    </div>
+    <button class="iconbtn" id="drawer-close" aria-label="Close" style="margin-left:auto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="kv">
+    <div class="row"><span class="k">Status</span><span class="v" id="d-status">—</span></div>
+    <div class="row"><span class="k">Latest version</span><span class="v mono" id="d-version">—</span></div>
+    <div class="row"><span class="k">Platform</span><span class="v" id="d-platform">Web + Android</span></div>
+    <div class="row"><span class="k">Download button</span><span class="v" id="d-download">—</span></div>
+    <div class="row"><span class="k">Releases</span><span class="v" id="d-releases">—</span></div>
+    <div class="row"><span class="k">Feedback</span><span class="v" id="d-feedback">—</span></div>
+    <div class="row"><span class="k">Last activity</span><span class="v" id="d-activity">—</span></div>
+  </div>
+  <h3>GitHub repository</h3>
+  <div id="d-repo-area"></div>
+  <h3>Surfaces</h3>
+  <div id="d-links"></div>
+  <h3>Launch checklist</h3>
+  <div id="d-check"></div>
+  <div style="display:flex;gap:9px;margin-top:26px;flex-wrap:wrap">
+    <button class="btn primary" id="d-launch" style="flex:1;justify-content:center;min-height:46px">Open in Launch center</button>
+  </div>
+  <div style="display:flex;gap:9px;margin-top:9px;flex-wrap:wrap">
+    <button class="btn" id="d-preview" style="flex:1;justify-content:center;min-height:44px">Preview</button>
+    <button class="btn" id="d-test" style="flex:1;justify-content:center;min-height:44px">Test</button>
+    <button class="btn" id="d-edit" style="flex:1;justify-content:center;min-height:44px">Edit project</button>
+  </div>
+  <div style="display:flex;gap:9px;margin-top:9px;flex-wrap:wrap">
+    <button class="btn" id="d-delete" style="flex:1;justify-content:center;min-height:44px;color:var(--red);border-color:var(--red)">Delete project</button>
+    <button class="btn" id="d-close2" style="flex:1;justify-content:center;min-height:44px">Close</button>
+  </div>
+</aside>
+
+<!-- Add project modal -->
+<div class="modal" id="proj-modal" role="dialog" aria-modal="true" aria-labelledby="proj-modal-title">
+  <div class="sheet">
+    <h2 id="proj-modal-title">Add project</h2>
+    <p class="msub" id="proj-modal-sub">The project goes into your private workspace, tied to your account.</p>
+    <div class="field"><label for="np-name">Product name</label><input id="np-name" placeholder="e.g. My product"></div>
+    <div class="field"><label for="np-desc">One-line description</label><input id="np-desc" placeholder="What does it do, in one line?"></div>
+    <div class="field"><label for="np-url">Live link <span style="color:var(--faint);font-weight:600">(optional — add it when the product is live)</span></label><input id="np-url" type="url" inputmode="url" placeholder="https://…"></div>
+    <div class="field"><label for="np-platform">Platform</label>
+      <select id="np-platform"><option>Web + Android</option><option>Web</option><option>Android</option><option>Windows</option><option>Web + Windows</option><option>iOS</option></select>
+    </div>
+    <div class="mfoot">
+      <button class="btn" data-close-modal>Cancel</button>
+      <button class="btn primary" id="np-save">Add to prototype</button>
+    </div>
+  </div>
+</div>
+
+<!-- New release modal -->
+<div class="modal" id="rel-modal" role="dialog" aria-modal="true" aria-labelledby="rel-modal-title">
+  <div class="sheet">
+    <h2 id="rel-modal-title">New release</h2>
+    <p class="msub" id="rel-modal-sub">Draft a release for the selected project, in your account.</p>
+    <div class="field"><label for="nr-version">Version</label><input id="nr-version" placeholder="e.g. v1.0.13"></div>
+    <div class="field"><label for="nr-notes">Release notes</label><textarea id="nr-notes" rows="3" placeholder="What changed in this version?"></textarea></div>
+    <div class="mfoot">
+      <button class="btn" data-close-modal>Cancel</button>
+      <button class="btn primary" id="nr-save">Save draft release</button>
+    </div>
+  </div>
+</div>
+
+<!-- Preview modal -->
+<div class="modal" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="pv-name">
+  <div class="sheet wide">
+    <div class="pv-visual" id="pv-visual"></div>
+    <div class="pv-head">
+      <h2 id="pv-name">Product</h2>
+      <span class="pill gray" id="pv-status">—</span>
+    </div>
+    <p class="msub" id="pv-desc" style="margin:6px 0 0"></p>
+    <div class="pv-grid">
+      <div class="pv-cell"><div class="k">Latest version</div><div class="v"><span class="mono" id="pv-version">—</span></div></div>
+      <div class="pv-cell"><div class="k">Platform</div><div class="v" id="pv-platform">—</div></div>
+      <div class="pv-cell"><div class="k">Launch checklist</div><div class="v" id="pv-checklist">—</div></div>
+      <div class="pv-cell"><div class="k">Download button</div><div class="v" id="pv-download">—</div></div>
+    </div>
+    <div style="padding:2px 0 4px"><div class="bar"><i id="pv-bar"></i></div></div>
+    <div id="pv-repo-area"></div>
+    <div id="pv-link-area"></div>
+    <div class="mfoot wrap">
+      <button class="btn" data-close-modal>Close</button>
+      <button class="btn" id="pv-test">Test</button>
+      <button class="btn primary" id="pv-launch">Open in Launch center</button>
+    </div>
+  </div>
+</div>
+
+<!-- Test modal -->
+<div class="modal" id="test-modal" role="dialog" aria-modal="true" aria-labelledby="test-title">
+  <div class="sheet wide">
+    <div class="pv-head">
+      <h2 id="test-title">Test</h2>
+      <span class="pill red">Prototype test</span>
+    </div>
+    <p class="msub" style="margin-top:6px">Checks what DevDeck already knows about this product, step by step. Anything the prototype cannot check for real is marked honestly — never shown as a pass.</p>
+    <div class="bar" aria-hidden="true"><i id="test-bar" style="width:0%"></i></div>
+    <div class="teststeps" id="test-steps"></div>
+    <p class="test-summary" id="test-summary" role="status"></p>
+    <div class="mfoot wrap">
+      <button class="btn" data-close-modal>Close</button>
+      <button class="btn primary" id="test-rerun">Run test again</button>
+    </div>
+  </div>
+</div>
+
+<!-- Launch modal -->
+<div class="modal" id="launch-modal" role="dialog" aria-modal="true" aria-labelledby="launch-title">
+  <div class="sheet wide">
+    <div id="launch-form-view">
+      <div class="pv-head">
+        <h2 id="launch-title">Launch</h2>
+        <span class="pill red">Prototype</span>
+      </div>
+      <p class="msub" id="launch-sub" style="margin-top:6px"></p>
+      <div class="target-box" id="launch-target"></div>
+      <div id="launch-block"></div>
+      <div id="launch-warning"></div>
+      <div class="field"><label for="lc-version">Version to launch</label><input id="lc-version" placeholder="e.g. v1.0.13"></div>
+      <div class="field"><label for="lc-notes">Release notes</label><textarea id="lc-notes" rows="3" placeholder="What changed in this version?"></textarea></div>
+      <p class="small-note" id="launch-note">Prototype action only — nothing is actually published to GitHub in this prototype.</p>
+      <div class="mfoot wrap">
+        <button class="btn" data-close-modal>Cancel</button>
+        <button class="btn primary" id="lc-confirm">
+          <svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2"/><path d="M14 4c3-2 7-2 7-2s0 4-2 7l-8 8H7v-4l7-9Z"/><circle cx="15" cy="9" r="2"/></svg>
+          Launch now
+        </button>
+      </div>
+    </div>
+    <div id="launch-success-view" style="display:none">
+      <div class="success-wrap">
+        <div class="success-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg></div>
+        <h2 id="launch-success-title">Launched</h2>
+        <p class="msub" id="launch-success-sub" style="margin-bottom:0"></p>
+        <p class="small-note">Prototype action only — nothing was actually published to GitHub. The release now sits at the top of the release history below, marked Live.</p>
+      </div>
+      <div class="mfoot wrap">
+        <button class="btn primary" data-close-modal>Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- GitHub connection modal -->
+<div class="modal" id="github-modal" role="dialog" aria-modal="true" aria-labelledby="github-title">
+  <div class="sheet wide">
+    <div class="pv-head">
+      <h2 id="github-title">Connect GitHub</h2>
+      <span class="pill red">Prototype</span>
+    </div>
+    <p class="msub" style="margin-top:6px">Connect GitHub first, then every launch goes straight to the right repository.</p>
+    <div class="teststeps" style="margin-top:4px">
+      <div class="teststep"><span class="tic">1</span><div><div class="tt">Link one repository per product</div><div class="ts">Each product points at its own repository, under your own GitHub account or organisation.</div></div></div>
+      <div class="teststep"><span class="tic">2</span><div><div class="tt">Launch from the Launch tab</div><div class="ts">Pick the product, confirm the version and release notes, and the release is published to that linked repository.</div></div></div>
+      <div class="teststep"><span class="tic">3</span><div><div class="tt">No password or token here</div><div class="ts">This prototype never asks for your GitHub password or any token, and it does not connect to a real account yet. In the real product, connecting will happen through GitHub's own sign-in page.</div></div></div>
+    </div>
+    <div class="notice gray" id="github-modal-note"></div>
+    <div class="mfoot wrap">
+      <button class="btn" data-close-modal>Cancel</button>
+      <button class="btn dark" id="github-continue"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Link repository modal -->
+<div class="modal" id="repo-modal" role="dialog" aria-modal="true" aria-labelledby="repo-title">
+  <div class="sheet">
+    <h2 id="repo-title">Link repository</h2>
+    <p class="msub" id="repo-sub"></p>
+    <div class="field">
+      <label for="repo-input">Repository (owner/name)</label>
+      <input id="repo-input" class="mono" placeholder="owner/repository-name" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="small-note" style="margin-top:0">Type the exact repository name as it appears on GitHub. DevDeck does not guess repository names, and this prototype does not check the repository on GitHub yet.</p>
+    <div class="mfoot wrap">
+      <button class="btn" data-close-modal>Cancel</button>
+      <button class="btn primary" id="repo-save">Link repository</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="modal" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="sheet">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p class="msub" id="confirm-sub" style="margin-bottom:6px"></p>
+    <div class="mfoot wrap">
+      <button class="btn" data-close-modal id="confirm-cancel">Cancel</button>
+      <button class="btn danger" id="confirm-yes">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Changelog modal -->
+<div class="modal" id="changelog-modal" role="dialog" aria-modal="true" aria-labelledby="cl-title">
+  <div class="sheet wide">
+    <div class="pv-head">
+      <h2 id="cl-title">Changelog</h2>
+      <span class="pill gray">Public preview</span>
+    </div>
+    <p class="msub" style="margin-top:6px">Generated automatically from release notes — this is what users see.</p>
+    <div id="cl-body"></div>
+    <div class="mfoot wrap">
+      <button class="btn" data-close-modal>Close</button>
+      <button class="btn primary" id="cl-copy">Copy changelog</button>
+    </div>
+  </div>
+</div>
+
+<!-- Send feedback modal -->
+<div class="modal" id="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+  <div class="sheet">
+    <h2 id="fb-title">Send feedback</h2>
+    <p class="msub" id="fb-sub">As a user of this product would.</p>
+    <div class="field"><label for="fb-name">Your name</label><input id="fb-name" placeholder="e.g. A happy user"></div>
+    <div class="field"><label for="fb-type">Type</label>
+      <select id="fb-type"><option>Feedback</option><option>Bug report</option><option>Feature request</option><option>Question</option></select>
+    </div>
+    <div class="field"><label for="fb-msg">Message</label><textarea id="fb-msg" rows="4" placeholder="What happened, or what would you like to see?"></textarea></div>
+    <div class="mfoot wrap">
+      <button class="btn" data-close-modal>Cancel</button>
+      <button class="btn primary" id="fb-submit">Send feedback</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Data: Prateek's four real live products ---------- */
+  var CHECK_ITEMS = [
+    {id:"landing",  t:"Landing page live",        s:"Product page on the web"},
+    {id:"download", t:"Direct download button",   s:"Always points to the newest APK"},
+    {id:"privacy",  t:"Privacy page",             s:"Linked from the product site"},
+    {id:"onboard",  t:"Onboarding checklist",     s:"First-run guide for new users"},
+    {id:"og",       t:"Link preview image",       s:"Proper preview when the link is shared"},
+    {id:"sitemap",  t:"Sitemap",                  s:"Search engines can find every page"},
+    {id:"favicon",  t:"Favicon",                  s:"Product icon in the browser tab"},
+    {id:"phonetest",t:"Real-phone test",          s:"Download and install checked on a phone"}
+  ];
+
+  /* Flat muted tones + simple line icons for card headers (no photos, no emoji) */
+  var TONES = [
+    {bg:"#e8eef7", fg:"#3d5a80", soft:"#c9d8ec"},
+    {bg:"#e3f0ee", fg:"#1f6f63", soft:"#bfe0da"},
+    {bg:"#eaf2e4", fg:"#4a7c3a", soft:"#cfe3c2"},
+    {bg:"#ececf1", fg:"#3c3c4d", soft:"#cfcfdd"},
+    {bg:"#f7ece4", fg:"#96603a", soft:"#ecd3bd"}
+  ];
+  var ICONS = {
+    book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    wallet:'<path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="14.5" r="1.1" fill="currentColor" stroke="none"/>',
+    heart:'<path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9Z"/><path d="M6 12h3l1.5-2.5L13 13l1.2-1H18"/>',
+    code:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/>',
+    box:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>'
+  };
+
+  var ownerProjects = [
+    { id:"preppilot", name:"PrepPilot", desc:"AI study copilot for students", version:"v1.3.16",
+      platform:"Web + Android", initial:"P", activity:"Latest release live", tone:0, icon:"book",
+      checks:{landing:1,download:1,privacy:1,onboard:1,og:1,sitemap:1,favicon:1,phonetest:0},
+      releases:[{v:"v1.3.16",note:"Latest live release. Direct download button now resolves to this build automatically.",state:"Live"}] },
+    { id:"pocket", name:"Pocket", desc:"Simple expense tracker", version:"v1.0.11",
+      platform:"Web + Android", initial:"P", activity:"Latest release live", tone:1, icon:"wallet",
+      liveUrl:"https://tech-x-ventures.github.io/Pocket/",
+      checks:{landing:1,download:1,privacy:1,onboard:1,og:1,sitemap:1,favicon:1,phonetest:0},
+      releases:[{v:"v1.0.11",note:"Latest live release. Direct download button now resolves to this build automatically.",state:"Live"}] },
+    { id:"familyhealth", name:"Family Health", desc:"Family Health & Medicine Companion — medicine dose proof, Hindi and English", version:"v1.0.14",
+      platform:"Web + Android", initial:"F", activity:"Bundle rebuild pending", tone:2, icon:"heart",
+      checks:{landing:1,download:1,privacy:1,onboard:1,og:1,sitemap:1,favicon:1,phonetest:0},
+      releases:[{v:"v1.0.14",note:"Latest live release. A bundle rebuild is still pending.",state:"Live"}] },
+    { id:"codevault", name:"CodeVault", desc:"Developer snippet vault", version:"v1.0.12",
+      platform:"Web + Android", initial:"C", activity:"Latest release live", tone:3, icon:"code",
+      checks:{landing:1,download:1,privacy:1,onboard:1,og:1,sitemap:1,favicon:1,phonetest:0},
+      releases:[{v:"v1.0.12",note:"Latest live release. Direct download button now resolves to this build automatically.",state:"Live"}] }
+  ];
+
+  var ownerAttention = [
+    {t:"Test the new download buttons on a real phone", s:"Live on all four product sites and the main site — browser-verified, phone test pending."},
+    {t:"Family Health bundle rebuild", s:"Still open from the last release round."},
+    {t:"Pocket and CodeVault phone check", s:"Small-screen layout check at phone width is still pending."}
+  ];
+
+  /* ---------- Per-user workspaces (strict isolation) ----------
+     Owner preview (Skip login) is the only way into Prateek's workspace.
+     Every other sign-in gets its own workspace, keyed by sign-in identity,
+     starting completely empty. Nothing is shared between users. */
+  var workspaces = {};
+  var currentWorkspace = null;
+  var projects = [];
+  var attention = [];
+  var githubConnected = false;
+  var launchId = null;
+  function isOwner(){ return !!(currentWorkspace && currentWorkspace.isOwner); }
+  function syncWorkspace(){
+    if(!currentWorkspace) return;
+    currentWorkspace.projects = projects;
+    currentWorkspace.attention = attention;
+    currentWorkspace.githubConnected = githubConnected;
+    currentWorkspace.launchId = launchId;
+  }
+  function setGithub(v){ githubConnected = v; syncWorkspace(); }
+  var simulatedSignIns = 0;
+  function workspaceKeyFor(user){
+    if(user.identity) return user.identity;
+    if(user.via === "skip") return "owner:prateek";
+    if(user.via === "email") return "email:" + String(user.email || "").trim().toLowerCase();
+    if(user.via === "google") return "google:prototype";
+    if(user.via === "github") return "github:prototype";
+    return "user:" + String(user.email || user.name || "");
+  }
+  function activateWorkspace(user){
+    var key = workspaceKeyFor(user);
+    if(!workspaces[key]){
+      var owner = key === "owner:prateek";
+      workspaces[key] = {
+        key:key, isOwner:owner,
+        /* Deep copy: session edits (and a prototype account reset) never
+           mutate the seed data or any other user's workspace. */
+        projects: owner ? JSON.parse(JSON.stringify(ownerProjects)) : [],
+        attention: owner ? JSON.parse(JSON.stringify(ownerAttention)) : [],
+        githubConnected: user.via === "github",
+        settings: {notifications:true},
+        launchId: owner && ownerProjects.length ? ownerProjects[0].id : null
+      };
+      workspaces[key].projects.forEach(function(p){ if(!p.feedback) p.feedback = []; });
+    } else if(user.via === "github"){
+      workspaces[key].githubConnected = true;
+    }
+    currentWorkspace = workspaces[key];
+    projects = currentWorkspace.projects;
+    attention = currentWorkspace.attention;
+    githubConnected = currentWorkspace.githubConnected;
+    launchId = currentWorkspace.launchId;
+    if(launchId && !projects.filter(function(p){ return p.id === launchId; }).length){
+      launchId = projects.length ? projects[0].id : null;
+    }
+    if(!launchId && projects.length) launchId = projects[0].id;
+    syncWorkspace();
+  }
+  function clearWorkspace(){
+    syncWorkspace();
+    currentWorkspace = null;
+    projects = []; attention = []; githubConnected = false; launchId = null;
+  }
+  function renderAll(){
+    renderHome();
+    renderGitHub();
+    renderProjects("");
+    renderAttention();
+    renderLatest();
+    renderTabs();
+    renderLaunch();
+    renderInsights();
+    renderAccount();
+    renderOnboarding();
+  }
+  function feedbackOf(p){ return p.feedback || (p.feedback = []); }
+  function allFeedback(){
+    var out = [];
+    projects.forEach(function(p){ feedbackOf(p).forEach(function(f){ out.push({p:p, f:f}); }); });
+    return out;
+  }
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function svgIcon(path, size){
+    return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+  }
+
+  /* ---------- GitHub connection (prototype state, per user) ---------- */
+  var GH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>';
+  function repoLabel(p){ return p.repo ? p.repo : "No repository linked yet"; }
+
+  /* ---------- Navigation: category tiles + bottom nav ---------- */
+  var NAV = [
+    {id:"home",     label:"Home",     key:"1",
+     icon:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/>'},
+    {id:"projects", label:"Projects", key:"2",
+     icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>'},
+    {id:"launch",   label:"Launch",   key:"3",
+     icon:'<path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2"/><path d="M14 4c3-2 7-2 7-2s0 4-2 7l-8 8H7v-4l7-9Z"/><circle cx="15" cy="9" r="2"/>'},
+    {id:"insights", label:"Insights", key:"4",
+     icon:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'}
+  ];
+
+  var cats = document.getElementById("cats");
+  var bottomnav = document.getElementById("bottomnav");
+  NAV.forEach(function(n){
+    var b = document.createElement("button");
+    b.className = "cat"; b.dataset.nav = n.id;
+    b.innerHTML = '<span class="disc">'+svgIcon(n.icon,27)+'</span><span class="clabel">'+n.label+'</span>';
+    b.addEventListener("click", function(){ go(n.id); });
+    cats.appendChild(b);
+    var m = document.createElement("button");
+    m.dataset.nav = n.id;
+    m.innerHTML = svgIcon(n.icon,21) + "<span>"+n.label+"</span>";
+    m.addEventListener("click", function(){ go(n.id); });
+    bottomnav.appendChild(m);
+  });
+  function go(id){
+    if(id === "insights") renderInsights();
+    if(id === "account") renderAccount();
+    if(id === "onboarding") renderOnboarding();
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.dataset.view === id); });
+    document.querySelectorAll("[data-nav]").forEach(function(b){ b.classList.toggle("active", b.dataset.nav === id); });
+    window.scrollTo({top:0});
+  }
+  document.querySelectorAll("[data-goto]").forEach(function(b){
+    b.addEventListener("click", function(){ go(b.dataset.goto); });
+  });
+
+  /* ---------- Toast ---------- */
+  var toastEl = document.getElementById("toast"), toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 3400);
+  }
+
+  /* ---------- Theme (light Zomato look by default) ---------- */
+  function toggleTheme(){
+    var html = document.documentElement;
+    html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+    if(typeof syncThemeSeg === "function") syncThemeSeg();
+  }
+  document.getElementById("themebtn").addEventListener("click", toggleTheme);
+  document.getElementById("login-themebtn").addEventListener("click", toggleTheme);
+
+  /* ---------- Product cards ---------- */
+  function checkProgress(p){
+    var done = CHECK_ITEMS.filter(function(c){ return p.checks[c.id]; }).length;
+    return {done:done, total:CHECK_ITEMS.length};
+  }
+  function pendingItems(p){
+    return CHECK_ITEMS.filter(function(c){ return !p.checks[c.id]; });
+  }
+  function cardArt(p){
+    var t = TONES[p.tone % TONES.length];
+    return '<svg class="art" viewBox="0 0 520 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<rect width="520" height="150" fill="'+t.bg+'"/>' +
+      '<circle cx="452" cy="-28" r="96" fill="'+t.soft+'"/>' +
+      '<circle cx="492" cy="118" r="52" fill="'+t.soft+'" opacity=".65"/>' +
+      '<circle cx="58" cy="138" r="44" fill="'+t.soft+'" opacity=".55"/>' +
+      '<g transform="translate(34,34)" color="'+t.fg+'">' +
+        '<svg width="82" height="82" viewBox="0 0 24 24" fill="none" stroke="'+t.fg+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+ICONS[p.icon]+'</svg>' +
+      '</g>' +
+      '<text x="140" y="98" font-family="Plus Jakarta Sans, sans-serif" font-size="52" font-weight="800" fill="'+t.fg+'" opacity=".28">'+esc(p.initial)+'</text>' +
+    '</svg>';
+  }
+  function productCard(p, showActions){
+    var prog = checkProgress(p);
+    var el = document.createElement("div");
+    el.className = "pcard";
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-label", "Open " + p.name);
+    el.innerHTML =
+      '<span class="visual" style="display:block">' + cardArt(p) +
+        (isLive(p)
+          ? '<span class="live-pill"><span class="dot"></span>Live</span>'
+          : '<span class="live-pill draft"><span class="dot"></span>Draft</span>') +
+        '<span class="ver-pill">'+esc(p.version)+'</span>' +
+      '</span>' +
+      '<span class="body" style="display:block">' +
+        '<span class="pname" style="display:block">'+esc(p.name)+'</span>' +
+        '<span class="pdesc">'+esc(p.desc)+'</span>' +
+        '<span class="meta" style="display:flex">' +
+          '<span class="checkchip">'+svgIcon('<path d="m4.5 12.5 5 5 10-11"/>',13)+'Checklist <span class="num">'+prog.done+'/'+prog.total+'</span></span>' +
+          '<span>'+esc(p.platform)+'</span>' +
+          '<span class="activity">'+esc(p.activity)+'</span>' +
+        '</span>' +
+        (showActions
+          ? '<span class="card-actions">' +
+              '<button type="button" class="btn" data-act="preview" aria-label="Preview '+esc(p.name)+'">' +
+                '<svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>' +
+              '<button type="button" class="btn" data-act="test" aria-label="Test '+esc(p.name)+'">' +
+                '<svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 8.5V3"/><path d="M7.5 14h9"/></svg>Test</button>' +
+            '</span>'
+          : '') +
+      '</span>';
+    el.addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest("[data-act]") : null;
+      if(btn){
+        e.stopPropagation();
+        if(btn.dataset.act === "preview") openPreview(p);
+        else openTest(p);
+        return;
+      }
+      openDrawer(p);
+    });
+    el.addEventListener("keydown", function(e){
+      if(e.target !== el) return;
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openDrawer(p); }
+    });
+    return el;
+  }
+  function renderHome(){
+    var empty = projects.length === 0;
+    document.getElementById("home-welcome").style.display = empty ? "" : "none";
+    document.getElementById("home-main").style.display = empty ? "none" : "";
+    document.getElementById("build-plan").style.display = isOwner() ? "" : "none";
+    document.getElementById("projects-sub").innerHTML = isOwner()
+      ? 'One record per product — landing page, download button and changelog read from the same place. Preview or test any product right from its card. Main site: <a href="https://tech-x-ventures.github.io/Tech-X-Ventures/" target="_blank" rel="noopener">Tech-X-Ventures \u2197</a>'
+      : "One record per product — landing page, download button and changelog read from the same place. Preview or test any product right from its card.";
+    var liveCount = projects.filter(function(p){ return isLive(p); }).length;
+    var done = 0, total = 0;
+    projects.forEach(function(p){ var pr = checkProgress(p); done += pr.done; total += pr.total; });
+    document.getElementById("stat-projects").textContent = liveCount;
+    document.getElementById("stat-projects-d").textContent = liveCount
+      ? (isOwner() ? "Live on the web, download buttons active" : "Launched and live")
+      : "No products launched yet";
+    document.getElementById("stat-attention").textContent = isOwner() ? attention.length : (total - done);
+    document.getElementById("stat-attention-d").textContent = isOwner()
+      ? "Phone tests and one bundle rebuild"
+      : ((total - done) ? "Checklist items still pending" : "Nothing needs attention");
+    document.getElementById("stat-checklist").textContent = total ? done + "/" + total : "—";
+    document.getElementById("stat-checklist-d").textContent = total
+      ? "Across your " + projects.length + " product" + (projects.length > 1 ? "s" : "")
+      : "Starts with your first project";
+    var fbAll = allFeedback();
+    var fbNew = fbAll.filter(function(x){ return x.f.status === "New"; }).length;
+    document.getElementById("stat-feedback").textContent = fbAll.length;
+    document.getElementById("stat-feedback-d").textContent = fbAll.length
+      ? fbNew + " new · " + fbAll.filter(function(x){ return x.f.status === "Fixed"; }).length + " fixed"
+      : "No feedback received yet";
+    document.getElementById("attention-count").textContent = attention.length + " open";
+  }
+  function renderProjects(filter){
+    var home = document.getElementById("home-cards");
+    var all = document.getElementById("all-cards");
+    home.innerHTML = ""; all.innerHTML = "";
+    var shown = 0;
+    projects.forEach(function(p){
+      home.appendChild(productCard(p));
+      var hay = (p.name+" "+p.desc+" "+p.version+" "+(p.repo||"")+" "+p.platform+" "+
+        p.releases.map(function(r){ return r.v+" "+r.note; }).join(" ")+" "+
+        feedbackOf(p).map(function(f){ return f.type+" "+f.message; }).join(" ")).toLowerCase();
+      if(!filter || hay.indexOf(filter) > -1){
+        all.appendChild(productCard(p, true)); shown++;
+      }
+    });
+    var isEmpty = projects.length === 0;
+    document.getElementById("projects-empty").style.display = isEmpty ? "block" : "none";
+    document.getElementById("noresults").style.display = (!isEmpty && !shown) ? "block" : "none";
+    all.style.display = shown ? "" : "none";
+    renderHome();
+  }
+  document.getElementById("searchbox").addEventListener("input", function(e){
+    renderProjects(e.target.value.trim().toLowerCase());
+    if(e.target.value.trim()) go("projects");
+  });
+
+  /* ---------- Attention + latest releases ---------- */
+  var warnIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4M12 17.5h.01"/></svg>';
+  function renderAttention(){
+    document.getElementById("attention").innerHTML = attention.length ? attention.map(function(a){
+      return '<div class="listrow"><div class="ic">'+warnIcon+'</div>' +
+        '<div><div class="t">'+esc(a.t)+'</div><div class="s">'+esc(a.s)+'</div></div></div>';
+    }).join("") : '<div class="empty"><div class="big">Nothing needs attention</div><p>Open items across your products will appear here.</p></div>';
+  }
+  function renderLatest(){
+    document.getElementById("latest-releases").innerHTML = projects.map(function(p){
+      var t = TONES[p.tone % TONES.length];
+      return '<div class="listrow" style="align-items:center">' +
+        '<div class="plogo" style="background:'+t.fg+'">'+esc(p.initial)+'</div>' +
+        '<div style="min-width:0"><div class="t">'+esc(p.name)+' <span class="mono" style="color:var(--faint)">'+esc(p.version)+'</span></div>' +
+        '<div class="s">' + (isLive(p) ? "Download button points here" : "Draft — not launched yet") + '</div></div>' +
+        '<span class="right status ' + (isLive(p) ? "live" : "") + '"><span class="dot"></span>' + (isLive(p) ? "Live" : "Draft") + '</span></div>';
+    }).join("");
+  }
+
+  /* ---------- Insights (derived only from known product data) ---------- */
+  function isLive(p){ return !!(p.releases.length && p.releases[0].state === "Live"); }
+  function renderInsights(){
+    var empty = projects.length === 0;
+    document.getElementById("insights-empty").style.display = empty ? "" : "none";
+    document.getElementById("insights-main").style.display = empty ? "none" : "";
+    if(empty){
+      ["ins-summary","ins-products","ins-chart-products","ins-chart-items","ins-versions","ins-attention"].forEach(function(id){
+        document.getElementById(id).innerHTML = "";
+      });
+      document.getElementById("ins-chart-tag").textContent = "";
+      document.getElementById("ins-attention-count").textContent = "";
+      return;
+    }
+    var totalDone = 0, totalItems = 0, liveCount = 0, repoCount = 0;
+    projects.forEach(function(p){
+      var prog = checkProgress(p);
+      totalDone += prog.done; totalItems += prog.total;
+      if(isLive(p)) liveCount++;
+      if(p.repo) repoCount++;
+    });
+    var pct = totalItems ? Math.round(totalDone / totalItems * 100) : 0;
+
+    /* Needs attention, built from the same state the rest of the app shows */
+    var open = [];
+    var phonePending = projects.filter(function(p){ return !p.checks.phonetest; });
+    if(phonePending.length){
+      open.push({t:"Real-phone test pending on " + phonePending.length + " product" + (phonePending.length > 1 ? "s" : ""),
+        s:phonePending.map(function(p){ return p.name; }).join(", ") + (isOwner()
+          ? " — the direct download buttons are live and browser-verified; downloading and installing on a real phone is still to be checked."
+          : " — downloading and installing on a real phone is still to be checked.")});
+    }
+    projects.filter(function(p){ return !p.liveUrl; }).forEach(function(p){
+      open.push({t:"Live link not added for " + p.name,
+        s:isLive(p)
+          ? p.name + " is live, but its exact live link is not recorded in DevDeck yet, so Preview has nothing honest to open."
+          : p.name + " has no live link recorded yet. Add it when the product goes live.",
+        act:"preview", id:p.id, label:"Add live link"});
+    });
+    if(!githubConnected){
+      open.push({t:"GitHub not connected",
+        s:"Connect GitHub first, so launches from the Launch tab can publish to each product's linked repository.",
+        act:"connect", label:"Connect GitHub"});
+    }
+    var noRepo = projects.filter(function(p){ return !p.repo; });
+    if(noRepo.length){
+      open.push({t:"No repository linked for " + noRepo.length + " product" + (noRepo.length > 1 ? "s" : ""),
+        s:noRepo.map(function(p){ return p.name; }).join(", ") +
+          " — link one repository per product in the Launch tab before launching.",
+        act:"launch", label:"Open Launch"});
+    }
+    if(isOwner()){
+      open.push({t:"Family Health bundle rebuild", s:"Still open from the last release round."});
+      open.push({t:"Pocket and CodeVault phone check", s:"Small-screen layout check at phone width is still pending."});
+    }
+
+    document.getElementById("ins-summary").innerHTML =
+      '<div class="cell"><div class="k">Live products</div><div class="v">' + liveCount + '</div>' +
+        '<div class="d">' + (isOwner() ? "Live on the web, download buttons active" : liveCount ? "Launched and live" : "No products launched yet") + '</div></div>' +
+      '<div class="cell"><div class="k">Checklist progress</div><div class="v">' + totalDone + '/' + totalItems + '</div>' +
+        '<div class="d">' + pct + '% complete across ' + projects.length + ' products</div>' +
+        '<div class="bar" style="margin-top:10px"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="cell"><div class="k">Pending items</div><div class="v"><span class="accent">' + open.length + '</span></div>' +
+        '<div class="d">Listed under Needs attention below</div></div>' +
+      '<div class="cell"><div class="k">Repositories linked</div><div class="v">' + repoCount + '/' + projects.length + '</div>' +
+        '<div class="d">' + (githubConnected ? "GitHub connected (prototype)" : "GitHub not connected yet") + '</div></div>';
+
+    document.getElementById("ins-products").innerHTML = projects.map(function(p){
+      var t = TONES[p.tone % TONES.length];
+      var prog = checkProgress(p);
+      var pend = pendingItems(p);
+      var pPct = prog.total ? Math.round(prog.done / prog.total * 100) : 0;
+      return '<div class="ins-card">' +
+        '<div class="ins-head"><div class="plogo" style="background:' + t.fg + '">' + esc(p.initial) + '</div>' +
+          '<div style="min-width:0"><div class="ins-name">' + esc(p.name) + '</div>' +
+          '<div class="ins-desc">' + esc(p.desc) + '</div></div></div>' +
+        '<div class="ins-pills">' +
+          (isLive(p) ? '<span class="pill green">● Live</span>' : '<span class="pill gray">Draft</span>') +
+          '<span class="pill gray"><span class="mono">' + esc(p.version) + '</span></span>' +
+          '<span class="pill ' + (pend.length ? "amber" : "green") + '">Checklist ' + prog.done + '/' + prog.total + '</span>' +
+        '</div>' +
+        '<div class="ins-check"><div class="bar"><i class="' + (pend.length ? "" : "green") + '" style="width:' + pPct + '%"></i></div>' +
+          '<span class="num">' + prog.done + '/' + prog.total + ' · ' + pPct + '%</span></div>' +
+        '<div class="ins-pending' + (pend.length ? "" : " done") + '">' +
+          (pend.length ? "Pending: " + esc(pend.map(function(c){ return c.t; }).join(", ")) : "Checklist complete") + '</div>' +
+        '<div class="ins-rows">' +
+          '<div class="ins-row"><span class="k">Last activity</span><span class="v">' + esc(p.activity) + ' · <span class="mono">' + esc(p.releases[0] ? p.releases[0].v : p.version) + '</span></span></div>' +
+          '<div class="ins-row"><span class="k">Feedback</span><span class="v">' +
+            (feedbackOf(p).length
+              ? feedbackOf(p).length + ' received · ' + feedbackOf(p).filter(function(f){ return f.status === "New"; }).length + ' new'
+              : "No feedback yet") + '</span></div>' +
+          '<div class="ins-row"><span class="k">Repository</span><span class="v">' +
+            (p.repo ? '<span class="mono">' + esc(p.repo) + '</span>' : "No repository linked yet") + '</span></div>' +
+          '<div class="ins-row"><span class="k">Live link</span><span class="v">' +
+            (p.liveUrl ? '<span class="mono">' + esc(p.liveUrl) + '</span>' : "Not added yet") + '</span></div>' +
+        '</div>' +
+        '<div class="ins-actions">' +
+          '<button type="button" class="btn" data-ins-preview="' + esc(p.id) + '">Preview</button>' +
+          '<button type="button" class="btn" data-ins-launch="' + esc(p.id) + '">Open in Launch</button>' +
+        '</div></div>';
+    }).join("");
+    document.querySelectorAll("[data-ins-preview]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var p = projects.filter(function(x){ return x.id === b.dataset.insPreview; })[0];
+        if(p) openPreview(p);
+      });
+    });
+    document.querySelectorAll("[data-ins-launch]").forEach(function(b){
+      b.addEventListener("click", function(){ selectLaunch(b.dataset.insLaunch); go("launch"); });
+    });
+
+    document.getElementById("ins-chart-tag").textContent = totalDone + " of " + totalItems + " done";
+    document.getElementById("ins-chart-products").innerHTML = projects.map(function(p){
+      var prog = checkProgress(p);
+      var pPct = prog.total ? Math.round(prog.done / prog.total * 100) : 0;
+      return '<div class="bar-row"><span class="bl">' + esc(p.name) + '</span>' +
+        '<span class="bar"><i class="' + (prog.done === prog.total ? "green" : "") + '" style="width:' + pPct + '%"></i></span>' +
+        '<span class="bv">' + prog.done + '/' + prog.total + ' · ' + pPct + '%</span></div>';
+    }).join("");
+    document.getElementById("ins-chart-items").innerHTML = CHECK_ITEMS.map(function(c){
+      var done = projects.filter(function(p){ return p.checks[c.id]; }).length;
+      var iPct = projects.length ? Math.round(done / projects.length * 100) : 0;
+      return '<div class="bar-row"><span class="bl">' + esc(c.t) + '</span>' +
+        '<span class="bar"><i class="' + (done === projects.length ? "green" : "") + '" style="width:' + iPct + '%"></i></span>' +
+        '<span class="bv">' + done + '/' + projects.length + '</span></div>';
+    }).join("");
+
+    document.getElementById("ins-versions").innerHTML = projects.map(function(p){
+      var t = TONES[p.tone % TONES.length];
+      return '<div class="listrow" style="align-items:center">' +
+        '<div class="plogo" style="background:' + t.fg + '">' + esc(p.initial) + '</div>' +
+        '<div style="min-width:0"><div class="t">' + esc(p.name) + ' <span class="mono" style="color:var(--faint)">' + esc(p.version) + '</span></div>' +
+        '<div class="s">' + (isLive(p) ? "Download button points here" : "Draft — not launched yet") + '</div></div>' +
+        '<span class="right status ' + (isLive(p) ? "live" : "") + '"><span class="dot"></span>' + (isLive(p) ? "Live" : "Draft") + '</span></div>';
+    }).join("");
+
+    document.getElementById("ins-attention-count").textContent = open.length + " open";
+    document.getElementById("ins-attention").innerHTML = open.length ? open.map(function(a, i){
+      return '<div class="listrow"><div class="ic">' + warnIcon + '</div>' +
+        '<div style="min-width:0"><div class="t">' + esc(a.t) + '</div><div class="s">' + esc(a.s) + '</div></div>' +
+        (a.act ? '<span class="right"><button type="button" class="btn small" data-ins-act="' + i + '">' + esc(a.label) + '</button></span>' : '') +
+        '</div>';
+    }).join("") : '<div class="empty"><div class="big">Nothing needs attention</div><p>Every checklist item is done, every live link and repository is in place.</p></div>';
+    var fbAll = allFeedback();
+    document.getElementById("ins-feedback-mv").textContent = fbAll.length
+      ? fbAll.length + " received" : "No feedback yet";
+    document.getElementById("ins-feedback-p").textContent = fbAll.length
+      ? fbAll.filter(function(x){ return x.f.status === "New"; }).length + " new, " +
+        fbAll.filter(function(x){ return x.f.status === "Seen"; }).length + " seen, " +
+        fbAll.filter(function(x){ return x.f.status === "Fixed"; }).length +
+        " fixed — counted from your own inbox in the Launch tab."
+      : "Bug reports and user feedback land in the inbox per product — new, seen, fixed. Counts from your own inbox show here.";
+    document.querySelectorAll("[data-ins-act]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var a = open[Number(b.dataset.insAct)];
+        if(!a) return;
+        if(a.act === "connect") openGitHub("insights");
+        else if(a.act === "launch") go("launch");
+        else if(a.act === "preview"){
+          var p = projects.filter(function(x){ return x.id === a.id; })[0];
+          if(p) openPreview(p);
+        }
+      });
+    });
+  }
+
+  /* ---------- GitHub cards, repo linking ---------- */
+  function ghCardHTML(){
+    if(githubConnected){
+      return '<span class="gh-ic">'+GH_ICON+'</span>' +
+        '<div class="gh-main"><h3>GitHub connected <span class="pill green">Connected</span> <span class="pill gray">Prototype</span></h3>' +
+        '<p>Releases from the Launch tab will publish to each product\'s linked repository. This is a prototype connection — no real GitHub account is connected yet.</p></div>' +
+        '<button type="button" class="btn" data-gh="disconnect">Disconnect</button>';
+    }
+    return '<span class="gh-ic">'+GH_ICON+'</span>' +
+      '<div class="gh-main"><h3>GitHub not connected</h3>' +
+      '<p>Connect GitHub first, link one repository per product, and launches from the Launch tab will publish straight to that repository.</p></div>' +
+      '<button type="button" class="btn dark" data-gh="connect">'+GH_ICON+'Connect GitHub</button>';
+  }
+  function renderGitHub(){
+    ["gh-home","gh-launch"].forEach(function(id){
+      var el = document.getElementById(id);
+      el.innerHTML = ghCardHTML();
+      el.querySelectorAll("[data-gh]").forEach(function(b){
+        b.addEventListener("click", function(){
+          if(b.dataset.gh === "connect") openGitHub();
+          else disconnectGitHub();
+        });
+      });
+    });
+  }
+  var githubReturn = null;
+  function openGitHub(returnTo){
+    githubReturn = returnTo || null;
+    document.getElementById("github-modal-note").innerHTML =
+      svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',18) +
+      '<div><b>Prototype only.</b> Continuing simulates the connected state so you can try the full launch flow. Nothing is sent to GitHub, and no password or token is ever asked for here.</div>';
+    document.getElementById("github-continue").innerHTML = GH_ICON + "Continue — simulate connection";
+    openModal("github-modal");
+  }
+  function disconnectGitHub(){
+    setGithub(false);
+    renderGitHub(); renderLaunch(); renderInsights(); renderAccount(); renderOnboarding();
+    toast("GitHub disconnected in the prototype. Linked repository names are kept, but launching is blocked until you reconnect.");
+  }
+  document.getElementById("github-continue").addEventListener("click", function(){
+    var btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Connecting…';
+    setTimeout(function(){
+      btn.disabled = false;
+      setGithub(true);
+      var back = githubReturn; githubReturn = null;
+      closeModals(); renderGitHub(); renderLaunch(); renderInsights(); renderAccount(); renderOnboarding();
+      if(back === "launch") openLaunch();
+      else if(back === "account" || back === "onboarding" || back === "insights") go(back);
+      toast("GitHub connected (prototype). Now link a repository to each product, then launch from the Launch tab.");
+    }, 550);
+  });
+
+  var repoProject = null, repoReturn = null;
+  function openRepo(p, returnTo){
+    repoProject = p; repoReturn = returnTo || null;
+    document.getElementById("repo-title").textContent = (p.repo ? "Change repository — " : "Link repository — ") + p.name;
+    document.getElementById("repo-sub").textContent = githubConnected
+      ? "Launches of " + p.name + " will publish to this repository."
+      : "You can link the repository now; connect GitHub before launching. Launches of " + p.name + " will publish to this repository.";
+    var repoInput = document.getElementById("repo-input");
+    repoInput.placeholder = isOwner() ? "Tech-X-Ventures/repository-name" : "owner/repository-name";
+    repoInput.value = p.repo || (isOwner() ? "Tech-X-Ventures/" : "");
+    openModal("repo-modal");
+    setTimeout(function(){ var i=document.getElementById("repo-input"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 50);
+  }
+  document.getElementById("repo-save").addEventListener("click", function(){
+    if(!repoProject) return;
+    var val = document.getElementById("repo-input").value.trim()
+      .replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/\.git$/i, "").replace(/\/$/, "");
+    if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(val)){
+      toast("Enter the repository as owner/name, for example owner/repository-name.");
+      return;
+    }
+    repoProject.repo = val;
+    var p = repoProject, back = repoReturn;
+    closeModals(); renderLaunch(); renderProjects(""); renderInsights(); renderAccount(); renderOnboarding();
+    toast("Repository linked: " + p.name + " will launch to " + val + " (prototype).");
+    if(back === "preview") openPreview(p);
+    else if(back === "launch") openLaunch();
+    else if(back === "drawer") openDrawer(p);
+    else if(back === "account") go("account");
+  });
+  function repoAreaHTML(p){
+    if(p.repo){
+      return '<div class="notice gray">' + svgIcon('<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',18) +
+        '<div style="flex:1;min-width:0"><b>GitHub repository</b><br><span class="mono" style="overflow-wrap:anywhere">'+esc(p.repo)+'</span>' +
+        '<br>Launches publish here' + (githubConnected ? '.' : ' — connect GitHub before launching.') + '</div>' +
+        '<button type="button" class="btn small" data-repo-change>Change</button></div>';
+    }
+    return '<div class="notice amber">' + warnIcon +
+      '<div style="flex:1;min-width:0"><b>No repository linked yet</b><br>Link ' + esc(p.name) + '\'s GitHub repository so launches from the Launch tab publish to the right repo.</div>' +
+      '<button type="button" class="btn small primary" data-repo-link>Link repository</button></div>';
+  }
+  function wireRepoArea(container, p, returnTo){
+    container.querySelectorAll("[data-repo-link],[data-repo-change]").forEach(function(b){
+      b.addEventListener("click", function(){ closeModals(); closeDrawer(); openRepo(p, returnTo); });
+    });
+  }
+
+  /* ---------- Drawer ---------- */
+  var drawer = document.getElementById("drawer"), scrim = document.getElementById("scrim");
+  var drawerProject = null;
+  function openDrawer(p){
+    drawerProject = p;
+    var t = TONES[p.tone % TONES.length];
+    var logo = document.getElementById("d-logo");
+    logo.textContent = p.initial;
+    logo.style.background = t.fg;
+    document.getElementById("d-name").textContent = p.name;
+    document.getElementById("d-desc").textContent = p.desc;
+    document.getElementById("d-version").textContent = p.version;
+    document.getElementById("d-platform").textContent = p.platform;
+    document.getElementById("d-status").innerHTML = isLive(p)
+      ? '<span class="status live"><span class="dot"></span>Live</span>'
+      : '<span class="status pending"><span class="dot"></span>Draft — not launched yet</span>';
+    document.getElementById("d-download").textContent = isLive(p)
+      ? "Live — resolves to latest APK" : "Not launched yet";
+    document.getElementById("d-releases").textContent = p.releases.length +
+      (p.releases.length === 1 ? " release" : " releases") + " · latest " + p.version;
+    document.getElementById("d-feedback").textContent = feedbackOf(p).length
+      ? feedbackOf(p).length + " received · " + feedbackOf(p).filter(function(f){ return f.status === "New"; }).length + " new"
+      : "No feedback yet";
+    document.getElementById("d-activity").textContent = p.activity;
+    var links = "";
+    if(p.liveUrl){
+      links += '<div class="linkrow"><span>Live site</span><span class="val mono"><a href="'+esc(p.liveUrl)+'" target="_blank" rel="noopener">'+esc(p.liveUrl.replace(/^https?:\/\//,""))+' ↗</a></span></div>';
+    } else {
+      links += '<div class="linkrow"><span>Live site</span><span class="val">' + (isLive(p) ? "Live on the web" : "Not live yet") + '</span></div>';
+    }
+    links += '<div class="linkrow"><span>Download</span><span class="val">' + (isLive(p) ? "Latest APK, auto-resolved" : "Not launched yet") + '</span></div>';
+    links += '<div class="linkrow"><span>Privacy page</span><span class="val">' + (p.checks.privacy ? "Live" : "Pending") + '</span></div>';
+    links += '<div class="linkrow"><span>Onboarding</span><span class="val">' + (p.checks.onboard ? "Checklist on site" : "Pending") + '</span></div>';
+    var dRepo = document.getElementById("d-repo-area");
+    dRepo.innerHTML = repoAreaHTML(p);
+    wireRepoArea(dRepo, p, "drawer");
+    document.getElementById("d-links").innerHTML = links;
+    document.getElementById("d-check").innerHTML = CHECK_ITEMS.map(function(c){
+      var done = !!p.checks[c.id];
+      return '<div class="linkrow"><span>'+esc(c.t)+'</span>' +
+        '<span class="val">'+(done
+          ? '<span class="status live"><span class="dot"></span>Done</span>'
+          : '<span class="status pending"><span class="dot"></span>Pending</span>')+'</span></div>';
+    }).join("");
+    drawer.classList.add("on"); scrim.classList.add("on");
+  }
+  function closeDrawer(){ drawer.classList.remove("on"); scrim.classList.remove("on"); }
+  scrim.addEventListener("click", closeDrawer);
+  document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+  document.getElementById("d-close2").addEventListener("click", closeDrawer);
+  document.getElementById("d-launch").addEventListener("click", function(){
+    if(drawerProject) selectLaunch(drawerProject.id);
+    closeDrawer(); go("launch");
+  });
+  document.getElementById("d-preview").addEventListener("click", function(){
+    if(drawerProject){ var p = drawerProject; closeDrawer(); openPreview(p); }
+  });
+  document.getElementById("d-test").addEventListener("click", function(){
+    if(drawerProject){ var p = drawerProject; closeDrawer(); openTest(p); }
+  });
+  document.getElementById("d-edit").addEventListener("click", function(){
+    if(drawerProject){ var p = drawerProject; closeDrawer(); openEditProject(p); }
+  });
+  document.getElementById("d-delete").addEventListener("click", function(){
+    if(drawerProject) confirmDeleteProject(drawerProject);
+  });
+
+  /* ---------- Launch center ---------- */
+  function launchProject(){
+    if(!projects.length) return null;
+    return projects.filter(function(p){ return p.id === launchId; })[0] || projects[0];
+  }
+  function renderTabs(){
+    var wrap = document.getElementById("launch-tabs");
+    wrap.innerHTML = "";
+    projects.forEach(function(p){
+      var c = document.createElement("button");
+      c.className = "chip" + (p.id === launchId ? " active" : "");
+      c.setAttribute("role", "tab");
+      c.setAttribute("aria-selected", p.id === launchId ? "true" : "false");
+      c.innerHTML = '<span class="cdot"></span>' + esc(p.name);
+      c.addEventListener("click", function(){ selectLaunch(p.id); });
+      wrap.appendChild(c);
+    });
+  }
+  function renderLaunch(){
+    var p = launchProject();
+    document.getElementById("launch-empty").style.display = p ? "none" : "";
+    document.getElementById("launch-main").style.display = p ? "" : "none";
+    if(!p){
+      document.getElementById("launch-tabs").innerHTML = "";
+      document.getElementById("repo-panel").innerHTML = "";
+      document.getElementById("checklist").innerHTML = "";
+      document.getElementById("releases").innerHTML = "";
+      document.getElementById("lh-title").textContent = "";
+      document.getElementById("lh-sub").textContent = "";
+      document.getElementById("lh-meta").innerHTML = "";
+      return;
+    }
+    document.getElementById("check-title").textContent = p.name + " — launch checklist";
+    var prog = checkProgress(p);
+    var pend = pendingItems(p);
+    document.getElementById("lh-title").textContent = "Launch " + p.name;
+    document.getElementById("lh-sub").textContent = pend.length
+      ? "Ready when you are — " + pend.length + " checklist item" + (pend.length > 1 ? "s are" : " is") + " still pending: " + pend.map(function(c){ return c.t.toLowerCase(); }).join(", ") + "."
+      : "Every checklist item is done. Ready when you are.";
+    document.getElementById("lh-meta").innerHTML =
+      (isLive(p) ? '<span class="pill green">● Live</span>' : '<span class="pill amber">Draft</span>') +
+      '<span class="pill gray"><span class="mono">'+esc(p.version)+'</span></span>' +
+      '<span class="pill '+(pend.length ? "amber" : "green")+'">Checklist '+prog.done+'/'+prog.total+'</span>' +
+      '<span class="pill '+(p.repo ? "gray" : "amber")+'">' + (p.repo ? '<span class="mono">'+esc(p.repo)+'</span>' : 'No repository linked') + '</span>';
+    document.getElementById("launch-btn").setAttribute("aria-label", "Launch " + p.name);
+    var rp = document.getElementById("repo-panel");
+    rp.innerHTML = '<div class="repo-row"><span class="gh-ic" style="width:42px;height:42px">'+GH_ICON+'</span>' +
+      '<div style="flex:1;min-width:200px"><div class="rt">' + esc(p.name) + ' repository</div>' +
+      '<div class="rs">' + (p.repo
+        ? '<span class="mono">'+esc(p.repo)+'</span> — launching ' + esc(p.name) + ' publishes the release to this repository.'
+        : 'No repository linked yet — link one so launching ' + esc(p.name) + ' publishes to the right repo.') + '</div></div>' +
+      '<button type="button" class="btn '+(p.repo ? "" : "primary")+'" id="repo-panel-btn">'+(p.repo ? "Change repository" : "Link repository")+'</button></div>';
+    document.getElementById("repo-panel-btn").addEventListener("click", function(){ openRepo(p, null); });
+    document.getElementById("check-count").textContent = prog.done + " of " + prog.total + " done";
+    document.getElementById("check-bar").style.width = Math.round(prog.done / prog.total * 100) + "%";
+    var list = document.getElementById("checklist");
+    list.innerHTML = "";
+    CHECK_ITEMS.forEach(function(c){
+      var done = !!p.checks[c.id];
+      var row = document.createElement("button");
+      row.className = "checkrow" + (done ? " done" : "");
+      row.type = "button";
+      row.setAttribute("aria-pressed", done ? "true" : "false");
+      row.innerHTML = '<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>' +
+        '<span><span class="ct">'+esc(c.t)+'</span><span class="cs">'+esc(c.s)+'</span></span>' +
+        '<span class="st">'+(done
+          ? '<span class="status live"><span class="dot"></span>Done</span>'
+          : '<span class="status pending"><span class="dot"></span>Pending</span>')+'</span>';
+      row.addEventListener("click", function(){
+        p.checks[c.id] = p.checks[c.id] ? 0 : 1;
+        renderLaunch(); renderProjects(""); renderInsights(); renderOnboarding();
+        toast(p.checks[c.id] ? c.t + " marked done for " + p.name + "." : c.t + " reopened for " + p.name + ".");
+      });
+      list.appendChild(row);
+    });
+    document.getElementById("releases").innerHTML = p.releases.length ? p.releases.map(function(r){
+      return '<div class="relcard"><span class="relver">'+esc(r.v)+'</span>' +
+        '<div class="note">'+esc(r.note)+(r.repo ? '<br><span class="mono" style="color:var(--faint)">Published to '+esc(r.repo)+' (prototype)</span>' : '')+'</div>' +
+        '<span class="st status '+(r.state === "Live" ? "live" : "")+'"><span class="dot"></span>'+esc(r.state)+'</span></div>';
+    }).join("") : '<div class="empty"><div class="big">No releases yet</div><p>Draft your first release, then launch it from here.</p></div>';
+    renderFeedback(p);
+  }
+
+  /* ---------- Feedback inbox (per project, own workspace only) ---------- */
+  function renderFeedback(p){
+    var list = document.getElementById("fb-list");
+    var items = feedbackOf(p);
+    document.getElementById("fb-count").textContent =
+      items.filter(function(f){ return f.status === "New"; }).length + " new · " + items.length + " total";
+    if(!items.length){
+      list.innerHTML = '<div class="empty"><div class="big">No feedback yet</div>' +
+        '<p>Bug reports and feedback for ' + esc(p.name) + ' will land here — new, seen, fixed.</p></div>';
+      return;
+    }
+    list.innerHTML = items.map(function(f, i){
+      return '<div class="fb-row"><div class="fb-top"><span class="who">' + esc(f.name) + '</span>' +
+        '<span class="tag' + (f.type === "Bug report" ? " red" : "") + '">' + esc(f.type) + '</span>' +
+        '<span class="when">' + esc(f.when) + '</span></div>' +
+        '<p class="fb-msg">' + esc(f.message) + '</p>' +
+        '<div class="fb-actions"><span class="lbl">Status:</span>' +
+        ["New","Seen","Fixed"].map(function(s){
+          return '<button type="button" class="stbtn' + (f.status === s ? " active-" + s.toLowerCase() : "") +
+            '" data-fb-status="' + i + ':' + s + '" aria-pressed="' + (f.status === s) + '">' + s + '</button>';
+        }).join("") + '</div></div>';
+    }).join("");
+    list.querySelectorAll("[data-fb-status]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var parts = b.dataset.fbStatus.split(":");
+        var item = items[Number(parts[0])];
+        if(!item || item.status === parts[1]) return;
+        item.status = parts[1];
+        renderFeedback(p); renderHome(); renderInsights();
+        toast("Feedback from " + item.name + " marked " + item.status + ".");
+      });
+    });
+  }
+  document.getElementById("fb-send-btn").addEventListener("click", function(){
+    var p = launchProject();
+    if(!p){ toast("Add a project first."); return; }
+    document.getElementById("fb-sub").textContent =
+      "As a user of " + p.name + " would. It lands in " + p.name + "'s inbox marked New.";
+    openModal("feedback-modal");
+    setTimeout(function(){ document.getElementById("fb-name").focus(); }, 50);
+  });
+  document.getElementById("fb-submit").addEventListener("click", function(){
+    var p = launchProject();
+    if(!p) return;
+    var name = document.getElementById("fb-name").value.trim();
+    var msg = document.getElementById("fb-msg").value.trim();
+    if(!name){ toast("Add your name so the inbox shows who sent it."); document.getElementById("fb-name").focus(); return; }
+    if(!msg){ toast("Write the feedback message first."); document.getElementById("fb-msg").focus(); return; }
+    var btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Sending…';
+    setTimeout(function(){
+      feedbackOf(p).unshift({name:name, type:document.getElementById("fb-type").value,
+        message:msg, status:"New", when:"Just now"});
+      document.getElementById("fb-name").value = "";
+      document.getElementById("fb-msg").value = "";
+      btn.disabled = false;
+      btn.textContent = "Send feedback";
+      closeModals(); renderFeedback(p); renderHome(); renderInsights();
+      toast("Feedback sent — it is now in " + p.name + "'s inbox, marked New (prototype).");
+    }, 550);
+  });
+  function selectLaunch(id){ launchId = id; syncWorkspace(); renderTabs(); renderLaunch(); }
+
+  document.getElementById("uptime-btn").addEventListener("click", function(){
+    toast("Live checks arrive in Phase 2 — the prototype does not fake a status.");
+  });
+  document.getElementById("changelog-btn").addEventListener("click", function(){
+    var p = launchProject();
+    if(!p){ toast("Add a project first — the changelog is generated from its releases."); return; }
+    document.getElementById("cl-title").textContent = p.name + " — changelog";
+    document.getElementById("cl-body").innerHTML = p.releases.length ? p.releases.map(function(r){
+      return '<div class="cl-entry"><span class="relver">' + esc(r.v) + '</span> ' +
+        (r.state === "Live" ? '<span class="pill green">Live</span>' : '<span class="pill amber">Draft — not public yet</span>') +
+        '<p class="note">' + esc(r.note) + '</p></div>';
+    }).join("") : '<div class="empty"><div class="big">No releases yet</div><p>The changelog is generated from release notes, so it starts with your first release.</p></div>';
+    openModal("changelog-modal");
+  });
+  document.getElementById("cl-copy").addEventListener("click", function(){
+    var p = launchProject();
+    if(!p) return;
+    var text = p.name + " — changelog\n\n" + p.releases.map(function(r){
+      return r.v + " (" + r.state + ")\n" + r.note;
+    }).join("\n\n");
+    function done(){ toast(p.name + " changelog copied."); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ toast("Copy was blocked here — the changelog above is the full text."); });
+    } else {
+      toast("Copy is not available here — the changelog above is the full text.");
+    }
+  });
+
+  /* ---------- Preview ---------- */
+  var previewProject = null;
+  function openPreview(p){
+    previewProject = p;
+    var prog = checkProgress(p);
+    var pend = pendingItems(p);
+    document.getElementById("pv-visual").innerHTML = cardArt(p) +
+      (isLive(p)
+        ? '<span class="live-pill"><span class="dot"></span>Live</span>'
+        : '<span class="live-pill draft"><span class="dot"></span>Draft</span>') +
+      '<span class="ver-pill">'+esc(p.version)+'</span>';
+    var pvStatus = document.getElementById("pv-status");
+    pvStatus.className = "pill " + (isLive(p) ? "green" : "amber");
+    pvStatus.textContent = isLive(p) ? "● Live" : "Draft";
+    document.getElementById("pv-download").textContent = isLive(p) ? "Live — latest APK" : "Not launched yet";
+    document.getElementById("pv-name").textContent = p.name;
+    document.getElementById("pv-desc").textContent = p.desc;
+    document.getElementById("pv-version").textContent = p.version;
+    document.getElementById("pv-platform").textContent = p.platform;
+    document.getElementById("pv-checklist").textContent = prog.done + "/" + prog.total +
+      (pend.length ? " — " + pend.map(function(c){ return c.t.toLowerCase(); }).join(", ") + " pending" : " — all done");
+    document.getElementById("pv-bar").style.width = Math.round(prog.done / prog.total * 100) + "%";
+    var pvRepo = document.getElementById("pv-repo-area");
+    pvRepo.innerHTML = repoAreaHTML(p);
+    wireRepoArea(pvRepo, p, "preview");
+    var area = document.getElementById("pv-link-area");
+    if(p.liveUrl){
+      area.innerHTML =
+        '<div class="notice gray">' + svgIcon('<path d="M10 14a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7-7.1L11.5 5.5"/><path d="M14 10a5 5 0 0 0-7.1 0L4.1 12.8a5 5 0 0 0 7 7.1l1.4-1.4"/>',18) +
+        '<div><b>Live site</b><br><span class="mono">'+esc(p.liveUrl)+'</span></div></div>' +
+        '<a class="btn primary" style="width:100%;justify-content:center;min-height:46px" href="'+esc(p.liveUrl)+'" target="_blank" rel="noopener">Open live site ↗</a>';
+    } else {
+      area.innerHTML =
+        '<div class="notice ' + (isLive(p) ? "amber" : "gray") + '">' + (isLive(p) ? warnIcon : svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',18)) +
+        '<div><b>Live link not added yet</b><br>' + (isLive(p)
+          ? esc(p.name) + ' is live, but its exact live link is not recorded in DevDeck yet, so there is nothing honest to open. Add it here and Preview will use it.'
+          : esc(p.name) + ' is not live yet. When it goes live, add its link here and Preview will use it.') + '</div></div>' +
+        '<div class="addlink">' +
+          '<input id="pv-add-url" type="url" inputmode="url" placeholder="https://…" aria-label="Live link for '+esc(p.name)+'">' +
+          '<button type="button" class="btn primary" id="pv-add-btn" style="min-height:44px">Add live link</button>' +
+        '</div>' +
+        (isOwner() ? '<p class="small-note">Main site: <a href="https://tech-x-ventures.github.io/Tech-X-Ventures/" target="_blank" rel="noopener">tech-x-ventures.github.io/Tech-X-Ventures \u2197</a></p>' : '');
+      document.getElementById("pv-add-btn").addEventListener("click", function(){
+        var val = document.getElementById("pv-add-url").value.trim();
+        if(!/^https?:\/\/[^\s]+\.[^\s]+/.test(val)){
+          toast("Paste the full live link, starting with https://");
+          return;
+        }
+        p.liveUrl = val;
+        renderInsights();
+        openPreview(p);
+        toast("Live link added for " + p.name + " in this prototype.");
+      });
+    }
+    openModal("preview-modal");
+  }
+  document.getElementById("pv-test").addEventListener("click", function(){
+    if(previewProject){ closeModals(); openTest(previewProject); }
+  });
+  document.getElementById("pv-launch").addEventListener("click", function(){
+    if(previewProject) selectLaunch(previewProject.id);
+    closeModals(); go("launch");
+  });
+
+  /* ---------- Test (prototype checks, honest results) ---------- */
+  var testProject = null, testRunToken = 0;
+  function testChecks(p){
+    var prog = checkProgress(p);
+    var pend = pendingItems(p);
+    return [
+      { t:"Version recorded",
+        result: p.version ? "pass" : "pending",
+        s: p.version ? "Latest version on record is " + p.version + "." : "No version recorded yet." },
+      { t:"Launch checklist",
+        result: pend.length ? "pending" : "pass",
+        s: prog.done + "/" + prog.total + " done" + (pend.length
+          ? " — still pending: " + pend.map(function(c){ return c.t.toLowerCase(); }).join(", ") + "."
+          : " — every item is done.") },
+      { t:"Live link",
+        result: p.liveUrl ? "pass" : "pending",
+        s: p.liveUrl ? "Recorded: " + p.liveUrl : "Live link not added yet — add it from Preview." },
+      { t:"GitHub repository",
+        result: (githubConnected && p.repo) ? "pass" : "pending",
+        s: !githubConnected ? "GitHub is not connected yet — connect it from Home or the Launch tab before launching."
+          : p.repo ? "Connected (prototype) and linked to " + p.repo + "."
+          : "GitHub connected (prototype), but no repository linked yet for " + p.name + "." },
+      { t:"Website status",
+        result: "notchecked",
+        s: "Not checked yet. Live up/down checks arrive in Phase 2, so the prototype does not fake a pass." },
+      { t:"Feedback inbox",
+        result: feedbackOf(p).length ? "pass" : "pending",
+        s: feedbackOf(p).length
+          ? feedbackOf(p).length + " feedback item" + (feedbackOf(p).length > 1 ? "s" : "") + " in the inbox, " +
+            feedbackOf(p).filter(function(f){ return f.status === "New"; }).length + " still New."
+          : "No feedback received yet — try Send feedback in the Launch tab." }
+    ];
+  }
+  function resultPill(result){
+    if(result === "pass") return '<span class="pill green">Pass</span>';
+    if(result === "pending") return '<span class="pill amber">Pending</span>';
+    return '<span class="pill gray">Not checked</span>';
+  }
+  function openTest(p){
+    testProject = p;
+    document.getElementById("test-title").textContent = "Test " + p.name;
+    openModal("test-modal");
+    runTest();
+  }
+  function runTest(){
+    if(!testProject) return;
+    var p = testProject;
+    var checks = testChecks(p);
+    var token = ++testRunToken;
+    var wrap = document.getElementById("test-steps");
+    var bar = document.getElementById("test-bar");
+    var summary = document.getElementById("test-summary");
+    bar.style.width = "0%";
+    summary.textContent = "Running prototype checks for " + p.name + "…";
+    wrap.innerHTML = checks.map(function(c){
+      return '<div class="teststep"><span class="tic">'+svgIcon('<circle cx="12" cy="12" r="3"/>',14)+'</span>' +
+        '<div style="min-width:0"><div class="tt">'+esc(c.t)+'</div><div class="ts">Waiting…</div></div>' +
+        '<span class="tres"></span></div>';
+    }).join("");
+    var rows = wrap.querySelectorAll(".teststep");
+    var counts = {pass:0, pending:0, notchecked:0};
+    checks.forEach(function(c, i){
+      setTimeout(function(){
+        if(token !== testRunToken) return;
+        rows[i].classList.add("running");
+        rows[i].querySelector(".tic").innerHTML = svgIcon('<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',14);
+        rows[i].querySelector(".ts").textContent = "Checking…";
+      }, i * 520);
+      setTimeout(function(){
+        if(token !== testRunToken) return;
+        counts[c.result]++;
+        rows[i].classList.remove("running");
+        rows[i].classList.add(c.result);
+        rows[i].querySelector(".tic").innerHTML = c.result === "pass"
+          ? svgIcon('<path d="m4.5 12.5 5 5 10-11"/>',14)
+          : c.result === "pending"
+            ? svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',14)
+            : svgIcon('<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>',14);
+        rows[i].querySelector(".ts").textContent = c.s;
+        rows[i].querySelector(".tres").innerHTML = resultPill(c.result);
+        bar.style.width = Math.round((i + 1) / checks.length * 100) + "%";
+        if(i === checks.length - 1){
+          summary.textContent = "Done: " + counts.pass + " pass, " + counts.pending + " pending, " +
+            counts.notchecked + " not checked. Pending and not-checked items are real open work, not failures the prototype is hiding.";
+        }
+      }, i * 520 + 460);
+    });
+  }
+  document.getElementById("test-rerun").addEventListener("click", runTest);
+
+  /* ---------- Launch flow ---------- */
+  function openLaunch(){
+    var p = launchProject();
+    if(!p){ toast("Add a project first, then launch it from here."); return; }
+    var prog = checkProgress(p);
+    var pend = pendingItems(p);
+    document.getElementById("launch-form-view").style.display = "";
+    document.getElementById("launch-success-view").style.display = "none";
+    document.getElementById("launch-title").textContent = "Launch " + p.name;
+    document.getElementById("launch-sub").textContent =
+      "Checklist " + prog.done + "/" + prog.total + " done. Confirm the target, version and release notes, then launch.";
+    document.getElementById("launch-target").innerHTML =
+      '<div class="row"><span class="k">Product</span><span class="v">'+esc(p.name)+'</span></div>' +
+      '<div class="row"><span class="k">Version</span><span class="v mono" id="lc-target-version">'+esc(p.version)+'</span></div>' +
+      '<div class="row"><span class="k">Repository</span><span class="v">' + (p.repo ? '<span class="mono">'+esc(p.repo)+'</span>' : 'No repository linked yet') + '</span></div>' +
+      '<div class="row"><span class="k">GitHub</span><span class="v">' + (githubConnected ? 'Connected (prototype)' : 'Not connected') + '</span></div>';
+    var blocked = !githubConnected || !p.repo;
+    document.getElementById("launch-block").innerHTML = blocked
+      ? '<div class="notice amber">' + warnIcon + '<div style="flex:1;min-width:0"><b>' +
+        (!githubConnected ? 'Connect GitHub before launching.' : 'Link a repository before launching.') + '</b><br>' +
+        (!githubConnected
+          ? 'Launches publish to the product\'s GitHub repository, so GitHub has to be connected first' + (p.repo ? '.' : ', and ' + esc(p.name) + ' still needs a linked repository.')
+          : esc(p.name) + ' has no linked repository yet, so there is nowhere honest to publish this release.') +
+        '</div></div>' +
+        '<div class="addlink" style="margin:0 0 14px">' +
+        (!githubConnected ? '<button type="button" class="btn dark" id="lc-connect" style="min-height:44px">'+GH_ICON+'Connect GitHub first</button>' : '') +
+        (!p.repo ? '<button type="button" class="btn primary" id="lc-link" style="min-height:44px">Link repository first</button>' : '') +
+        '</div>'
+      : '';
+    var lcConnect = document.getElementById("lc-connect");
+    if(lcConnect) lcConnect.addEventListener("click", function(){ closeModals(); openGitHub("launch"); });
+    var lcLink = document.getElementById("lc-link");
+    if(lcLink) lcLink.addEventListener("click", function(){ closeModals(); openRepo(p, "launch"); });
+    var confirmBtn = document.getElementById("lc-confirm");
+    confirmBtn.innerHTML = '<svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2"/><path d="M14 4c3-2 7-2 7-2s0 4-2 7l-8 8H7v-4l7-9Z"/><circle cx="15" cy="9" r="2"/></svg> Launch now';
+    confirmBtn.disabled = blocked;
+    confirmBtn.style.opacity = blocked ? ".45" : "";
+    confirmBtn.style.cursor = blocked ? "not-allowed" : "";
+    document.getElementById("launch-warning").innerHTML = pend.length
+      ? '<div class="notice amber">' + warnIcon + '<div><b>' + pend.length + ' checklist item' + (pend.length > 1 ? 's are' : ' is') +
+        ' still pending:</b> ' + esc(pend.map(function(c){ return c.t.toLowerCase(); }).join(", ")) +
+        '. You can still launch in this prototype, but in the real product this warning is there so nothing ships half-checked.</div></div>'
+      : '<div class="notice gray">' + svgIcon('<path d="m4.5 12.5 5 5 10-11"/>',18) +
+        '<div><b>Checklist complete.</b> Every launch item is done for ' + esc(p.name) + '.</div></div>';
+    document.getElementById("lc-version").value = p.version;
+    document.getElementById("lc-notes").value = "";
+    openModal("launch-modal");
+    setTimeout(function(){ document.getElementById("lc-version").focus(); }, 50);
+  }
+  document.getElementById("launch-btn").addEventListener("click", openLaunch);
+  document.getElementById("lc-version").addEventListener("input", function(e){
+    var t = document.getElementById("lc-target-version");
+    if(t) t.textContent = e.target.value.trim() || "—";
+  });
+  document.getElementById("lc-confirm").addEventListener("click", function(){
+    var p = launchProject();
+    if(!p) return;
+    if(!githubConnected){ toast("Connect GitHub before launching — launches publish to the linked repository."); return; }
+    if(!p.repo){ toast("Link a repository for " + p.name + " before launching."); return; }
+    var v = document.getElementById("lc-version").value.trim();
+    if(!v){ toast("Enter the version to launch, for example " + p.version + "."); return; }
+    var notes = document.getElementById("lc-notes").value.trim() ||
+      "Launched from DevDeck. Direct download button now resolves to this build automatically.";
+    var btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Launching…';
+    setTimeout(function(){
+      p.releases.unshift({v:v, note:notes, state:"Live", repo:p.repo});
+      p.version = v;
+      p.activity = "Latest release live";
+      renderLaunch(); renderProjects(""); renderLatest(); renderInsights(); renderOnboarding();
+      document.getElementById("launch-form-view").style.display = "none";
+      document.getElementById("launch-success-view").style.display = "";
+      document.getElementById("launch-success-title").textContent = p.name + " " + v + " launched";
+      document.getElementById("launch-success-sub").textContent =
+        v + " is now at the top of " + p.name + "'s release history, marked Live and published to " + p.repo + " (prototype), and the download button points to it.";
+      toast(p.name + " " + v + " launched to " + p.repo + " in the prototype — nothing was actually published to GitHub.");
+    }, 700);
+  });
+
+  /* ---------- Modals ---------- */
+  function openModal(id){ document.getElementById(id).classList.add("on"); }
+  function closeModals(){ testRunToken++; document.querySelectorAll(".modal").forEach(function(m){ m.classList.remove("on"); }); }
+  document.querySelectorAll("[data-close-modal]").forEach(function(b){ b.addEventListener("click", closeModals); });
+  document.querySelectorAll(".modal").forEach(function(m){
+    m.addEventListener("click", function(e){ if(e.target === m) closeModals(); });
+  });
+
+  /* ---------- Confirm dialog ---------- */
+  var confirmAction = null;
+  function openConfirm(title, sub, yesLabel, action){
+    document.getElementById("confirm-title").textContent = title;
+    document.getElementById("confirm-sub").textContent = sub;
+    document.getElementById("confirm-yes").textContent = yesLabel;
+    confirmAction = action;
+    openModal("confirm-modal");
+  }
+  document.getElementById("confirm-yes").addEventListener("click", function(){
+    var action = confirmAction;
+    confirmAction = null;
+    closeModals();
+    if(action) action();
+  });
+
+  /* ---------- Add / edit / delete project ---------- */
+  var editingProject = null;
+  function openAddProject(){
+    editingProject = null;
+    document.getElementById("proj-modal-title").textContent = "Add project";
+    document.getElementById("proj-modal-sub").textContent =
+      "The project goes into your private workspace, tied to your account.";
+    document.getElementById("np-save").textContent = "Add project";
+    document.getElementById("np-name").value = "";
+    document.getElementById("np-desc").value = "";
+    document.getElementById("np-url").value = "";
+    document.getElementById("np-platform").value = "Web + Android";
+    openModal("proj-modal");
+    setTimeout(function(){ document.getElementById("np-name").focus(); }, 50);
+  }
+  function openEditProject(p){
+    editingProject = p;
+    document.getElementById("proj-modal-title").textContent = "Edit " + p.name;
+    document.getElementById("proj-modal-sub").textContent =
+      "Update the details DevDeck shows for this product everywhere — cards, Preview, Launch and Insights.";
+    document.getElementById("np-save").textContent = "Save changes";
+    document.getElementById("np-name").value = p.name;
+    document.getElementById("np-desc").value = p.desc;
+    document.getElementById("np-url").value = p.liveUrl || "";
+    document.getElementById("np-platform").value = p.platform;
+    openModal("proj-modal");
+    setTimeout(function(){ document.getElementById("np-name").focus(); }, 50);
+  }
+  function confirmDeleteProject(p){
+    openConfirm("Delete " + p.name + "?",
+      "This removes " + p.name + ", its releases, checklist progress and feedback from your workspace. " +
+      "In this prototype it happens instantly for your account; in the real product it cannot be undone.",
+      "Delete project",
+      function(){
+        projects = projects.filter(function(x){ return x.id !== p.id; });
+        if(launchId === p.id) launchId = projects.length ? projects[0].id : null;
+        syncWorkspace();
+        closeDrawer();
+        renderAll();
+        go(projects.length ? "projects" : "home");
+        toast(p.name + " deleted from your workspace.");
+      });
+  }
+  document.getElementById("addproj-btn").addEventListener("click", openAddProject);
+  document.getElementById("addproj-home").addEventListener("click", openAddProject);
+  document.querySelectorAll("[data-add-project]").forEach(function(b){
+    b.addEventListener("click", openAddProject);
+  });
+  document.getElementById("np-save").addEventListener("click", function(){
+    var name = document.getElementById("np-name").value.trim();
+    if(!name){ toast("Give the product a name first."); document.getElementById("np-name").focus(); return; }
+    var desc = document.getElementById("np-desc").value.trim() || "New product";
+    var url = document.getElementById("np-url").value.trim();
+    if(url && !/^https?:\/\/[^\s]+\.[^\s]+/.test(url)){
+      toast("The live link should start with https:// — or leave it blank for now.");
+      document.getElementById("np-url").focus();
+      return;
+    }
+    var platform = document.getElementById("np-platform").value;
+    if(editingProject){
+      var p = editingProject;
+      p.name = name; p.desc = desc; p.platform = platform;
+      p.initial = name.charAt(0).toUpperCase();
+      if(url) p.liveUrl = url; else delete p.liveUrl;
+      editingProject = null;
+      closeModals(); renderAll();
+      toast(name + " updated across your workspace.");
+      return;
+    }
+    var checks = {}; CHECK_ITEMS.forEach(function(c){ checks[c.id] = 0; });
+    var np = {
+      id:"p"+Date.now(), name:name, desc:desc, version:"v0.1.0",
+      platform:platform,
+      initial:name.charAt(0).toUpperCase(), activity:"Draft — not launched yet",
+      tone:projects.length % TONES.length, icon:"box",
+      checks:checks, feedback:[],
+      releases:[{v:"v0.1.0", note:"First draft release, created in the prototype.", state:"Draft"}]
+    };
+    if(url) np.liveUrl = url;
+    projects.push(np);
+    launchId = np.id;
+    syncWorkspace();
+    closeModals(); renderAll();
+    toast(name + " added to your private workspace. Next: connect GitHub and link its repository in the Launch tab.");
+    go("projects");
+  });
+
+  document.getElementById("newrelease-btn").addEventListener("click", function(){
+    if(!launchProject()){ toast("Add a project first."); return; }
+    document.getElementById("rel-modal-sub").textContent = "Draft a release for " + launchProject().name + ". It stays in your private workspace.";
+    openModal("rel-modal");
+    setTimeout(function(){ document.getElementById("nr-version").focus(); }, 50);
+  });
+  document.getElementById("nr-save").addEventListener("click", function(){
+    var v = document.getElementById("nr-version").value.trim();
+    if(!v){ toast("Enter a version, for example v1.0.13."); return; }
+    var notes = document.getElementById("nr-notes").value.trim() || "Draft release notes.";
+    launchProject().releases.unshift({v:v, note:notes, state:"Draft"});
+    document.getElementById("nr-version").value = ""; document.getElementById("nr-notes").value = "";
+    closeModals(); renderLaunch(); renderProjects(""); renderLatest(); renderInsights();
+    toast("Draft release " + v + " saved for " + launchProject().name + ". Publishing waits for your approval in the real product.");
+  });
+
+  /* ---------- Account: profile, settings, GitHub, delete ---------- */
+  function signInMethod(user){
+    if(!user) return "—";
+    if(user.via === "skip") return "Owner preview (login skipped, prototype)";
+    if(user.via === "google") return "Continue with Google (prototype)";
+    if(user.via === "github") return "Continue with GitHub (prototype)";
+    return "Email OTP (prototype)";
+  }
+  function syncThemeSeg(){
+    var dark = document.documentElement.dataset.theme === "dark";
+    document.getElementById("theme-light-btn").classList.toggle("active", !dark);
+    document.getElementById("theme-dark-btn").classList.toggle("active", dark);
+  }
+  function renderAccount(){
+    var user = currentUser;
+    document.getElementById("acct-profile").innerHTML =
+      '<div class="acct-row"><span class="k">Name</span><span class="v">' + esc(user ? user.name : "—") + '</span></div>' +
+      '<div class="acct-row"><span class="k">Email</span><span class="v">' + esc(user ? user.email : "—") + '</span></div>' +
+      (user && user.phone ? '<div class="acct-row"><span class="k">Phone</span><span class="v">' + esc(user.phone) + '</span></div>' : '') +
+      '<div class="acct-row"><span class="k">Sign-in method</span><span class="v">' + esc(signInMethod(user)) + '</span></div>' +
+      '<div class="acct-row"><span class="k">Workspace</span><span class="v">' +
+        (isOwner() ? "Owner workspace — your four products" : "Private workspace — only you can see your projects and data") + '</span></div>';
+    document.getElementById("acct-plan").innerHTML =
+      '<div class="acct-row"><span class="k">Current plan</span><span class="v">' +
+        (isOwner() ? "Owner preview" : "Free (planned)") + '</span></div>' +
+      '<div class="acct-row"><span class="k">Projects</span><span class="v">' + projects.length +
+        (isOwner() ? " products" : " of 2 free projects") + '</span></div>' +
+      '<div class="acct-row"><span class="k">Pro</span><span class="v">Coming later — more projects, measured insights</span></div>';
+    var notif = currentWorkspace && currentWorkspace.settings ? currentWorkspace.settings.notifications : true;
+    var sw = document.getElementById("notif-switch");
+    sw.classList.toggle("on", !!notif);
+    sw.setAttribute("aria-checked", notif ? "true" : "false");
+    syncThemeSeg();
+    document.getElementById("acct-github").innerHTML =
+      '<div class="setrow" style="border-bottom:0;padding-top:2px">' +
+        '<span class="gh-ic" style="width:44px;height:44px">' + GH_ICON + '</span>' +
+        '<div class="st"><b>' + (githubConnected ? "GitHub connected" : "GitHub not connected") + '</b>' +
+        '<span>' + (githubConnected
+          ? "Prototype connection — no real GitHub account is connected yet. Launches publish to each product's linked repository."
+          : "Connect GitHub so launches publish to each product's linked repository.") + '</span></div>' +
+        (githubConnected
+          ? '<button type="button" class="btn" id="acct-gh-btn">Disconnect</button>'
+          : '<button type="button" class="btn dark" id="acct-gh-btn">' + GH_ICON + 'Connect GitHub</button>') +
+      '</div>';
+    document.getElementById("acct-gh-btn").addEventListener("click", function(){
+      if(githubConnected){ disconnectGitHub(); renderAccount(); }
+      else openGitHub("account");
+    });
+    document.getElementById("acct-repos").innerHTML = projects.length ? projects.map(function(p){
+      return '<div class="acct-row"><span class="k">' + esc(p.name) + '</span><span class="v">' +
+        (p.repo ? '<span class="mono">' + esc(p.repo) + '</span>' : "No repository linked yet") + '</span>' +
+        '<span style="margin-left:auto"><button type="button" class="btn small" data-acct-repo="' + esc(p.id) + '">' +
+        (p.repo ? "Change" : "Link repository") + '</button></span></div>';
+    }).join("") : '<div class="acct-row"><span class="v" style="color:var(--muted);font-weight:600">No projects yet — add one, then link its repository here or in the Launch tab.</span></div>';
+    document.querySelectorAll("[data-acct-repo]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var p = projects.filter(function(x){ return x.id === b.dataset.acctRepo; })[0];
+        if(p) openRepo(p, "account");
+      });
+    });
+  }
+  document.getElementById("theme-light-btn").addEventListener("click", function(){
+    document.documentElement.dataset.theme = "light"; syncThemeSeg();
+  });
+  document.getElementById("theme-dark-btn").addEventListener("click", function(){
+    document.documentElement.dataset.theme = "dark"; syncThemeSeg();
+  });
+  document.getElementById("notif-switch").addEventListener("click", function(){
+    if(!currentWorkspace) return;
+    if(!currentWorkspace.settings) currentWorkspace.settings = {notifications:true};
+    currentWorkspace.settings.notifications = !currentWorkspace.settings.notifications;
+    renderAccount();
+    toast(currentWorkspace.settings.notifications
+      ? "Notifications on (prototype setting — nothing is actually sent yet)."
+      : "Notifications off for this workspace.");
+  });
+  document.getElementById("delete-account-btn").addEventListener("click", function(){
+    if(!currentUser) return;
+    openConfirm("Delete this account?",
+      "Prototype only: this deletes this simulated account (" + currentUser.name + ") and your data in this prototype, then logs you out. " +
+      "No other user's workspace is touched. In the real product, account deletion removes your account and your data for good.",
+      "Delete my account",
+      function(){
+        if(currentWorkspace) delete workspaces[currentWorkspace.key];
+        doLogout("Account deleted (prototype). That simulated workspace is gone — signing in again starts completely fresh.");
+      });
+  });
+
+  /* ---------- Onboarding checklist (derived from your own workspace) ---------- */
+  function renderOnboarding(){
+    var anyRepo = projects.some(function(p){ return p.repo; });
+    var anyLive = projects.some(function(p){ return isLive(p); });
+    var anyChecklist = projects.some(function(p){ return checkProgress(p).done > 0; });
+    var steps = [
+      {t:"Create your account", s:"You are signed in, and your workspace is private — no other user can see your projects or data.",
+       done:!!currentUser},
+      {t:"Add your first project", s:"Give your product a name and a one-line description. It appears on Home, Projects, Launch and Insights.",
+       done:projects.length > 0, act:"add", label:"Add project"},
+      {t:"Connect GitHub", s:"Connect once so launches publish to the right repository. DevDeck never asks for your password or any token.",
+       done:githubConnected, act:"connect", label:"Connect GitHub"},
+      {t:"Link a repository to your project", s:"One repository per product, so every launch goes to the right place.",
+       done:anyRepo, act:"launch", label:"Open Launch"},
+      {t:"Work through the launch checklist", s:"Landing page, download button, privacy page, onboarding, link preview, sitemap, favicon and a real-phone test.",
+       done:anyChecklist, act:"launch", label:"Open Launch"},
+      {t:"Launch your first release", s:"Confirm the version and release notes in the Launch tab. The changelog updates itself.",
+       done:anyLive, act:"launch", label:"Open Launch"},
+      {t:"Check Insights", s:"Versions, checklist progress and open work — measured from your own products, never invented.",
+       done:projects.length > 0, act:"insights", label:"Open Insights"}
+    ];
+    var doneCount = steps.filter(function(s){ return s.done; }).length;
+    document.getElementById("ob-count").textContent = doneCount + " of " + steps.length + " done";
+    document.getElementById("ob-bar").style.width = Math.round(doneCount / steps.length * 100) + "%";
+    document.getElementById("ob-steps").innerHTML = steps.map(function(s, i){
+      return '<div class="ob-step' + (s.done ? " done" : "") + '">' +
+        '<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>' +
+        '<div style="min-width:0"><div class="t">' + (i + 1) + '. ' + esc(s.t) + '</div><div class="s">' + esc(s.s) + '</div></div>' +
+        '<span class="right">' + (s.done
+          ? '<span class="status live"><span class="dot"></span>Done</span>'
+          : (s.act ? '<button type="button" class="btn small primary" data-ob-act="' + i + '">' + esc(s.label) + '</button>' : '')) +
+        '</span></div>';
+    }).join("");
+    document.querySelectorAll("[data-ob-act]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var s = steps[Number(b.dataset.obAct)];
+        if(!s) return;
+        if(s.act === "add") openAddProject();
+        else if(s.act === "connect") openGitHub("onboarding");
+        else go(s.act);
+      });
+    });
+  }
+
+  /* ---------- Keyboard ---------- */
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ closeModals(); closeDrawer(); setProfileMenu(false); return; }
+    if(document.body.classList.contains("logged-out")) return;
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+      e.preventDefault();
+      document.getElementById("searchbox").focus();
+      return;
+    }
+    var tag = (e.target && e.target.tagName) || "";
+    if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(document.querySelector(".modal.on")) return;
+    if(e.key === "n" || e.key === "N"){ openAddProject(); return; }
+    if(e.key === "?"){ go("help"); return; }
+    var hit = NAV.filter(function(n){ return n.key === e.key; })[0];
+    if(hit) go(hit.id);
+  });
+
+
+  /* ---------- Login (prototype) ---------- */
+  var currentUser = null;
+  var pendingLogin = null;
+  var otpTimer = null, otpExpiryLeft = 300, otpResendLeft = 0;
+
+  function setLoginError(id, msg){
+    var el = document.getElementById(id);
+    el.textContent = msg || "";
+    el.classList.toggle("on", !!msg);
+  }
+  function showLoginStep(step){
+    document.getElementById("login-step1").style.display = step === 1 ? "" : "none";
+    document.getElementById("login-step2").style.display = step === 2 ? "" : "none";
+  }
+  function stopOtpTimer(){ if(otpTimer){ clearInterval(otpTimer); otpTimer = null; } }
+  function fmtClock(sec){
+    var m = Math.floor(sec / 60), r = sec % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+  function startOtpTimers(){
+    stopOtpTimer();
+    otpExpiryLeft = 300; otpResendLeft = 30;
+    var expiryEl = document.getElementById("otp-expiry");
+    var resendBtn = document.getElementById("otp-resend");
+    function paint(){
+      expiryEl.textContent = otpExpiryLeft > 0
+        ? "Code expires in " + fmtClock(otpExpiryLeft)
+        : "This code has expired — resend a new one.";
+      resendBtn.disabled = otpResendLeft > 0;
+      resendBtn.textContent = otpResendLeft > 0
+        ? "Resend code in " + otpResendLeft + "s"
+        : "Resend code";
+    }
+    paint();
+    otpTimer = setInterval(function(){
+      if(otpExpiryLeft > 0) otpExpiryLeft--;
+      if(otpResendLeft > 0) otpResendLeft--;
+      paint();
+      if(otpExpiryLeft <= 0 && otpResendLeft <= 0) stopOtpTimer();
+    }, 1000);
+  }
+  function otpInputs(){ return Array.prototype.slice.call(document.querySelectorAll("#otp-row input")); }
+  function clearOtp(){
+    otpInputs().forEach(function(i){ i.value = ""; i.classList.remove("invalid"); });
+    setLoginError("otp-error", "");
+  }
+
+  document.getElementById("login-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var nameEl = document.getElementById("login-name");
+    var emailEl = document.getElementById("login-email");
+    var phoneEl = document.getElementById("login-phone");
+    var name = nameEl.value.trim(), email = emailEl.value.trim(), phone = phoneEl.value.trim();
+    [nameEl, emailEl, phoneEl].forEach(function(i){ i.classList.remove("invalid"); });
+    if(!name){
+      nameEl.classList.add("invalid"); nameEl.focus();
+      setLoginError("login-error", "Please enter your name.");
+      return;
+    }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      emailEl.classList.add("invalid"); emailEl.focus();
+      setLoginError("login-error", "Please enter a valid email address, like you@example.com.");
+      return;
+    }
+    if(phone && phone.replace(/\D/g, "").length < 10){
+      phoneEl.classList.add("invalid"); phoneEl.focus();
+      setLoginError("login-error", "That phone number looks incomplete — or leave it blank, it is optional.");
+      return;
+    }
+    setLoginError("login-error", "");
+    pendingLogin = {name:name, email:email, phone:phone, via:"email"};
+    document.getElementById("otp-sub").textContent =
+      "We sent a 6-digit code to " + email + ". It expires in 5 minutes. In this prototype no email is actually sent — enter any 6-digit code.";
+    showLoginStep(2);
+    clearOtp();
+    startOtpTimers();
+    setTimeout(function(){ otpInputs()[0].focus(); }, 50);
+  });
+
+  otpInputs().forEach(function(input, idx, all){
+    input.addEventListener("input", function(){
+      input.value = input.value.replace(/\D/g, "").slice(-1);
+      input.classList.remove("invalid");
+      setLoginError("otp-error", "");
+      if(input.value && idx < all.length - 1) all[idx + 1].focus();
+    });
+    input.addEventListener("keydown", function(e){
+      if(e.key === "Backspace" && !input.value && idx > 0){
+        all[idx - 1].focus();
+        all[idx - 1].value = "";
+      }
+      if(e.key === "ArrowLeft" && idx > 0) all[idx - 1].focus();
+      if(e.key === "ArrowRight" && idx < all.length - 1) all[idx + 1].focus();
+    });
+    input.addEventListener("paste", function(e){
+      e.preventDefault();
+      var text = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "").slice(0, 6);
+      text.split("").forEach(function(ch, i){ if(all[i]) all[i].value = ch; });
+      var next = Math.min(text.length, all.length - 1);
+      all[next].focus();
+    });
+  });
+
+  document.getElementById("otp-back").addEventListener("click", function(){
+    stopOtpTimer();
+    showLoginStep(1);
+    setTimeout(function(){ document.getElementById("login-name").focus(); }, 50);
+  });
+  document.getElementById("otp-resend").addEventListener("click", function(){
+    if(!pendingLogin) return;
+    clearOtp();
+    startOtpTimers();
+    toast("A new code was sent to " + pendingLogin.email + " (prototype — no email was actually sent).");
+    otpInputs()[0].focus();
+  });
+  document.getElementById("otp-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var code = otpInputs().map(function(i){ return i.value; }).join("");
+    if(code.length < 6){
+      otpInputs().forEach(function(i){ if(!i.value) i.classList.add("invalid"); });
+      setLoginError("otp-error", "Enter all 6 digits of the code.");
+      var firstEmpty = otpInputs().filter(function(i){ return !i.value; })[0];
+      if(firstEmpty) firstEmpty.focus();
+      return;
+    }
+    if(otpExpiryLeft <= 0){
+      setLoginError("otp-error", "This code has expired. Resend a new code and try again.");
+      return;
+    }
+    finishLogin(pendingLogin);
+  });
+
+  document.getElementById("google-login-btn").addEventListener("click", function(){
+    /* Google sign-in does not connect GitHub — that stays separate. */
+    /* Simulated sign-in has no verified identity, so each one is a brand-new
+       user with a fresh workspace — never shared with any earlier sign-in.
+       In the real app this is keyed by the verified Google account. */
+    finishLogin({name:"Google account", email:"Signed in with Google (prototype)", phone:"", via:"google",
+      identity:"google:simulated-" + (++simulatedSignIns)});
+  });
+
+  document.getElementById("github-login-btn").addEventListener("click", function(){
+    finishLogin({name:"GitHub account", email:"Signed in with GitHub (prototype)", phone:"", via:"github",
+      identity:"github:simulated-" + (++simulatedSignIns)});
+  });
+
+  document.getElementById("skip-login-btn").addEventListener("click", function(){
+    /* Owner preview: the only way into Prateek's own workspace. */
+    finishLogin({name:"Prateek", email:"Owner preview — login skipped (prototype)", phone:"", via:"skip"});
+  });
+
+  function finishLogin(user){
+    if(!user) return;
+    currentUser = user;
+    activateWorkspace(user);
+    document.getElementById("searchbox").value = "";
+    stopOtpTimer();
+    document.getElementById("profile-name").textContent = user.name;
+    document.getElementById("profile-email").textContent = user.email +
+      (user.phone ? " · " + user.phone : "");
+    var avatar = document.getElementById("avatar-btn");
+    avatar.textContent = (user.name.charAt(0) || "P").toUpperCase();
+    avatar.title = user.name;
+    document.body.classList.remove("logged-out");
+    renderAll();
+    go("home");
+    toast(user.via === "skip"
+      ? "Welcome, Prateek. You skipped login and are in the owner preview — GitHub still needs connecting separately before launching."
+      : user.via === "google"
+      ? "Signed in with Google (prototype) — this is your own private workspace. GitHub still needs connecting separately before launching."
+      : user.via === "github"
+      ? "Signed in with GitHub (prototype) — this is your own private workspace, and GitHub shows as connected for you only."
+      : "Welcome, " + user.name + ". This is your own private workspace — no other user can see your projects or data.");
+  }
+
+  /* Profile menu + logout */
+  var profileMenu = document.getElementById("profile-menu");
+  var avatarBtn = document.getElementById("avatar-btn");
+  function setProfileMenu(open){
+    profileMenu.classList.toggle("on", open);
+    avatarBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  avatarBtn.addEventListener("click", function(e){
+    e.stopPropagation();
+    setProfileMenu(!profileMenu.classList.contains("on"));
+  });
+  document.addEventListener("click", function(e){
+    if(profileMenu.classList.contains("on") && !profileMenu.contains(e.target)) setProfileMenu(false);
+  });
+  function doLogout(msg){
+    currentUser = null; pendingLogin = null;
+    clearWorkspace();
+    document.getElementById("profile-name").textContent = "—";
+    document.getElementById("profile-email").textContent = "";
+    document.getElementById("avatar-btn").textContent = "?";
+    document.getElementById("searchbox").value = "";
+    stopOtpTimer();
+    setProfileMenu(false);
+    closeModals(); closeDrawer();
+    showLoginStep(1);
+    clearOtp();
+    setLoginError("login-error", "");
+    renderAll();
+    go("home");
+    document.body.classList.add("logged-out");
+    window.scrollTo({top:0});
+    toast(msg || "Logged out. Your workspace is private — no other user can see your projects or data.");
+  }
+  document.getElementById("logout-btn").addEventListener("click", function(){ doLogout(); });
+  document.getElementById("acct-logout-btn").addEventListener("click", function(){ doLogout(); });
+  document.querySelectorAll("[data-menu-goto]").forEach(function(b){
+    b.addEventListener("click", function(){
+      setProfileMenu(false);
+      go(b.dataset.menuGoto);
+    });
+  });
+
+  /* ---------- Init: empty until someone signs in ---------- */
+  renderAll();
+  go("home");
+})();
+</script>
+</body>
+</html>
