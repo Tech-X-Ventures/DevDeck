@@ -692,7 +692,7 @@
         </div>
         <p class="login-note" style="color:var(--text);font-weight:700">Your workspace is private. No other user can see your projects or data.</p>
         <p class="login-note"><a class="techx-download-latest" data-techx-download="DevDeck" href="https://github.com/Tech-X-Ventures/DevDeck/releases/latest" target="_blank" rel="noopener noreferrer">Download latest version <span class="techx-download-version"></span></a></p>
-        <p class="login-note">We email you a 6-digit code — no password needed. Or continue with Google. GitHub sign-in is coming soon.</p>
+        <p class="login-note">We email you a 6-digit code — no password needed. Or continue with Google or GitHub. A phone number is required for your account; Google and GitHub sign-in ask for it once if none is saved yet. Continuing with GitHub only signs you in — repository access is asked for separately, only when you choose to connect GitHub.</p>
       </div>
 
       <!-- Step 2: OTP -->
@@ -719,7 +719,7 @@
         <p class="login-note">Check your inbox for the code. It expires in 5 minutes.</p>
       </div>
 
-      <!-- Step 3: phone required (Google sign-in without a saved phone) -->
+      <!-- Step 3: phone required (Google/GitHub sign-in without a saved phone) -->
       <div id="login-step3" style="display:none">
         <h1>Add your phone number</h1>
         <p class="login-sub">Your phone number is required for your DevDeck account. Add it once and it stays saved to your account.</p>
@@ -782,7 +782,7 @@
       <button type="button" class="btn primary" data-add-project>Add your first project</button>
       <div class="steps">
         <div class="step"><span class="num">1</span><h3>Add a project</h3><p>Give your product a name and a one-line description to get started.</p></div>
-        <div class="step"><span class="num">2</span><h3>Link its repository</h3><p>Save one repository name per project. Real GitHub connection and publishing are coming soon.</p></div>
+        <div class="step"><span class="num">2</span><h3>Link its repository</h3><p>Connect GitHub and link one real repository per project, so launches publish to the right place.</p></div>
         <div class="step"><span class="num">3</span><h3>Launch your first release</h3><p>Work through the launch checklist, then launch from the Launch tab.</p></div>
       </div>
     </div>
@@ -848,7 +848,7 @@
     <p class="secsub">Releases, changelog, feedback, uptime and the launch checklist — the same checklist for every product, every time.</p>
     <div class="panel empty" id="launch-empty" style="display:none">
       <div class="big">Add a project first</div>
-      <p>The Launch center works per project — its checklist, releases and repository. Add your first project, then come back here to record a launch in your workspace.</p>
+      <p>The Launch center works per project — its checklist, releases and repository. Add your first project, connect GitHub, then come back here to publish a real release.</p>
       <button type="button" class="btn primary" data-add-project>Add your first project</button>
     </div>
     <div id="launch-main">
@@ -1031,7 +1031,7 @@
         </div>
         <div class="acct-card">
           <h3>GitHub connection</h3>
-          <p class="sub">Real GitHub connection and publishing are coming soon. For now you can save one repository name per product, and launches are recorded in your workspace only — nothing is published to GitHub.</p>
+          <p class="sub">Connect GitHub to link real repositories and publish releases from the Launch tab. DevDeck never sees your GitHub password, and you can revoke access anytime in your GitHub settings.</p>
           <div id="acct-github"></div>
           <h3 style="margin-top:22px">Linked repositories</h3>
           <div class="acct-rows" id="acct-repos"></div>
@@ -1065,15 +1065,15 @@
       <details open>
         <summary>How does launching work?</summary>
         <div class="ans">
-          <p>Pick your product in the Launch tab, work through its launch checklist, then press Launch. You confirm the version and release notes, and the release joins the product's history marked Live, with the changelog updated from the release notes. Real GitHub publishing is coming soon, so confirming records the release in your workspace only — nothing is published to GitHub yet.</p>
+          <p>Pick your product in the Launch tab, work through its launch checklist, then press Launch. You confirm the version, release notes and an optional APK file, and DevDeck publishes a real release to the linked GitHub repository. The release joins the product's history marked Live, with a link to the GitHub release, and the changelog updates from the release notes. If you do not choose a file, the release is published with notes only. Nothing is recorded as launched until GitHub confirms the release.</p>
           <p>If checklist items are still pending, DevDeck warns you before you launch — nothing ships half-checked by accident.</p>
         </div>
       </details>
       <details>
         <summary>How does the GitHub connection work?</summary>
         <div class="ans">
-          <p>Real GitHub connection is coming soon. For now, DevDeck only saves the repository name you link in your workspace; it does not connect to GitHub, check the repository, or publish anything there. DevDeck will never ask for your GitHub password.</p>
-          <p>You can disconnect at any time from Profile &amp; settings. Your linked repository names are kept, but launching pauses until you reconnect.</p>
+          <p>Continuing with GitHub at sign-in only signs you in — it does not give DevDeck access to your repositories. Repository access is a separate step: when you press Connect GitHub, GitHub shows its own consent screen asking for permission to read and write your repositories, including private ones, so DevDeck can check linked repositories and publish releases for you. DevDeck only publishes when you press Launch and confirm. DevDeck never sees or asks for your GitHub password.</p>
+          <p>The connection stays on this device for this session, so you may be asked to reconnect after signing in again, in a new browser session, or on another device. You can disconnect here at any time from Profile &amp; settings, and revoke DevDeck's access completely anytime in your GitHub settings under Applications. Your linked repositories stay saved, but launching pauses until you reconnect.</p>
         </div>
       </details>
       <details>
@@ -1085,7 +1085,7 @@
       <details>
         <summary>Why does DevDeck ask for my phone number?</summary>
         <div class="ans">
-          <p>A phone number is required for every DevDeck account, whether you sign in with the 6-digit email code or continue with Google. If you continue with Google and your account has no phone number saved yet, DevDeck asks for it once before your workspace opens, then keeps it saved to your account. GitHub sign-in is coming soon.</p>
+          <p>A phone number is required for every DevDeck account, whether you sign in with the 6-digit email code or continue with Google or GitHub. If you continue with Google or GitHub and your account has no phone number saved yet, DevDeck asks for it once before your workspace opens, then keeps it saved to your account.</p>
         </div>
       </details>
       <details>
@@ -1115,7 +1115,7 @@
       <details>
         <summary>What is live today, and what is coming soon?</summary>
         <div class="ans">
-          <p>Live today: email sign-in with a 6-digit code, Google sign-in (a phone number is required for your account), your private workspace, projects, launch checklist, releases recorded in your workspace, changelog, feedback inbox and Insights — your data follows your account when you sign in again. Coming soon: GitHub sign-in, real GitHub connection and publishing, download counts and live-site checks. Numbers shown come from your own workspace; anything not measured yet says so instead of showing a made-up figure.</p>
+          <p>Live today: email sign-in with a 6-digit code, Google and GitHub sign-in (a phone number is required for your account), connecting GitHub to link real repositories and publish real releases, your private workspace, projects, launch checklist, changelog, feedback inbox and Insights — your data follows your account when you sign in again. Coming soon: download counts and live-site checks. Numbers shown come from your own workspace; anything not measured yet says so instead of showing a made-up figure.</p>
         </div>
       </details>
       <details>
@@ -1135,19 +1135,19 @@
       <h3>Your workspace is private</h3>
       <p>Every DevDeck account has its own private workspace. Your projects, releases, feedback and settings are visible only in your account. No other user can see your projects or data, and every new account starts completely empty.</p>
       <h3>What DevDeck keeps</h3>
-      <p>To run your workspace, DevDeck keeps the details you give it: your name, email and phone number for sign-in — a phone number is required for every account, including Google sign-in — the projects you add, their releases and checklist progress, feedback sent to your products, and your preferences such as theme and notifications.</p>
+      <p>To run your workspace, DevDeck keeps the details you give it: your name, email and phone number for sign-in — a phone number is required for every account, including Google and GitHub sign-in — the projects you add, their linked repositories, releases and checklist progress, feedback sent to your products, and your preferences such as theme and notifications.</p>
       <h3>GitHub connection</h3>
-      <p>Repository names you link are kept in your workspace only. Real GitHub connection and publishing are coming soon; DevDeck does not connect to GitHub or publish anything there yet, and it never asks for your GitHub password.</p>
+      <p>Continuing with GitHub at sign-in shares only your GitHub profile name and email with DevDeck; DevDeck never sees your GitHub password. Repository access is separate: only when you press Connect GitHub does GitHub ask your permission for DevDeck to read and write your repositories, including private ones, so it can check linked repositories and publish releases when you press Launch and confirm. The connection stays on this device for this session and is never part of your synced workspace, so you may need to reconnect on another device or in a new session. You can disconnect in DevDeck anytime, and revoke DevDeck's access completely anytime in your GitHub settings under Applications.</p>
       <h3>What DevDeck does not do</h3>
       <ul>
         <li>DevDeck does not sell your data.</li>
         <li>DevDeck does not show your projects or data to other users.</li>
-        <li>DevDeck does not ask for passwords or tokens for your other accounts.</li>
+        <li>DevDeck does not ask for passwords for your other accounts.</li>
       </ul>
       <h3>Deleting your account</h3>
       <p>To delete your account, email TechXVentures@outlook.com from your sign-in email. Deleting your account removes your account and your data for good.</p>
       <h3>Your account</h3>
-      <p>Sign in with a 6-digit code emailed to you, or continue with Google — there is no DevDeck password, and DevDeck never sees your Google password. A phone number is required for your account. GitHub sign-in is coming soon. Your workspace follows your account, so signing in again brings your projects and data back.</p>
+      <p>Sign in with a 6-digit code emailed to you, or continue with Google or GitHub — there is no DevDeck password, and DevDeck never sees your Google or GitHub password. A phone number is required for your account. Your workspace follows your account, so signing in again brings your projects and data back.</p>
       <h3>Questions</h3>
       <p>Questions about privacy can be sent to TechXVentures@outlook.com. This policy will be updated as DevDeck grows, and changes will be announced in the app.</p>
     </div>
@@ -1156,7 +1156,7 @@
   <footer class="appfoot">
     <div class="frow">
       <span class="fmark">DevDeck</span>
-      <span class="fby">by Tech-X-Ventures · v1.0.2</span>
+      <span class="fby">by Tech-X-Ventures · v1.0.3</span>
       <a class="techx-download-latest" data-techx-download="DevDeck" href="https://github.com/Tech-X-Ventures/DevDeck/releases/latest" target="_blank" rel="noopener noreferrer">Download latest version <span class="techx-download-version"></span></a>
       <nav aria-label="About">
         <button type="button" data-goto="onboarding">Onboarding</button>
@@ -1304,7 +1304,9 @@
       <div id="launch-warning"></div>
       <div class="field"><label for="lc-version">Version to launch</label><input id="lc-version" placeholder="e.g. v1.0.13"></div>
       <div class="field"><label for="lc-notes">Release notes</label><textarea id="lc-notes" rows="3" placeholder="What changed in this version?"></textarea></div>
-      <p class="small-note" id="launch-note">Real GitHub publishing is coming soon. Launching records this release in your workspace only — nothing is published to GitHub.</p>
+      <div class="field"><label for="lc-file">APK file <span style="color:var(--faint);font-weight:600">(optional)</span></label><input id="lc-file" type="file" accept=".apk,application/vnd.android.package-archive"></div>
+      <div id="launch-error"></div>
+      <p class="small-note" id="launch-note">Launching publishes a real release to the linked GitHub repository. If you choose an APK file it is uploaded with the release; without a file, the release is published with notes only.</p>
       <div class="mfoot wrap">
         <button class="btn" data-close-modal>Cancel</button>
         <button class="btn primary" id="lc-confirm">
@@ -1318,7 +1320,8 @@
         <div class="success-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg></div>
         <h2 id="launch-success-title">Launched</h2>
         <p class="msub" id="launch-success-sub" style="margin-bottom:0"></p>
-        <p class="small-note" id="launch-success-note">Recorded at the top of the release history below. Nothing was published to GitHub — real GitHub publishing is coming soon.</p>
+        <p class="small-note" id="launch-success-note"></p>
+        <p id="launch-success-link" style="margin:12px 0 0"></p>
       </div>
       <div class="mfoot wrap">
         <button class="btn primary" data-close-modal>Done</button>
@@ -1334,11 +1337,11 @@
     <div class="pv-head">
       <h2 id="github-title">GitHub connection</h2>
     </div>
-    <p class="msub" style="margin-top:6px">Real GitHub connection is coming soon. For now, DevDeck only saves repository names in your workspace.</p>
+    <p class="msub" id="github-modal-sub" style="margin-top:6px"></p>
     <div class="teststeps" style="margin-top:4px">
-      <div class="teststep"><span class="tic">1</span><div><div class="tt">Link one repository per product</div><div class="ts">Each product can save its own repository name in your workspace.</div></div></div>
-      <div class="teststep"><span class="tic">2</span><div><div class="tt">Launch from the Launch tab</div><div class="ts">Pick the product, confirm the version and release notes. For now the release is recorded in your workspace only — nothing is published to GitHub.</div></div></div>
-      <div class="teststep"><span class="tic">3</span><div><div class="tt">No password or token here</div><div class="ts">DevDeck never asks for your GitHub password or any token. Real GitHub connection and publishing are coming soon.</div></div></div>
+      <div class="teststep"><span class="tic">1</span><div><div class="tt">GitHub asks your permission</div><div class="ts">GitHub shows its own consent screen for repository access — reading and writing your repositories, including private ones — so DevDeck can check linked repositories and publish releases. Signing in with GitHub alone does not grant this.</div></div></div>
+      <div class="teststep"><span class="tic">2</span><div><div class="tt">DevDeck publishes only when you launch</div><div class="ts">Link one repository per product, then launch from the Launch tab. DevDeck publishes a real GitHub release only after you confirm the version, notes and optional APK file.</div></div></div>
+      <div class="teststep"><span class="tic">3</span><div><div class="tt">No password, revoke anytime</div><div class="ts">DevDeck never sees your GitHub password. Disconnect here anytime, or revoke DevDeck's access completely in your GitHub settings under Applications.</div></div></div>
     </div>
     <div class="notice gray" id="github-modal-note"></div>
     <div class="mfoot wrap">
@@ -1353,13 +1356,19 @@
   <div class="sheet">
     <h2 id="repo-title">Link repository</h2>
     <p class="msub" id="repo-sub"></p>
+    <div class="field" id="repo-picker-field" style="display:none">
+      <label for="repo-picker">Your repositories</label>
+      <select id="repo-picker"><option value="">Choose a repository…</option></select>
+    </div>
     <div class="field">
       <label for="repo-input">Repository (owner/name)</label>
       <input id="repo-input" class="mono" placeholder="owner/repository-name" autocomplete="off" spellcheck="false">
     </div>
-    <p class="small-note" style="margin-top:0">Type the exact repository name as it appears on GitHub. It is saved in your workspace only — real GitHub checking is coming soon, and DevDeck does not guess repository names.</p>
+    <div id="repo-error"></div>
+    <p class="small-note" id="repo-note" style="margin-top:0"></p>
     <div class="mfoot wrap">
       <button class="btn" data-close-modal>Cancel</button>
+      <button class="btn" id="repo-save-only" style="display:none">Save name only</button>
       <button class="btn primary" id="repo-save">Link repository</button>
     </div>
   </div>
@@ -1413,6 +1422,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="auth.js"></script>
+<script src="github.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1454,7 +1464,11 @@
   var currentWorkspace = null;
   var projects = [];
   var attention = [];
+  /* GitHub connection is per-device, per-session state derived
+     from the provider token. It is never persisted into the
+     workspace snapshot, so it never syncs to another device. */
   var githubConnected = false;
+  var githubHasToken = false;
   var launchId = null;
   function persist(){
     if(!currentWorkspace) return;
@@ -1462,7 +1476,6 @@
       localStorage.setItem(STATE_KEY, JSON.stringify({
         projects: projects,
         attention: attention,
-        githubConnected: githubConnected,
         launchId: launchId,
         settings: currentWorkspace.settings || {notifications:true}
       }));
@@ -1472,11 +1485,9 @@
     if(!currentWorkspace) return;
     currentWorkspace.projects = projects;
     currentWorkspace.attention = attention;
-    currentWorkspace.githubConnected = githubConnected;
     currentWorkspace.launchId = launchId;
     persist();
   }
-  function setGithub(v){ githubConnected = v; syncWorkspace(); }
   function loadWorkspace(){
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch(e){ saved = null; }
@@ -1484,14 +1495,12 @@
     currentWorkspace = {
       projects: Array.isArray(saved.projects) ? saved.projects : [],
       attention: Array.isArray(saved.attention) ? saved.attention : [],
-      githubConnected: false,
       settings: (saved.settings && typeof saved.settings === "object")
         ? saved.settings : {notifications:true},
       launchId: saved.launchId || null
     };
     projects = currentWorkspace.projects;
     attention = currentWorkspace.attention;
-    githubConnected = currentWorkspace.githubConnected;
     launchId = currentWorkspace.launchId;
     projects.forEach(function(pr){
       if(!pr.feedback) pr.feedback = [];
@@ -1506,7 +1515,8 @@
   }
   function clearWorkspace(){
     currentWorkspace = null;
-    projects = []; attention = []; githubConnected = false; launchId = null;
+    projects = []; attention = [];
+    githubConnected = false; githubHasToken = false; launchId = null;
   }
   function renderAll(){
     persist();
@@ -1537,10 +1547,11 @@
     return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
   }
 
-  /* ---------- GitHub connection (coming soon; entry points disabled) ----------
-     Entry points are disabled until GitHub sign-in launches. The
-     helper code below stays unused; githubConnected is always false
-     and repository names are saved in the workspace only. */
+  /* ---------- GitHub sign-in, connection, repositories, publishing ----------
+     Sign-in with GitHub asks only for identity scopes. Repository
+     access is a separate explicit Connect step (see auth.js).
+     The provider token stays session-only and is never written
+     into the workspace snapshot. */
   var GH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>';
   function repoLabel(p){ return p.repo ? p.repo : "No repository linked yet"; }
   var DEVDECK_URL = "https://tech-x-ventures.github.io/DevDeck/";
@@ -1549,53 +1560,71 @@
       ? auth.getProviderToken() : null; } catch(e){ return null; }
   }
   function refreshGithubState(){
-    githubConnected = false; /* GitHub connection coming soon; never treat a stored token as connected. */
-    if(currentWorkspace) syncWorkspace();
+    var state = { connected:false, hasToken:false };
+    try {
+      if(typeof auth !== "undefined" && auth && auth.getGithubConnection)
+        state = auth.getGithubConnection();
+    } catch(e){}
+    githubConnected = !!state.connected;
+    githubHasToken = !!state.hasToken;
     return githubConnected;
   }
-  function ghApi(path, options){
-    options = options || {};
-    var token = ghToken();
-    if(!token) return Promise.reject(new Error("GitHub is not connected on this device. Connect GitHub first."));
-    return fetch("https://api.github.com" + path, {
-      method: options.method || "GET",
-      headers: {
-        "Accept": "application/vnd.github+json",
-        "Authorization": "Bearer " + token,
-        "X-GitHub-Api-Version": "2022-11-28",
-        "Content-Type": "application/json"
-      },
-      body: options.body ? JSON.stringify(options.body) : undefined
-    }).then(function(res){
-      return res.text().then(function(text){
-        var data = null;
-        try { data = text ? JSON.parse(text) : null; } catch(e){}
-        if(!res.ok){
-          var msg = (data && data.message) || ("GitHub returned " + res.status + ".");
-          if(res.status === 401) msg = "GitHub connection expired. Disconnect and connect GitHub again.";
-          if(res.status === 404) msg = "Repository not found on GitHub, or your GitHub account cannot access it.";
-          if(res.status === 422 && data && data.errors && data.errors.length)
-            msg = "GitHub rejected this: " + data.errors.map(function(e){ return e.message || e.code; }).join(", ") + ".";
-          throw new Error(msg);
-        }
-        return data;
-      });
-    }, function(){ throw new Error("Could not reach GitHub. Check your connection and try again."); });
+  /* True when the user has connected before (GitHub identity or
+     linked repositories) but no repository token is available in
+     this session — the honest "Reconnect GitHub" state. */
+  function githubNeedsReconnect(){
+    if(githubConnected) return false;
+    /* A login-only token means GitHub sign-in happened but
+       repository access was never granted yet: that is a first
+       Connect, not a Reconnect. */
+    if(githubHasToken) return false;
+    if(typeof currentUser !== "undefined" && currentUser){
+      if(currentUser.via === "github") return true;
+      if(currentUser.providers &&
+         currentUser.providers.indexOf("github") !== -1) return true;
+    }
+    return projects.some(function(pr){ return !!pr.repo; });
+  }
+  function ghClient(){
+    if(!window.DevDeckGitHub) return null;
+    return DevDeckGitHub.create({
+      getToken: ghToken,
+      onUnauthorized: function(){
+        /* Token expired or revoked: drop it and show Reconnect. */
+        try { if(auth) auth.clearProviderToken(); } catch(e){}
+        refreshGithubState();
+        renderGitHub(); renderLaunch(); renderAccount();
+      }
+    });
   }
   function verifyRepo(repo){
-    return ghApi("/repos/" + repo).then(function(data){
-      return { fullName: data.full_name, defaultBranch: data.default_branch,
-               htmlUrl: data.html_url, privateRepo: !!data.private };
-    });
+    var client = ghClient();
+    if(!client) return Promise.reject(new Error("GitHub is unavailable right now. Please try again in a moment."));
+    return client.verifyRepo(repo);
   }
-  function publishRelease(repo, version, notes){
-    var tag = /^v/i.test(version) ? version : "v" + version;
-    return ghApi("/repos/" + repo + "/releases", {
-      method: "POST",
-      body: { tag_name: tag, name: tag, body: notes, draft: false, prerelease: false }
-    }).then(function(data){
-      return { tag: data.tag_name, url: data.html_url };
-    });
+  function repoStatusText(p){
+    if(!p.repo) return "";
+    var bits = [];
+    if(p.repoVerified){
+      bits.push(p.repoPrivate ? "Private repository" : "Public repository");
+      if(p.repoBranch) bits.push("default branch " + p.repoBranch);
+      if(p.repoLatestRelease && p.repoLatestRelease.tag)
+        bits.push("latest release " + p.repoLatestRelease.tag);
+      else if(p.repoLatestChecked) bits.push("no releases yet");
+      return bits.join(" · ");
+    }
+    return "Saved in your workspace — not checked on GitHub yet. " +
+      "Connect GitHub and link it again to verify.";
+  }
+  function applyRepoInfo(p, info){
+    p.repo = info.fullName;
+    p.repoBranch = info.defaultBranch || "";
+    p.repoPrivate = !!info.privateRepo;
+    p.repoUrl = info.htmlUrl || "";
+    p.repoVerified = true;
+    p.repoCanPush = !!info.canPush;
+    p.repoLatestRelease = info.latestRelease || null;
+    p.repoLatestChecked = info.latestReleaseChecked !== false;
   }
 
   /* ---------- Navigation: category tiles + bottom nav ---------- */
@@ -1835,9 +1864,9 @@
         act:"preview", id:p.id, label:"Add live link"});
     });
     if(!githubConnected){
-      open.push({t:"GitHub not connected",
-        s:"Real GitHub connection and publishing are coming soon. Launches are recorded in your workspace only for now.",
-        act:"connect", label:"See GitHub status"});
+      open.push({t: githubNeedsReconnect() ? "Reconnect GitHub" : "GitHub not connected",
+        s:"Connect GitHub to link real repositories and publish releases from the Launch tab. The connection stays on this device for this session.",
+        act:"connect", label: githubNeedsReconnect() ? "Reconnect GitHub" : "Connect GitHub"});
     }
     var noRepo = projects.filter(function(p){ return !p.repo; });
     if(noRepo.length){
@@ -1856,7 +1885,9 @@
       '<div class="cell"><div class="k">Pending items</div><div class="v"><span class="accent">' + open.length + '</span></div>' +
         '<div class="d">Listed under Needs attention below</div></div>' +
       '<div class="cell"><div class="k">Repositories linked</div><div class="v">' + repoCount + '/' + projects.length + '</div>' +
-        '<div class="d">GitHub connection coming soon — launches record in your workspace only</div></div>';
+        '<div class="d">' + (githubConnected
+          ? "GitHub connected — launches publish real releases"
+          : "Connect GitHub to publish real releases") + '</div></div>';
 
     document.getElementById("ins-products").innerHTML = projects.map(function(p){
       var t = TONES[p.tone % TONES.length];
@@ -1959,13 +1990,26 @@
 
   /* ---------- GitHub cards, repo linking ---------- */
   function ghCardHTML(){
-    return '<div class="gh-main"><h3>GitHub connection <span class="pill gray">Coming soon</span></h3>' +
-      '<p>Real GitHub connection and publishing are coming soon. For now, save one repository name per product; launches are recorded in your workspace only and nothing is published to GitHub.</p></div>' +
-      '<button type="button" class="btn dark" data-gh="connect">'+GH_ICON+'GitHub status</button>';
+    if(githubConnected){
+      return '<div class="gh-main"><h3>GitHub connected <span class="pill green">Connected</span></h3>' +
+        '<p>Link a repository to each product and publish real releases from the Launch tab. DevDeck publishes only when you press Launch and confirm.</p></div>' +
+        '<button type="button" class="btn" data-gh="disconnect">Disconnect</button>';
+    }
+    var reconnect = githubNeedsReconnect();
+    return '<div class="gh-main"><h3>' +
+      (reconnect ? "Reconnect GitHub" : "Connect GitHub") + '</h3>' +
+      '<p>' + (reconnect
+        ? "Your GitHub connection is not available in this session — it stays on this device for one session at a time. Reconnect to link repositories and publish releases."
+        : "Link real repositories and publish real releases from DevDeck. Repository access is asked for only in this step, on GitHub's own consent screen — signing in with GitHub alone does not grant it.") +
+      '</p></div>' +
+      '<button type="button" class="btn dark" data-gh="connect">'+GH_ICON+
+      (reconnect ? "Reconnect GitHub" : "Connect GitHub")+'</button>';
   }
   function renderGitHub(){
+    refreshGithubState();
     ["gh-home","gh-launch"].forEach(function(id){
       var el = document.getElementById(id);
+      if(!el) return;
       el.innerHTML = ghCardHTML();
       el.querySelectorAll("[data-gh]").forEach(function(b){
         b.addEventListener("click", function(){
@@ -1978,76 +2022,194 @@
   var githubReturn = null;
   function openGitHub(returnTo){
     githubReturn = returnTo || null;
+    refreshGithubState();
+    var reconnect = githubNeedsReconnect();
+    document.getElementById("github-modal-sub").textContent = githubConnected
+      ? "GitHub is connected in this session. You can link repositories and publish releases from the Launch tab."
+      : (reconnect
+        ? "Reconnect GitHub to link repositories and publish releases. The connection stays on this device for this session, so reconnecting after a new sign-in, a new browser session or on another device is normal."
+        : "Connect GitHub to link real repositories and publish real releases from DevDeck.");
     document.getElementById("github-modal-note").innerHTML =
       svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',18) +
-      '<div><b>Coming soon.</b> DevDeck does not connect to GitHub yet and nothing is published there. Repository names you save stay in your workspace only.</div>';
-    document.getElementById("github-continue").innerHTML = "Got it";
+      '<div>' + (githubConnected
+        ? "<b>Connected.</b> Disconnecting here removes the connection from this device. To revoke DevDeck's access completely, remove it in your GitHub settings under Applications."
+        : "<b>You stay in control.</b> GitHub asks for repository permission on its own consent screen. DevDeck never sees your GitHub password, publishes only when you press Launch and confirm, and you can revoke access anytime in your GitHub settings under Applications.") +
+      '</div>';
+    document.getElementById("github-continue").innerHTML = githubConnected
+      ? "Disconnect GitHub"
+      : GH_ICON + (reconnect ? "Reconnect GitHub" : "Connect GitHub");
     openModal("github-modal");
+  }
+  function startGithubConnect(btn){
+    if(typeof auth === "undefined" || !auth || !auth.connectGitHub){
+      toast("GitHub connection is unavailable right now. Please try again in a moment.");
+      return;
+    }
+    if(btn){ btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Opening GitHub…'; }
+    auth.connectGitHub(DEVDECK_URL).then(function(){
+      /* Browser is navigating to GitHub; nothing more to do here. */
+    }, function(err){
+      if(btn){ btn.disabled = false; }
+      closeModals();
+      toast(err && err.message ? err.message
+        : "GitHub connection could not start. Please try again.");
+      renderGitHub(); renderAccount();
+    });
   }
   function disconnectGitHub(){
     if(typeof auth !== "undefined" && auth) auth.clearProviderToken();
-    setGithub(false);
+    refreshGithubState();
     renderGitHub(); renderLaunch(); renderInsights(); renderAccount(); renderOnboarding();
-    toast("GitHub connection is coming soon. Repository names stay saved in your workspace.");
+    toast("GitHub disconnected on this device. Linked repositories stay saved; launching pauses until you reconnect. To revoke access completely, remove DevDeck in your GitHub settings under Applications.");
   }
   document.getElementById("github-continue").addEventListener("click", function(){
-    closeModals();
-    toast("GitHub connection is coming soon. Launches record in your workspace only for now.");
+    refreshGithubState();
+    if(githubConnected){
+      closeModals();
+      disconnectGitHub();
+      return;
+    }
+    startGithubConnect(this);
   });
 
   var repoProject = null, repoReturn = null;
   function openRepo(p, returnTo){
     repoProject = p; repoReturn = returnTo || null;
+    refreshGithubState();
     document.getElementById("repo-title").textContent = (p.repo ? "Change repository — " : "Link repository — ") + p.name;
-    document.getElementById("repo-sub").textContent =
-      "Save " + p.name + "'s repository name in your workspace. Real GitHub checking and publishing are coming soon.";
+    document.getElementById("repo-sub").textContent = githubConnected
+      ? "Pick one of your repositories, or type owner/name. DevDeck checks it on GitHub before linking, so launches go to a real repository."
+      : "Connect GitHub to pick and verify a real repository. Until then you can save the repository name only — it will not be checked on GitHub, and launching stays paused.";
     var repoInput = document.getElementById("repo-input");
     repoInput.placeholder = "owner/repository-name";
     repoInput.value = p.repo || "";
+    document.getElementById("repo-error").innerHTML = "";
+    document.getElementById("repo-note").textContent = githubConnected
+      ? "DevDeck shows the repository's visibility, default branch and latest release after checking. It does not guess repository names."
+      : "Saving a name only does not connect GitHub and does not check that the repository exists.";
+    var saveBtn = document.getElementById("repo-save");
+    saveBtn.textContent = githubConnected ? "Verify and link" : "Connect GitHub";
+    document.getElementById("repo-save-only").style.display =
+      githubConnected ? "none" : "";
+    var pickerField = document.getElementById("repo-picker-field");
+    var picker = document.getElementById("repo-picker");
+    picker.innerHTML = '<option value="">Choose a repository…</option>';
+    pickerField.style.display = "none";
     openModal("repo-modal");
+    if(githubConnected){
+      var client = ghClient();
+      if(client){
+        pickerField.style.display = "";
+        picker.innerHTML = '<option value="">Loading your repositories…</option>';
+        client.listRepos().then(function(result){
+          if(!repoProject || repoProject.id !== p.id) return;
+          picker.innerHTML = '<option value="">Choose a repository…</option>' +
+            result.repos.map(function(r){
+              return '<option value="' + esc(r.fullName) + '">' +
+                esc(r.fullName) + (r.privateRepo ? " (private)" : "") +
+                '</option>';
+            }).join("");
+          if(p.repo) picker.value = p.repo;
+          if(result.capped){
+            document.getElementById("repo-note").textContent =
+              "Showing your 100 most recently updated repositories. " +
+              "For any other repository, type owner/name below.";
+          }
+        }, function(err){
+          pickerField.style.display = "none";
+          document.getElementById("repo-error").innerHTML =
+            '<div class="notice amber">' + warnIcon + '<div>' +
+            esc(err && err.message ? err.message :
+              "Your repositories could not be loaded. Type owner/name instead.") +
+            '</div></div>';
+          refreshGithubState(); renderGitHub();
+        });
+      }
+    }
     setTimeout(function(){ var i=document.getElementById("repo-input"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 50);
   }
+  document.getElementById("repo-picker").addEventListener("change", function(){
+    if(this.value) document.getElementById("repo-input").value = this.value;
+  });
+  function repoDone(p, back, message){
+    syncWorkspace();
+    closeModals(); renderLaunch(); renderProjects(""); renderInsights(); renderAccount(); renderOnboarding(); renderGitHub();
+    toast(message);
+    if(back === "preview") openPreview(p);
+    else if(back === "launch") openLaunch();
+    else if(back === "drawer") openDrawer(p);
+    else if(back === "account") go("account");
+  }
+  function readRepoInput(){
+    var raw = document.getElementById("repo-input").value;
+    var clean = window.DevDeckGitHub
+      ? DevDeckGitHub.normalizeRepo(raw) : "";
+    if(!clean){
+      toast("Enter the repository as owner/name, for example owner/repository-name.");
+      document.getElementById("repo-input").focus();
+      return "";
+    }
+    return clean;
+  }
+  document.getElementById("repo-save-only").addEventListener("click", function(){
+    if(!repoProject) return;
+    var val = readRepoInput();
+    if(!val) return;
+    var p = repoProject, back = repoReturn;
+    p.repo = val;
+    p.repoVerified = false;
+    delete p.repoBranch; delete p.repoPrivate; delete p.repoUrl;
+    delete p.repoCanPush; delete p.repoLatestRelease;
+    delete p.repoLatestChecked;
+    repoDone(p, back,
+      "Repository name saved: " + p.name + " points at " + val +
+      ". It has not been checked on GitHub yet — connect GitHub to verify it before launching.");
+  });
   document.getElementById("repo-save").addEventListener("click", function(){
     if(!repoProject) return;
-    var val = document.getElementById("repo-input").value.trim()
-      .replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/\.git$/i, "").replace(/\/$/, "");
-    if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(val)){
-      toast("Enter the repository as owner/name, for example owner/repository-name.");
+    refreshGithubState();
+    if(!githubConnected){
+      closeModals();
+      openGitHub(repoReturn);
       return;
     }
+    var val = readRepoInput();
+    if(!val) return;
     var p = repoProject, back = repoReturn, btn = this;
-    function done(info){
-      p.repo = info ? info.fullName : val;
-      if(info) p.repoBranch = info.defaultBranch;
-      syncWorkspace();
-      closeModals(); renderLaunch(); renderProjects(""); renderInsights(); renderAccount(); renderOnboarding();
-      toast(info
-        ? "Repository linked and verified: " + info.fullName + " (default branch " + info.defaultBranch + ")."
-        : "Repository name saved: " + p.name + " points at " + val + ". Real GitHub checking is coming soon.");
-      if(back === "preview") openPreview(p);
-      else if(back === "launch") openLaunch();
-      else if(back === "drawer") openDrawer(p);
-      else if(back === "account") go("account");
-    }
-    done(null); return; /* GitHub checking coming soon; save name only. */
-    btn.disabled = true; btn.textContent = "Checking on GitHub…";
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Checking on GitHub…';
+    document.getElementById("repo-error").innerHTML = "";
     verifyRepo(val).then(function(info){
-      btn.disabled = false; btn.textContent = "Link repository";
-      done(info);
+      btn.disabled = false; btn.textContent = "Verify and link";
+      applyRepoInfo(p, info);
+      repoDone(p, back,
+        "Repository linked and verified: " + info.fullName + " (" +
+        (info.privateRepo ? "private" : "public") +
+        ", default branch " + (info.defaultBranch || "not set") +
+        (info.latestRelease
+          ? ", latest release " + info.latestRelease.tag
+          : ", no releases yet") + ")." +
+        (info.canPush ? "" :
+          " Note: your GitHub account cannot publish to this repository."));
     }, function(err){
-      btn.disabled = false; btn.textContent = "Link repository";
-      toast(err.message || "That repository could not be verified on GitHub. Nothing was linked.");
+      btn.disabled = false; btn.textContent = "Verify and link";
+      document.getElementById("repo-error").innerHTML =
+        '<div class="notice amber">' + warnIcon + '<div><b>Not linked.</b> ' +
+        esc(err && err.message ? err.message :
+          "That repository could not be verified on GitHub.") +
+        '</div></div>';
+      refreshGithubState(); renderGitHub();
     });
   });
   function repoAreaHTML(p){
     if(p.repo){
       return '<div class="notice gray">' + svgIcon('<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',18) +
         '<div style="flex:1;min-width:0"><b>GitHub repository</b><br><span class="mono" style="overflow-wrap:anywhere">'+esc(p.repo)+'</span>' +
-        '<br>Saved in your workspace only — real GitHub publishing is coming soon.</div>' +
+        '<br>'+esc(repoStatusText(p))+'</div>' +
         '<button type="button" class="btn small" data-repo-change>Change</button></div>';
     }
     return '<div class="notice amber">' + warnIcon +
-      '<div style="flex:1;min-width:0"><b>No repository linked yet</b><br>Save ' + esc(p.name) + '\'s repository name. Real GitHub connection is coming soon.</div>' +
+      '<div style="flex:1;min-width:0"><b>No repository linked yet</b><br>Connect GitHub and link ' + esc(p.name) + '\'s real repository so launches publish to the right place.</div>' +
       '<button type="button" class="btn small primary" data-repo-link>Link repository</button></div>';
   }
   function wireRepoArea(container, p, returnTo){
@@ -2173,8 +2335,11 @@
     rp.innerHTML = '<div class="repo-row"><span class="gh-ic" style="width:42px;height:42px">'+GH_ICON+'</span>' +
       '<div style="flex:1;min-width:200px"><div class="rt">' + esc(p.name) + ' repository</div>' +
       '<div class="rs">' + (p.repo
-        ? '<span class="mono">'+esc(p.repo)+'</span> — launching ' + esc(p.name) + ' records the release in your workspace only. Real GitHub publishing is coming soon.'
-        : 'No repository linked yet — link one so launching ' + esc(p.name) + ' points at the right repo.') + '</div></div>' +
+        ? '<span class="mono">'+esc(p.repo)+'</span> — ' + esc(repoStatusText(p)) +
+          (githubConnected
+            ? ' Launching ' + esc(p.name) + ' publishes a real release there.'
+            : ' Connect GitHub to publish releases there.')
+        : 'No repository linked yet — connect GitHub and link one so launching ' + esc(p.name) + ' publishes to the right repository.') + '</div></div>' +
       '<button type="button" class="btn '+(p.repo ? "" : "primary")+'" id="repo-panel-btn">'+(p.repo ? "Change repository" : "Link repository")+'</button></div>';
     document.getElementById("repo-panel-btn").addEventListener("click", function(){ openRepo(p, null); });
     document.getElementById("check-count").textContent = prog.done + " of " + prog.total + " done";
@@ -2201,7 +2366,11 @@
     });
     document.getElementById("releases").innerHTML = p.releases.length ? p.releases.map(function(r){
       return '<div class="relcard"><span class="relver">'+esc(r.v)+'</span>' +
-        '<div class="note">'+esc(r.note)+(r.repo ? '<br><span class="mono" style="color:var(--faint)">Repository: '+esc(r.repo)+(r.url ? ' — recorded in your workspace' : '')+'</span>' : '')+'</div>' +
+        '<div class="note">'+esc(r.note)+(r.repo ? '<br><span class="mono" style="color:var(--faint)">Repository: '+esc(r.repo)+'</span>' : '')+
+        (r.url && /^https:\/\/github\.com\//.test(r.url)
+          ? '<br><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">View release on GitHub ↗</a>' : '')+
+        (r.assetName ? '<br><span style="color:var(--faint)">File: '+esc(r.assetName)+'</span>' : '')+
+        '</div>' +
         '<span class="st status '+(r.state === "Live" ? "live" : "")+'"><span class="dot"></span>'+esc(r.state)+'</span></div>';
     }).join("") : '<div class="empty"><div class="big">No releases yet</div><p>Draft your first release, then launch it from here.</p></div>';
     renderFeedback(p);
@@ -2380,9 +2549,12 @@
         result: p.liveUrl ? "pass" : "pending",
         s: p.liveUrl ? "Recorded: " + p.liveUrl : "Live link not added yet — add it from Preview." },
       { t:"GitHub repository",
-        result: p.repo ? "pass" : "pending",
-        s: p.repo ? "Repository name saved: " + p.repo + ". Real GitHub checking and publishing are coming soon."
-          : "No repository name saved yet for " + p.name + ". Real GitHub connection is coming soon." },
+        result: (p.repo && p.repoVerified) ? "pass" : "pending",
+        s: p.repo
+          ? (p.repoVerified
+            ? "Verified on GitHub: " + p.repo + " — " + repoStatusText(p) + "."
+            : "Repository name saved: " + p.repo + ", but not checked on GitHub yet. Connect GitHub and link it again to verify.")
+          : "No repository linked yet for " + p.name + ". Connect GitHub and link one in the Launch tab." },
       { t:"Website status",
         result: "notchecked",
         s: "Not checked yet. Live up/down checks are coming soon, so DevDeck does not fake a pass." },
@@ -2451,10 +2623,11 @@
   }
   document.getElementById("test-rerun").addEventListener("click", runTest);
 
-  /* ---------- Launch flow ---------- */
+  /* ---------- Launch flow (real GitHub publishing) ---------- */
   function openLaunch(){
     var p = launchProject();
     if(!p){ toast("Add a project first, then launch it from here."); return; }
+    refreshGithubState();
     var prog = checkProgress(p);
     var pend = pendingItems(p);
     document.getElementById("launch-form-view").style.display = "";
@@ -2465,14 +2638,46 @@
     document.getElementById("launch-target").innerHTML =
       '<div class="row"><span class="k">Product</span><span class="v">'+esc(p.name)+'</span></div>' +
       '<div class="row"><span class="k">Version</span><span class="v mono" id="lc-target-version">'+esc(p.version)+'</span></div>' +
-      '<div class="row"><span class="k">Repository</span><span class="v">' + (p.repo ? '<span class="mono">'+esc(p.repo)+'</span>' : 'No repository linked yet') + '</span></div>' +
-      '<div class="row"><span class="k">GitHub</span><span class="v">Coming soon — workspace record only</span></div>';
-    var blocked = false;
-    document.getElementById("launch-block").innerHTML =
-      '<div class="notice gray">' + svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/>',18) +
-      '<div><b>Real GitHub publishing is coming soon.</b> Launching records this release in your workspace only — nothing is published to GitHub.</div></div>';
+      '<div class="row"><span class="k">Repository</span><span class="v">' +
+        (p.repo ? '<span class="mono">'+esc(p.repo)+'</span>' +
+          (p.repoVerified ? ' — ' + esc(p.repoPrivate ? "private" : "public") +
+            (p.repoBranch ? ", default branch " + esc(p.repoBranch) : "") : " — not verified yet")
+          : 'No repository linked yet') + '</span></div>' +
+      '<div class="row"><span class="k">GitHub</span><span class="v">' +
+        (githubConnected ? "Connected — this publishes a real release"
+          : (githubNeedsReconnect() ? "Reconnect GitHub to publish"
+                                     : "Not connected")) + '</span></div>';
+    var blocked = !p.repo || !githubConnected;
+    var blockHTML;
+    if(!p.repo){
+      blockHTML = '<div class="notice amber">' + warnIcon +
+        '<div><b>No repository linked yet.</b> Link ' + esc(p.name) +
+        '\'s GitHub repository first, so the release publishes to the right place. ' +
+        '<button type="button" class="linkbtn" id="lc-link">Link repository</button></div></div>';
+    } else if(!githubConnected){
+      blockHTML = '<div class="notice amber">' + warnIcon +
+        '<div><b>' + (githubNeedsReconnect() ? "Reconnect GitHub to publish." : "Connect GitHub to publish.") +
+        '</b> Launching publishes a real release to <span class="mono">' + esc(p.repo) +
+        '</span>, which needs your GitHub connection in this session. ' +
+        '<button type="button" class="linkbtn" id="lc-connect">' +
+        (githubNeedsReconnect() ? "Reconnect GitHub" : "Connect GitHub") +
+        '</button></div></div>';
+    } else {
+      blockHTML = '<div class="notice gray">' + svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/>',18) +
+        '<div><b>This publishes for real.</b> Launching creates a published release on GitHub in ' +
+        '<span class="mono">' + esc(p.repo) + '</span>' +
+        (p.repoVerified
+          ? (p.repoPrivate
+            ? '. The repository is private, so only people with access to it can see the release.'
+            : '. The repository is public, so anyone can see and download the release.')
+          : '. DevDeck checks the repository on GitHub before publishing.') +
+        '</div></div>';
+    }
+    document.getElementById("launch-block").innerHTML = blockHTML;
     var lcLink = document.getElementById("lc-link");
     if(lcLink) lcLink.addEventListener("click", function(){ closeModals(); openRepo(p, "launch"); });
+    var lcConnect = document.getElementById("lc-connect");
+    if(lcConnect) lcConnect.addEventListener("click", function(){ closeModals(); openGitHub("launch"); });
     var confirmBtn = document.getElementById("lc-confirm");
     confirmBtn.innerHTML = '<svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2"/><path d="M14 4c3-2 7-2 7-2s0 4-2 7l-8 8H7v-4l7-9Z"/><circle cx="15" cy="9" r="2"/></svg> Launch now';
     confirmBtn.disabled = blocked;
@@ -2484,8 +2689,10 @@
         '. You can still launch, but this warning is there so nothing ships half-checked.</div></div>'
       : '<div class="notice gray">' + svgIcon('<path d="m4.5 12.5 5 5 10-11"/>',18) +
         '<div><b>Checklist complete.</b> Every launch item is done for ' + esc(p.name) + '.</div></div>';
+    document.getElementById("launch-error").innerHTML = "";
     document.getElementById("lc-version").value = p.version;
     document.getElementById("lc-notes").value = "";
+    document.getElementById("lc-file").value = "";
     openModal("launch-modal");
     setTimeout(function(){ document.getElementById("lc-version").focus(); }, 50);
   }
@@ -2494,25 +2701,122 @@
     var t = document.getElementById("lc-target-version");
     if(t) t.textContent = e.target.value.trim() || "—";
   });
+  function launchError(message){
+    document.getElementById("launch-error").innerHTML =
+      '<div class="notice amber">' + warnIcon +
+      '<div><b>Not launched.</b> ' + esc(message) + '</div></div>';
+  }
   document.getElementById("lc-confirm").addEventListener("click", function(){
     var p = launchProject();
     if(!p) return;
+    refreshGithubState();
     var v = document.getElementById("lc-version").value.trim();
     if(!v){ toast("Enter the version to launch, for example " + p.version + "."); return; }
+    if(!p.repo){ launchError("Link a GitHub repository first, then launch."); return; }
+    if(!githubConnected){
+      launchError("Connect GitHub first — launching publishes a real release and needs your GitHub connection in this session.");
+      renderGitHub();
+      return;
+    }
     var notes = document.getElementById("lc-notes").value.trim() ||
-      "Recorded from DevDeck. Real GitHub publishing is coming soon.";
-    p.releases.unshift({v:v, note:notes, state:"Live", repo:p.repo || ""});
-    p.version = v;
-    p.activity = "Latest release recorded";
-    syncWorkspace();
-    renderLaunch(); renderProjects(""); renderLatest(); renderInsights(); renderOnboarding();
-    document.getElementById("launch-form-view").style.display = "none";
-    document.getElementById("launch-success-view").style.display = "";
-    document.getElementById("launch-success-title").textContent = p.name + " " + v + " recorded";
-    document.getElementById("launch-success-sub").textContent =
-      v + " is recorded in your workspace only. Nothing was published to GitHub — real GitHub publishing is coming soon.";
-    toast(p.name + " " + v + " recorded in your workspace. Nothing was published to GitHub.");
+      "Released from DevDeck.";
+    var fileInput = document.getElementById("lc-file");
+    var file = fileInput.files && fileInput.files.length
+      ? fileInput.files[0] : null;
+    var tag = window.DevDeckGitHub
+      ? DevDeckGitHub.normalizeTag(v) : v;
+    var confirmBtn = this;
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = '<span class="spin"></span> Checking repository…';
+    document.getElementById("launch-error").innerHTML = "";
+    /* Verify the repository (and publish permission) on GitHub
+       before asking for the final public-publish confirmation. */
+    verifyRepo(p.repo).then(function(info){
+      applyRepoInfo(p, info);
+      syncWorkspace(); renderLaunch();
+      confirmBtn.disabled = false;
+      confirmBtn.innerHTML = '<svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2"/><path d="M14 4c3-2 7-2 7-2s0 4-2 7l-8 8H7v-4l7-9Z"/><circle cx="15" cy="9" r="2"/></svg> Launch now';
+      if(!info.canPush){
+        launchError("Your GitHub account cannot publish to " + info.fullName +
+          ". Ask the repository owner for write access, or link a repository you can publish to. Nothing was published.");
+        return;
+      }
+      openConfirm(
+        "Publish " + p.name + " " + tag + " to GitHub?",
+        "This publishes a real release (" + tag + ") in " + info.fullName +
+        (info.privateRepo
+          ? ". The repository is private, so only people with access to it can see the release."
+          : ". The repository is public, so anyone can see and download this release.") +
+        (file
+          ? " The file " + file.name + " will be uploaded with the release."
+          : " No APK file is chosen, so the release will be published with notes only.") +
+        " This cannot be undone from DevDeck.",
+        "Publish to GitHub",
+        function(){ publishLaunch(p, tag, notes, file); },
+        true);
+    }, function(err){
+      confirmBtn.disabled = false;
+      confirmBtn.innerHTML = '<svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2"/><path d="M14 4c3-2 7-2 7-2s0 4-2 7l-8 8H7v-4l7-9Z"/><circle cx="15" cy="9" r="2"/></svg> Launch now';
+      launchError((err && err.message ? err.message :
+        "The repository could not be checked on GitHub.") +
+        " Nothing was published.");
+      refreshGithubState(); renderGitHub();
+    });
   });
+  function publishLaunch(p, tag, notes, file){
+    var client = ghClient();
+    if(!client){
+      openModal("launch-modal");
+      launchError("GitHub is unavailable right now. Nothing was published.");
+      return;
+    }
+    openModal("launch-modal");
+    var confirmBtn = document.getElementById("lc-confirm");
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = '<span class="spin"></span> Publishing to GitHub…';
+    document.getElementById("launch-error").innerHTML = "";
+    client.publishRelease(p.repo, tag, notes, file).then(function(result){
+      confirmBtn.disabled = false;
+      /* Record in workspace history only after GitHub confirms. */
+      var entry = { v: result.tag, note: notes, state: "Live",
+                    repo: p.repo, url: result.url };
+      if(result.asset) entry.assetName = result.asset.name;
+      p.releases.unshift(entry);
+      p.version = result.tag;
+      p.activity = "Published to GitHub";
+      p.repoLatestRelease = { tag: result.tag, url: result.url };
+      p.repoLatestChecked = true;
+      syncWorkspace();
+      renderLaunch(); renderProjects(""); renderLatest(); renderInsights(); renderOnboarding();
+      document.getElementById("launch-form-view").style.display = "none";
+      document.getElementById("launch-success-view").style.display = "";
+      document.getElementById("launch-success-title").textContent =
+        p.name + " " + result.tag + " published";
+      document.getElementById("launch-success-sub").textContent =
+        result.tag + " is now a published release in " + p.repo + " on GitHub.";
+      document.getElementById("launch-success-note").textContent = result.asset
+        ? "The file " + result.asset.name + " was uploaded with the release. It is recorded at the top of the release history."
+        : (result.assetError
+          ? result.assetError
+          : "Published with release notes only — no APK file was chosen. It is recorded at the top of the release history.");
+      document.getElementById("launch-success-link").innerHTML =
+        (result.url && /^https:\/\/github\.com\//.test(result.url))
+          ? '<a class="btn primary" style="display:inline-flex;align-items:center;min-height:46px" href="' +
+            esc(result.url) + '" target="_blank" rel="noopener noreferrer">View release on GitHub ↗</a>'
+          : "";
+      toast(p.name + " " + result.tag + " published to GitHub" +
+        (result.asset ? " with " + result.asset.name + "." :
+          (result.assetError ? ", but the file upload failed." :
+           " with notes only.")));
+    }, function(err){
+      confirmBtn.disabled = false;
+      confirmBtn.innerHTML = '<svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2"/><path d="M14 4c3-2 7-2 7-2s0 4-2 7l-8 8H7v-4l7-9Z"/><circle cx="15" cy="9" r="2"/></svg> Launch now';
+      launchError((err && err.message ? err.message :
+        "GitHub did not publish this release.") +
+        " Nothing was recorded as launched.");
+      refreshGithubState(); renderGitHub();
+    });
+  }
 
   /* ---------- Modals ---------- */
   function openModal(id){ document.getElementById(id).classList.add("on"); }
@@ -2524,10 +2828,12 @@
 
   /* ---------- Confirm dialog ---------- */
   var confirmAction = null;
-  function openConfirm(title, sub, yesLabel, action){
+  function openConfirm(title, sub, yesLabel, action, primary){
     document.getElementById("confirm-title").textContent = title;
     document.getElementById("confirm-sub").textContent = sub;
-    document.getElementById("confirm-yes").textContent = yesLabel;
+    var yesBtn = document.getElementById("confirm-yes");
+    yesBtn.textContent = yesLabel;
+    yesBtn.className = "btn " + (primary ? "primary" : "danger");
     confirmAction = action;
     openModal("confirm-modal");
   }
@@ -2536,6 +2842,14 @@
     confirmAction = null;
     closeModals();
     if(action) action();
+  });
+  document.getElementById("confirm-cancel").addEventListener("click", function(){
+    /* Cancelling the publish confirmation returns to the launch
+       form with version, notes and file choice untouched. */
+    if(confirmAction){
+      confirmAction = null;
+      setTimeout(function(){ openModal("launch-modal"); }, 0);
+    }
   });
 
   /* ---------- Add / edit / delete project ---------- */
@@ -2621,7 +2935,7 @@
     launchId = np.id;
     syncWorkspace();
     closeModals(); renderAll();
-    toast(name + " added to your private workspace. Next: save its repository name in the Launch tab.");
+    toast(name + " added to your private workspace. Next: connect GitHub and link its repository in the Launch tab.");
     go("projects");
   });
 
@@ -2645,6 +2959,7 @@
   function signInMethod(user){
     if(!user) return "—";
     if(user.via === "google") return "Google";
+    if(user.via === "github") return "GitHub";
     return "Email code (6-digit OTP)";
   }
   function syncThemeSeg(){
@@ -2673,19 +2988,34 @@
     sw.classList.toggle("on", !!notif);
     sw.setAttribute("aria-checked", notif ? "true" : "false");
     syncThemeSeg();
+    refreshGithubState();
+    var ghReconnect = githubNeedsReconnect();
     document.getElementById("acct-github").innerHTML =
       '<div class="setrow" style="border-bottom:0;padding-top:2px">' +
         '<span class="gh-ic" style="width:44px;height:44px">' + GH_ICON + '</span>' +
-        '<div class="st"><b>GitHub connection coming soon</b>' +
-        '<span>Real GitHub connection and publishing are coming soon. Launches record in your workspace only; nothing is published to GitHub.</span></div>' +
-        '<button type="button" class="btn dark" id="acct-gh-btn">' + GH_ICON + 'GitHub status</button>' +
+        '<div class="st"><b>' + (githubConnected
+          ? "GitHub connected"
+          : (ghReconnect ? "Reconnect GitHub" : "GitHub not connected")) + '</b>' +
+        '<span>' + (githubConnected
+          ? "Connected in this session. Launches publish real releases to your linked repositories, only when you confirm."
+          : (ghReconnect
+            ? "Your GitHub connection is not available in this session. Reconnect to link repositories and publish releases."
+            : "Connect GitHub to link real repositories and publish releases. Repository access is asked for only in that step, on GitHub's own consent screen.")) +
+        '</span></div>' +
+        (githubConnected
+          ? '<button type="button" class="btn" id="acct-gh-btn">Disconnect</button>'
+          : '<button type="button" class="btn dark" id="acct-gh-btn">' + GH_ICON +
+            (ghReconnect ? "Reconnect GitHub" : "Connect GitHub") + '</button>') +
       '</div>';
     document.getElementById("acct-gh-btn").addEventListener("click", function(){
-      openGitHub("account");
+      if(githubConnected) disconnectGitHub();
+      else openGitHub("account");
     });
     document.getElementById("acct-repos").innerHTML = projects.length ? projects.map(function(p){
       return '<div class="acct-row"><span class="k">' + esc(p.name) + '</span><span class="v">' +
-        (p.repo ? '<span class="mono">' + esc(p.repo) + '</span>' : "No repository linked yet") + '</span>' +
+        (p.repo ? '<span class="mono">' + esc(p.repo) + '</span>' +
+          '<span style="display:block;color:var(--muted);font-weight:600;font-size:12.5px">' +
+          esc(repoStatusText(p)) + '</span>' : "No repository linked yet") + '</span>' +
         '<span style="margin-left:auto"><button type="button" class="btn small" data-acct-repo="' + esc(p.id) + '">' +
         (p.repo ? "Change" : "Link repository") + '</button></span></div>';
     }).join("") : '<div class="acct-row"><span class="v" style="color:var(--muted);font-weight:600">No projects yet — add one, then link its repository here or in the Launch tab.</span></div>';
@@ -2721,13 +3051,14 @@
        done:!!currentUser},
       {t:"Add your first project", s:"Give your product a name and a one-line description. It appears on Home, Projects, Launch and Insights.",
        done:projects.length > 0, act:"add", label:"Add project"},
-      {t:"GitHub connection coming soon", s:"Real GitHub connection and publishing are coming soon. For now, save repository names in your workspace; DevDeck never asks for your password or any token.",
-       done:false, act:"connect", label:"GitHub status"},
-      {t:"Link a repository to your project", s:"One repository per product, so every launch goes to the right place.",
+      {t:"Connect GitHub", s:"Repository access is asked for only in this step, on GitHub's own consent screen. DevDeck never sees your GitHub password, and you can revoke access anytime in your GitHub settings.",
+       done:githubConnected, act:"connect",
+       label:githubNeedsReconnect() ? "Reconnect GitHub" : "Connect GitHub"},
+      {t:"Link a repository to your project", s:"One real, verified repository per product, so every launch publishes to the right place.",
        done:anyRepo, act:"launch", label:"Open Launch"},
       {t:"Work through the launch checklist", s:"Landing page, download button, privacy page, onboarding, link preview, sitemap, favicon and a real-phone test.",
        done:anyChecklist, act:"launch", label:"Open Launch"},
-      {t:"Launch your first release", s:"Confirm the version and release notes in the Launch tab. The changelog updates itself.",
+      {t:"Launch your first release", s:"Confirm the version, release notes and optional APK file in the Launch tab. DevDeck publishes a real GitHub release and the changelog updates itself.",
        done:anyLive, act:"launch", label:"Open Launch"},
       {t:"Check Insights", s:"Versions, checklist progress and open work — measured from your own products, never invented.",
        done:projects.length > 0, act:"insights", label:"Open Insights"}
@@ -2774,13 +3105,15 @@
   });
 
 
-  /* ---------- Login (real email code + Google) ----------
-     Sign-in is a real 6-digit code emailed to the user, or Google.
-     Name and phone are required for the email code. Google
-     sign-in asks for a phone once if the account has none saved. GitHub
-     sign-in is not live yet and says so plainly. Your workspace follows your account:
-     signing in again restores your projects and data, and no other
-     user can see them. */
+  /* ---------- Login (real email code + Google + GitHub) ----------
+     Sign-in is a real 6-digit code emailed to the user, or Google,
+     or GitHub. Name and phone are required for the email code.
+     Google and GitHub sign-in ask for a phone once if the account
+     has none saved, before the workspace opens or sync starts.
+     GitHub sign-in asks only for identity scopes; repository
+     access is the separate Connect GitHub step. Your workspace
+     follows your account: signing in again restores your projects
+     and data, and no other user can see them. */
   var auth = (window.TechXAuth && TechXAuth.create)
     ? TechXAuth.create({
         projectUrl: "https://bsszivjcccknkutkeoau.supabase.co",
@@ -2990,7 +3323,12 @@
     auth.signInWithGoogle(DEVDECK_URL);
   });
   document.getElementById("github-login-btn").addEventListener("click", function(){
-    setLoginError("login-error", "GitHub sign-in is coming soon. For now, sign in with the 6-digit code we email you.");
+    if(!auth || !auth.signInWithGitHub){
+      setLoginError("login-error", "GitHub sign-in is not available right now. Sign in with the 6-digit code we email you.");
+      return;
+    }
+    setLoginError("login-error", "");
+    auth.signInWithGitHub(DEVDECK_URL, "login");
   });
 
   function startAccountSync(){
@@ -3000,6 +3338,7 @@
     stopSync = auth.startDataSync("devdeck");
   }
   var pendingGateUser = null, pendingGateFresh = false;
+  var pendingGithubToast = null;
   /* No workspace and no sync until the account has a valid phone.
      A phone already saved on the account passes straight through. */
   function requirePhoneThen(user, fresh){
@@ -3102,7 +3441,11 @@
         renderAccount();
       });
     }
-    if(fresh){
+    if(pendingGithubToast){
+      var ghMsg = pendingGithubToast;
+      pendingGithubToast = null;
+      toast(ghMsg);
+    } else if(fresh){
       toast("Welcome, " + user.name + ". This is your own private workspace — no other user can see your projects or data.");
     }
   }
@@ -3122,7 +3465,8 @@
     if(profileMenu.classList.contains("on") && !profileMenu.contains(e.target)) setProfileMenu(false);
   });
   function doLogout(msg){
-    currentUser = null; pendingLogin = null;
+    currentUser = null; pendingLogin = null; pendingGithubToast = null;
+    githubConnected = false; githubHasToken = false;
     if(stopSync){ try { stopSync(); } catch(e){} stopSync = null; }
     clearWorkspace();
     if(auth) auth.signOut();
@@ -3155,26 +3499,72 @@
   renderAll();
   go("home");
   if(auth){
+    var oauthErrorMessage = null;
     auth.consumeOAuthReturn().then(function(result){
       if(result && result.error){
         try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
-        setLoginError("login-error", "Google sign-in did not complete. Please try again, or sign in with the 6-digit code we email you.");
-        return null;
+        oauthErrorMessage = result.intent === "github-connect"
+          ? "GitHub connection did not complete. Nothing was changed — you can try connecting again from the Launch tab."
+          : result.intent === "github-login"
+            ? "GitHub sign-in did not complete. Please try again, or sign in with the 6-digit code we email you."
+            : "Google sign-in did not complete. Please try again, or sign in with the 6-digit code we email you.";
+        return auth.getValidSession();
       }
       if(result && result.session){
         try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+        if(result.accountMismatch){
+          /* A connect round-trip landed in a different account.
+             Refuse the switch: sign that session out and ask the
+             user to sign in with their original method. The
+             provider token was already discarded in auth.js. */
+          return auth.signOut().then(function(){
+            setLoginError("login-error",
+              "That GitHub account belongs to a different DevDeck account, so GitHub was not connected and no workspace was changed. Sign in with your original method, then connect GitHub again.");
+            return null;
+          });
+        }
         var u = result.session.user || {};
-        var gName = u.name ||
-          String(u.email || "DevDeck user").split("@")[0];
+        var via = result.intent === "google-login" ? "google"
+          : result.intent === "github-login" ? "github"
+          : (u.provider === "google" || u.provider === "github"
+              ? u.provider : "email");
+        var savedName = "";
         try {
-          localStorage.setItem("techx.profile.name", gName);
+          if(localStorage.getItem("techx.profile.owner") === u.id)
+            savedName = localStorage.getItem("techx.profile.name") || "";
+        } catch(e){}
+        /* Name from the provider profile for a fresh sign-in; a
+           connect return keeps the account's existing name. */
+        var displayName = result.intent === "github-connect" && savedName
+          ? savedName
+          : (u.name || u.userName || savedName ||
+             String(u.email || "DevDeck user").split("@")[0]);
+        try {
+          localStorage.setItem("techx.profile.name", displayName);
           if(u.id) localStorage.setItem("techx.profile.owner", u.id);
         } catch(e){}
-        requirePhoneThen({ id: u.id, name: gName, email: u.email || "",
-                      phone: "", via: "google" }, true);
-        return result.session;
+        if(result.intent === "github-connect"){
+          refreshGithubState();
+          pendingGithubToast = githubConnected
+            ? "GitHub connected. Link a repository in the Launch tab, then launch to publish a real release."
+            : "GitHub sign-in finished, but no repository connection was returned. Press Connect GitHub to try again.";
+        }
+        /* Same phone-mandatory gate as every other sign-in: no
+           workspace and no sync until the account has a phone. */
+        requirePhoneThen({ id: u.id, name: displayName, email: u.email || "",
+                      phone: "", via: via,
+                      providers: u.providers || [] },
+                    result.intent !== "github-connect");
+        return null;
       }
       return auth.getValidSession();
+    }).then(function(session){
+      if(session && session.user &&
+         !(session.user.providers && session.user.providers.length) &&
+         auth.refreshUser){
+        return auth.refreshUser();
+      }
+      return session;
     }).then(function(session){
       if(session && session.user){
         var savedName = "", savedPhone = "";
@@ -3184,13 +3574,20 @@
             savedPhone = localStorage.getItem("techx.profile.phone") || "";
           }
         } catch(e){}
+        var provider = session.user.provider;
         requirePhoneThen({
           id: session.user.id,
-          name: savedName || String(session.user.email || "DevDeck user").split("@")[0],
+          name: savedName || session.user.name || session.user.userName ||
+            String(session.user.email || "DevDeck user").split("@")[0],
           email: session.user.email || "",
           phone: savedPhone,
-          via: "email"
+          via: (provider === "google" || provider === "github")
+            ? provider : "email",
+          providers: session.user.providers || []
         }, false);
+        if(oauthErrorMessage) toast(oauthErrorMessage);
+      } else if(oauthErrorMessage){
+        setLoginError("login-error", oauthErrorMessage);
       }
     });
   }

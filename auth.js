@@ -85,6 +85,26 @@
       });
     }
 
+    function providersOf(user) {
+      var out = [];
+      var meta = (user && user.app_metadata) || {};
+      if (Array.isArray(meta.providers)) {
+        meta.providers.forEach(function (p) {
+          if (p && out.indexOf(p) === -1) out.push(p);
+        });
+      }
+      if (meta.provider && out.indexOf(meta.provider) === -1) {
+        out.push(meta.provider);
+      }
+      if (user && Array.isArray(user.identities)) {
+        user.identities.forEach(function (identity) {
+          var p = identity && identity.provider;
+          if (p && out.indexOf(p) === -1) out.push(p);
+        });
+      }
+      return out;
+    }
+
     function sessionFromResponse(data) {
       var expiresAt = data.expires_at ||
         (data.expires_in ? nowSeconds() + data.expires_in : null);
@@ -97,7 +117,10 @@
         user: data.user
           ? { id: data.user.id || null, email: data.user.email || null,
               name: meta.full_name || meta.name || meta.user_name || null,
-              userName: meta.user_name || null }
+              userName: meta.user_name || null,
+              provider: (data.user.app_metadata &&
+                data.user.app_metadata.provider) || null,
+              providers: providersOf(data.user) }
           : null
       };
     }
@@ -223,23 +246,82 @@
     }
 
     /* ---- GitHub OAuth (sign-in and repo connection) ----
-       The provider token lives only in this browser under a techx.*
-       key. It is never part of the devdeck.* sync snapshot, so it is
-       never uploaded with the user's workspace data. */
+       Scope design (incremental, two explicit steps):
+       - "Continue with GitHub" sign-in asks only for read:user and
+         user:email: enough to know who the user is. No repository
+         access is requested at sign-in.
+       - A separate, explicit "Connect GitHub" step asks for repo
+         (plus the same identity scopes, so the new token keeps
+         working for identity checks) only when the user chooses to
+         connect a repository or publish a release. GitHub shows its
+         own consent screen for that wider access.
+       The provider token lives only in memory and session storage
+       for this browser session. It is never written to the synced
+       workspace snapshot (techx.* keys are excluded and the
+       snapshot only carries devdeck.* keys), never logged, and is
+       cleared on sign-out and on disconnect. Because it is
+       session-only, it may be absent after a browser restart,
+       in a new tab, on another device, or after it expires; the
+       app then shows a "Reconnect GitHub" state and re-runs the
+       connect step. Any provider token stored by older builds in
+       persistent storage is removed and never used. */
     var PROVIDER_TOKEN_KEY = "techx.github.token.v1";
+    var PROVIDER_SCOPE_KEY = "techx.github.scope.v1";
     var OAUTH_INTENT_KEY = "techx.github.intent.v1";
+    var OAUTH_EXPECTED_USER_KEY = "techx.github.expectedUser.v1";
+    var GITHUB_LOGIN_SCOPES = "read:user user:email";
+    var GITHUB_CONNECT_SCOPES = "repo read:user user:email";
 
-    function storeProviderToken(token) {
-      if (!storage) return;
+    var sessionStore = config.sessionStorage || null;
+    if (!sessionStore) {
+      try { sessionStore = global.sessionStorage || null; } catch (e) {}
+    }
+    var memoryProviderToken = null;
+    var memoryProviderScope = null;
+
+    // Older builds kept the provider token in persistent storage.
+    // Remove it: a session-only token is the rule now.
+    try {
+      if (storage) storage.removeItem(PROVIDER_TOKEN_KEY);
+    } catch (e) {}
+
+    function storeProviderToken(token, scope) {
+      memoryProviderToken = token ? String(token) : null;
+      memoryProviderScope = token ? (scope || "login") : null;
+      if (!sessionStore) return;
       try {
-        if (token) storage.setItem(PROVIDER_TOKEN_KEY, String(token));
-        else storage.removeItem(PROVIDER_TOKEN_KEY);
+        if (token) {
+          sessionStore.setItem(PROVIDER_TOKEN_KEY, String(token));
+          sessionStore.setItem(PROVIDER_SCOPE_KEY, memoryProviderScope);
+        } else {
+          sessionStore.removeItem(PROVIDER_TOKEN_KEY);
+          sessionStore.removeItem(PROVIDER_SCOPE_KEY);
+        }
       } catch (e) {}
     }
     function getProviderToken() {
-      if (!storage) return null;
-      try { return storage.getItem(PROVIDER_TOKEN_KEY) || null; }
-      catch (e) { return null; }
+      if (memoryProviderToken) return memoryProviderToken;
+      if (!sessionStore) return null;
+      try {
+        memoryProviderToken =
+          sessionStore.getItem(PROVIDER_TOKEN_KEY) || null;
+        memoryProviderScope =
+          sessionStore.getItem(PROVIDER_SCOPE_KEY) || null;
+        return memoryProviderToken;
+      } catch (e) { return null; }
+    }
+    // { connected, hasToken, scope }: connected means a token with
+    // repository scope is available in this session right now.
+    // A login-only token is reported honestly as not connected for
+    // repository work.
+    function getGithubConnection() {
+      var token = getProviderToken();
+      var scope = memoryProviderScope;
+      return {
+        hasToken: !!token,
+        scope: token ? (scope || "login") : null,
+        connected: !!token && scope === "repo"
+      };
     }
     function clearProviderToken() { storeProviderToken(null); }
 
@@ -255,28 +337,116 @@
         "&redirect_to=" + encodeURIComponent(redirectTo);
     }
 
+    function recordOAuthIntent(intent, expectedUserId) {
+      try {
+        if (!storage) return;
+        storage.setItem(OAUTH_INTENT_KEY, intent);
+        if (expectedUserId) {
+          storage.setItem(OAUTH_EXPECTED_USER_KEY, String(expectedUserId));
+        } else {
+          storage.removeItem(OAUTH_EXPECTED_USER_KEY);
+        }
+      } catch (e) {}
+    }
+
     // Starts the Google sign-in redirect. intent "google-login" is
     // recorded so the return handler knows which provider came back.
     function signInWithGoogle(redirectTo, navigate) {
-      try {
-        if (storage) storage.setItem(OAUTH_INTENT_KEY, "google-login");
-      } catch (e) {}
+      recordOAuthIntent("google-login", null);
       var url = googleOAuthUrl(redirectTo);
       if (navigate) { navigate(url); return url; }
       if (typeof global.location !== "undefined") global.location.href = url;
       return url;
     }
 
-    // Starts the redirect. intent: "login" | "connect".
-    function signInWithGitHub(redirectTo, intent, navigate) {
-      try {
-        if (storage) storage.setItem(OAUTH_INTENT_KEY, intent || "login");
-      } catch (e) {}
-      var scopes = intent === "connect" ? "repo" : null;
-      var url = githubOAuthUrl(redirectTo, scopes);
+    // Starts a GitHub OAuth redirect. intent: "login" asks for the
+    // identity scopes only; "connect" is the explicit repository
+    // step and asks for repo scope. expectedUserId, when given, is
+    // checked on return so a connect round-trip can never silently
+    // switch the signed-in account.
+    function signInWithGitHub(redirectTo, intent, navigate, expectedUserId) {
+      var connect = intent === "connect" || intent === "github-connect";
+      recordOAuthIntent(connect ? "github-connect" : "github-login",
+        expectedUserId || null);
+      var url = githubOAuthUrl(redirectTo,
+        connect ? GITHUB_CONNECT_SCOPES : GITHUB_LOGIN_SCOPES);
       if (navigate) { navigate(url); return url; }
       if (typeof global.location !== "undefined") global.location.href = url;
       return url;
+    }
+
+    // Explicit "Connect GitHub" for an already signed-in user.
+    // - If this account already has a GitHub identity, a fresh
+    //   GitHub OAuth round-trip with repo scope returns to the same
+    //   account with a repository-capable provider token.
+    // - Otherwise the GitHub identity is linked to the current
+    //   account through the account service's identity-linking
+    //   endpoint, so connecting can never switch the user into a
+    //   different DevDeck account. Linking must be enabled for the
+    //   project; when it is not, this rejects with a plain message
+    //   and nothing changes.
+    // Resolves with the URL navigated to.
+    function connectGitHub(redirectTo, navigate) {
+      return getValidSession().then(function (session) {
+        if (session && session.user &&
+            !(session.user.providers && session.user.providers.length)) {
+          return refreshUser();
+        }
+        return session;
+      }).then(function (session) {
+        if (!session || !session.user || !session.user.id) {
+          throw TechXAuthError("no_session",
+            "Sign in to DevDeck first, then connect GitHub.");
+        }
+        var providers = session.user.providers || [];
+        if (providers.indexOf("github") !== -1) {
+          return signInWithGitHub(redirectTo, "connect", navigate,
+            session.user.id);
+        }
+        if (!fetchImpl) {
+          throw TechXAuthError("network",
+            "This device cannot make network requests.");
+        }
+        recordOAuthIntent("github-connect", session.user.id);
+        var url = baseUrl + "/auth/v1/user/identities/authorize" +
+          "?provider=github" +
+          "&scopes=" + encodeURIComponent(GITHUB_CONNECT_SCOPES) +
+          "&redirect_to=" + encodeURIComponent(redirectTo) +
+          "&skip_http_redirect=true";
+        return fetchImpl(url, {
+          method: "GET",
+          headers: {
+            "apikey": publishableKey,
+            "Authorization": "Bearer " + session.accessToken
+          }
+        }).then(function (res) {
+          return res.text().then(function (text) {
+            var data = null;
+            try { data = text ? JSON.parse(text) : null; } catch (e) {}
+            if (!res.ok || !data || !data.url) {
+              var code = (data && (data.error_code || data.code)) || "";
+              if (code === "manual_linking_disabled" || res.status === 404) {
+                throw TechXAuthError("server",
+                  "Connecting GitHub is not switched on for DevDeck yet. " +
+                  "Nothing was changed — your workspace is untouched.");
+              }
+              throw TechXAuthError("server",
+                (data && (data.msg || data.message)) ||
+                "GitHub connection could not start. Please try again.",
+                res.status);
+            }
+            if (navigate) { navigate(data.url); return data.url; }
+            if (typeof global.location !== "undefined") {
+              global.location.href = data.url;
+            }
+            return data.url;
+          });
+        }, function () {
+          throw TechXAuthError("network",
+            "Could not start the GitHub connection. Check your " +
+            "connection and try again.");
+        });
+      });
     }
 
     function parseHashParams(hash) {
@@ -292,19 +462,30 @@
 
     // On return from the sign-in provider, the account service redirects back with
     // the session in the URL hash. Consume it exactly like an OTP
-    // session, keep any provider token locally, and report the intent.
-    // Resolves null when the hash carries no OAuth result.
+    // session, keep any provider token session-only, and report the
+    // intent. A connect return whose account does not match the
+    // account that started the connect step is flagged with
+    // accountMismatch and its provider token is discarded, so the
+    // caller can refuse the switch instead of silently landing in
+    // a different workspace. Resolves null when the hash carries
+    // no OAuth result.
     function consumeOAuthReturn(hash) {
       var params = parseHashParams(
         hash !== undefined ? hash :
         (typeof global.location !== "undefined" ? global.location.hash : ""));
       var intent = null;
+      var expectedUserId = null;
       try {
         if (storage) {
           intent = storage.getItem(OAUTH_INTENT_KEY);
+          expectedUserId = storage.getItem(OAUTH_EXPECTED_USER_KEY);
           storage.removeItem(OAUTH_INTENT_KEY);
+          storage.removeItem(OAUTH_EXPECTED_USER_KEY);
         }
       } catch (e) {}
+      // Normalise intents recorded by older builds.
+      if (intent === "login") intent = "github-login";
+      if (intent === "connect") intent = "github-connect";
       if (params.error || params.error_description) {
         return Promise.resolve({ error: params.error_description || params.error,
                                  intent: intent });
@@ -312,7 +493,6 @@
       if (!params.access_token || !params.refresh_token) {
         return Promise.resolve(null);
       }
-      if (params.provider_token) storeProviderToken(params.provider_token);
       var session = sessionFromResponse({
         access_token: params.access_token,
         refresh_token: params.refresh_token,
@@ -330,19 +510,72 @@
         session.user = {
           id: user.id || null, email: user.email || null,
           name: meta.full_name || meta.name || meta.user_name || null,
-          userName: meta.user_name || null
+          userName: meta.user_name || null,
+          provider: (user.app_metadata && user.app_metadata.provider) || null,
+          providers: providersOf(user)
         };
         storeSession(session);
-        return { session: session, intent: intent,
-                 providerToken: params.provider_token || null };
+        return finishOAuthReturn(session, intent, expectedUserId, params);
       }, function () {
-        return { session: session, intent: intent,
-                 providerToken: params.provider_token || null };
+        return finishOAuthReturn(session, intent, expectedUserId, params);
       });
+    }
+
+    function finishOAuthReturn(session, intent, expectedUserId, params) {
+      var userId = session.user && session.user.id;
+      // A connect return must prove it is the same account that
+      // started the step; an unverifiable return is refused too.
+      var mismatch = !!(expectedUserId &&
+        (!userId || String(expectedUserId) !== String(userId)));
+      if (mismatch) {
+        clearProviderToken();
+        return { session: session, intent: intent,
+                 providerToken: null, accountMismatch: true };
+      }
+      if (params.provider_token &&
+          (intent === "github-connect" || intent === "github-login")) {
+        storeProviderToken(params.provider_token,
+          intent === "github-connect" ? "repo" : "login");
+      } else if (intent === "google-login") {
+        // A Google return must never leave a GitHub token behind
+        // from an earlier session on this device.
+        clearProviderToken();
+      }
+      return { session: session, intent: intent,
+               providerToken: params.provider_token || null,
+               accountMismatch: false };
     }
 
     function getSession() {
       return readStoredSession();
+    }
+
+    // Re-read the signed-in user (profile name, linked providers)
+    // and update the stored session. Used when a session restored
+    // from storage predates provider information, so sign-in method
+    // and the Connect GitHub path stay accurate. Resolves the
+    // session (unchanged on failure); never throws.
+    function refreshUser() {
+      var session = readStoredSession();
+      if (!session || !session.accessToken) {
+        return Promise.resolve(session);
+      }
+      return request("/auth/v1/user", {
+        method: "GET", bearer: session.accessToken
+      }, "user").then(function (user) {
+        var meta = (user && user.user_metadata) || {};
+        session.user = {
+          id: user.id || (session.user && session.user.id) || null,
+          email: user.email || (session.user && session.user.email) || null,
+          name: meta.full_name || meta.name || meta.user_name ||
+            (session.user && session.user.name) || null,
+          userName: meta.user_name || null,
+          provider: (user.app_metadata && user.app_metadata.provider) || null,
+          providers: providersOf(user)
+        };
+        storeSession(session);
+        return session;
+      }, function () { return session; });
     }
 
     function refreshSession() {
@@ -904,13 +1137,16 @@
       sendOtp: sendOtp,
       verifyOtp: verifyOtp,
       signInWithGitHub: signInWithGitHub,
+      connectGitHub: connectGitHub,
       githubOAuthUrl: githubOAuthUrl,
+      getGithubConnection: getGithubConnection,
       signInWithGoogle: signInWithGoogle,
       googleOAuthUrl: googleOAuthUrl,
       consumeOAuthReturn: consumeOAuthReturn,
       getProviderToken: getProviderToken,
       clearProviderToken: clearProviderToken,
       getSession: getSession,
+      refreshUser: refreshUser,
       getValidSession: getValidSession,
       refreshSession: refreshSession,
       signOut: signOut,
