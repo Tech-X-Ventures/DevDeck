@@ -1,0 +1,31 @@
+{
+  "name": "DevDeck",
+  "short_name": "DevDeck",
+  "id": "/DevDeck/",
+  "start_url": "/DevDeck/",
+  "scope": "/DevDeck/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e23744",
+  "description": "Ship and run all your products from one place. Projects, launches and insights for solo developers. By Tech-X-Ventures.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
