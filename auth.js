@@ -427,8 +427,8 @@
       // Name/phone come from the sign-in form (auth-ui.js saves them
       // to techx.profile.* on this device). Name is required there;
       // the email prefix is only a fallback for sessions created
-      // before the name field existed. Phone is optional: null when
-      // the user left it blank.
+      // before the name field existed. Phone is required at sign-in
+      // in every product; it is sent only when this device has it.
       function storedProfile(key) {
         try {
           var v = storage && storage.getItem(key);
