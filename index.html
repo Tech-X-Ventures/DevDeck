@@ -692,7 +692,7 @@
         </div>
         <p class="login-note" style="color:var(--text);font-weight:700">Your workspace is private. No other user can see your projects or data.</p>
         <p class="login-note"><a class="techx-download-latest" data-techx-download="DevDeck" href="https://github.com/Tech-X-Ventures/DevDeck/releases/latest" target="_blank" rel="noopener noreferrer">Download latest version <span class="techx-download-version"></span></a></p>
-        <p class="login-note">We email you a 6-digit code — no password needed. GitHub and Google sign-in are coming soon.</p>
+        <p class="login-note">We email you a 6-digit code — no password needed. Or continue with Google. GitHub sign-in is coming soon.</p>
       </div>
 
       <!-- Step 2: OTP -->
@@ -1093,7 +1093,7 @@
       <details>
         <summary>What is live today, and what is coming soon?</summary>
         <div class="ans">
-          <p>Live today: email sign-in with a 6-digit code, your private workspace, projects, launch checklist, releases recorded in your workspace, changelog, feedback inbox and Insights — your data follows your account when you sign in again. Coming soon: GitHub sign-in, real GitHub connection and publishing, Google sign-in, download counts and live-site checks. Numbers shown come from your own workspace; anything not measured yet says so instead of showing a made-up figure.</p>
+          <p>Live today: email sign-in with a 6-digit code, Google sign-in, your private workspace, projects, launch checklist, releases recorded in your workspace, changelog, feedback inbox and Insights — your data follows your account when you sign in again. Coming soon: GitHub sign-in, real GitHub connection and publishing, download counts and live-site checks. Numbers shown come from your own workspace; anything not measured yet says so instead of showing a made-up figure.</p>
         </div>
       </details>
       <details>
@@ -1125,7 +1125,7 @@
       <h3>Deleting your account</h3>
       <p>To delete your account, email TechXVentures@outlook.com from your sign-in email. Deleting your account removes your account and your data for good.</p>
       <h3>Your account</h3>
-      <p>Sign-in uses a 6-digit code emailed to you — there is no DevDeck password. GitHub sign-in is coming soon. Your workspace follows your account, so signing in again brings your projects and data back. Google sign-in is coming soon.</p>
+      <p>Sign in with a 6-digit code emailed to you, or continue with Google — there is no DevDeck password, and DevDeck never sees your Google password. GitHub sign-in is coming soon. Your workspace follows your account, so signing in again brings your projects and data back.</p>
       <h3>Questions</h3>
       <p>Questions about privacy can be sent to TechXVentures@outlook.com. This policy will be updated as DevDeck grows, and changes will be announced in the app.</p>
     </div>
@@ -2622,6 +2622,7 @@
   /* ---------- Account: profile, settings, GitHub, delete ---------- */
   function signInMethod(user){
     if(!user) return "—";
+    if(user.via === "google") return "Google";
     return "Email code (6-digit OTP)";
   }
   function syncThemeSeg(){
@@ -2751,10 +2752,10 @@
   });
 
 
-  /* ---------- Login (real email code) ----------
-     Sign-in is a real 6-digit code emailed to the user. Name is
-     required, phone optional. GitHub and Google sign-in are not live yet
-     and say so plainly. Your workspace follows your account:
+  /* ---------- Login (real email code + Google) ----------
+     Sign-in is a real 6-digit code emailed to the user, or Google.
+     Name is required for the email code, phone optional. GitHub
+     sign-in is not live yet and says so plainly. Your workspace follows your account:
      signing in again restores your projects and data, and no other
      user can see them. */
   var auth = (window.TechXAuth && TechXAuth.create)
@@ -2950,7 +2951,12 @@
   });
 
   document.getElementById("google-login-btn").addEventListener("click", function(){
-    setLoginError("login-error", "Google sign-in is coming soon. For now, sign in with the 6-digit code we email you.");
+    if(!auth || !auth.signInWithGoogle){
+      setLoginError("login-error", "Google sign-in is not available right now. Sign in with the 6-digit code we email you.");
+      return;
+    }
+    setLoginError("login-error", "");
+    auth.signInWithGoogle(DEVDECK_URL);
   });
   document.getElementById("github-login-btn").addEventListener("click", function(){
     setLoginError("login-error", "GitHub sign-in is coming soon. For now, sign in with the 6-digit code we email you.");
@@ -3062,27 +3068,23 @@
   renderAll();
   go("home");
   if(auth){
-    Promise.resolve(null).then(function(result){ /* OAuth entry point disabled until GitHub sign-in launches. */
+    auth.consumeOAuthReturn().then(function(result){
       if(result && result.error){
-        setLoginError("login-error", "GitHub sign-in did not complete: " + result.error);
+        try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+        setLoginError("login-error", "Google sign-in did not complete. Please try again, or sign in with the 6-digit code we email you.");
         return null;
       }
       if(result && result.session){
         try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
         var u = result.session.user || {};
-        var ghName = u.name || u.userName ||
+        var gName = u.name ||
           String(u.email || "DevDeck user").split("@")[0];
         try {
-          localStorage.setItem("techx.profile.name", ghName);
+          localStorage.setItem("techx.profile.name", gName);
           if(u.id) localStorage.setItem("techx.profile.owner", u.id);
         } catch(e){}
-        finishLogin({ id: u.id, name: ghName, email: u.email || "",
-                      phone: "", via: "github" }, true);
-        refreshGithubState(); renderGitHub(); renderLaunch(); renderAccount();
-        if(result.intent === "connect" && result.providerToken)
-          toast("GitHub connected. Now link a repository to each product, then launch from the Launch tab.");
-        else if(result.intent === "connect")
-          toast("Signed in with GitHub, but repository access was not granted. Use Connect GitHub to approve it.");
+        finishLogin({ id: u.id, name: gName, email: u.email || "",
+                      phone: "", via: "google" }, true);
         return result.session;
       }
       return auth.getValidSession();

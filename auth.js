@@ -250,6 +250,23 @@
       return url;
     }
 
+    function googleOAuthUrl(redirectTo) {
+      return baseUrl + "/auth/v1/authorize?provider=google" +
+        "&redirect_to=" + encodeURIComponent(redirectTo);
+    }
+
+    // Starts the Google sign-in redirect. intent "google-login" is
+    // recorded so the return handler knows which provider came back.
+    function signInWithGoogle(redirectTo, navigate) {
+      try {
+        if (storage) storage.setItem(OAUTH_INTENT_KEY, "google-login");
+      } catch (e) {}
+      var url = googleOAuthUrl(redirectTo);
+      if (navigate) { navigate(url); return url; }
+      if (typeof global.location !== "undefined") global.location.href = url;
+      return url;
+    }
+
     // Starts the redirect. intent: "login" | "connect".
     function signInWithGitHub(redirectTo, intent, navigate) {
       try {
@@ -273,7 +290,7 @@
       return out;
     }
 
-    // On return from GitHub, the account service redirects back with
+    // On return from the sign-in provider, the account service redirects back with
     // the session in the URL hash. Consume it exactly like an OTP
     // session, keep any provider token locally, and report the intent.
     // Resolves null when the hash carries no OAuth result.
@@ -305,7 +322,7 @@
         user: null
       });
       storeSession(session);
-      // Fill in the user (id, email, GitHub name) from the account service.
+      // Fill in the user (id, email, profile name) from the account service.
       return request("/auth/v1/user", {
         method: "GET", bearer: session.accessToken
       }, "user").then(function (user) {
@@ -888,6 +905,8 @@
       verifyOtp: verifyOtp,
       signInWithGitHub: signInWithGitHub,
       githubOAuthUrl: githubOAuthUrl,
+      signInWithGoogle: signInWithGoogle,
+      googleOAuthUrl: googleOAuthUrl,
       consumeOAuthReturn: consumeOAuthReturn,
       getProviderToken: getProviderToken,
       clearProviderToken: clearProviderToken,
