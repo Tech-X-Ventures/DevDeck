@@ -18,12 +18,17 @@ account, so signing in again brings your projects and data back.
 - **Home** — all your products at a glance: live status, latest version,
   checklist progress, and what needs attention.
 - **Projects** — every product with Preview and Test actions.
-- **Launch** — connect GitHub, link a real repository per product
-  (picked from your repositories or typed as owner/name and verified on
-  GitHub), work through the launch checklist, and publish a real GitHub
-  release with your version, release notes, and an optional APK file.
-  Without a file, the release is published with notes only. Nothing is
-  recorded as launched until GitHub confirms the release.
+- **Launch** — connect GitHub, then create a new repository for a
+  product from inside DevDeck (private or public, with a README) or
+  link a real repository you already have (picked from your
+  repositories or typed as owner/name and verified on GitHub). Browse
+  the repository's files, upload files, create and edit text files,
+  and delete files — every change is a real commit on GitHub, shown
+  with a link so you can verify it there. Work through the launch
+  checklist and publish a real GitHub release with your version,
+  release notes, and an optional APK file. Without a file, the release
+  is published with notes only. Nothing is recorded as changed or
+  launched until GitHub confirms it.
 - **Insights** — checklist progress, latest versions, and honest
   not-tracked-yet states until real metrics are measured.
 
@@ -34,7 +39,8 @@ device for that session and is never part of your synced workspace, so
 you may need to reconnect after signing in again, in a new browser
 session, or on another device. Disconnect in DevDeck anytime, or revoke
 DevDeck's access completely anytime in your GitHub settings under
-Applications. DevDeck publishes only when you press Launch and confirm.
+Applications. DevDeck changes a repository only when you create, upload, edit,
+delete or launch and confirm in DevDeck.
 
 ## Privacy
 
@@ -44,6 +50,7 @@ Every new user starts with a completely fresh, empty workspace.
 ## Status
 
 Live — v1.0.3. Email, Google and GitHub sign-in, GitHub connection with
-real repository linking and release publishing, private workspaces,
+repository creation, real repository linking, file upload and editing,
+and release publishing, private workspaces,
 projects, launch checklist, feedback and Insights work today. Coming
 soon: download counts and live-site checks.

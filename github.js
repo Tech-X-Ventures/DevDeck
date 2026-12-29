@@ -17,6 +17,13 @@
  *   });
  *   gh.listRepos(); gh.verifyRepo("owner/name");
  *   gh.publishRelease("owner/name", "v1.0.3", "notes", fileOrNull);
+ *   gh.createRepo({name:"my-product", description:"…", privateRepo:true});
+ *   gh.listContents("owner/name", "src", "main");
+ *   gh.getFile("owner/name", "src/app.js", "main");
+ *   gh.putFile("owner/name", "src/app.js",
+ *     {contentBase64:"…", message:"Update app.js", sha:"…", branch:"main"});
+ *   gh.deleteFile("owner/name", "src/app.js",
+ *     {message:"Delete app.js", sha:"…", branch:"main"});
  */
 (function (global) {
   "use strict";
@@ -39,6 +46,86 @@
     return /^v/i.test(v) ? v : "v" + v;
   }
 
+  // A product name ("Family Health & Medicine!") as a repository
+  // name GitHub accepts: letters, numbers, dots, dashes and
+  // underscores only, no leading/trailing separators.
+  function sanitizeRepoName(name) {
+    return String(name || "").trim()
+      .replace(/[^A-Za-z0-9._-]+/g, "-")
+      .replace(/-{2,}/g, "-")
+      .replace(/^[._-]+|[._-]+$/g, "")
+      .slice(0, 100)
+      .replace(/[._-]+$/, "");
+  }
+
+  function isValidRepoName(name) {
+    var v = String(name || "").trim();
+    return /^[A-Za-z0-9._-]{1,100}$/.test(v) &&
+      v !== "." && v !== ".." && !/\.git$/i.test(v);
+  }
+
+  // Encode a repository path segment by segment so folder names
+  // with spaces or special characters reach GitHub intact, while
+  // the slashes that separate folders stay slashes.
+  function encodePath(path) {
+    return String(path || "").split("/")
+      .filter(function (part) { return part.length > 0; })
+      .map(encodeURIComponent).join("/");
+  }
+
+  function cleanPath(path) {
+    return String(path || "").trim()
+      .replace(/\\/g, "/")
+      .replace(/^\/+|\/+$/g, "")
+      .replace(/\/{2,}/g, "/");
+  }
+
+  function isSafePath(path) {
+    var v = cleanPath(path);
+    if (!v) return false;
+    return v.split("/").every(function (part) {
+      return part && part !== "." && part !== "..";
+    });
+  }
+
+  // UTF-8 safe base64 helpers (btoa alone breaks on non-Latin
+  // text). Chunked so large files do not blow the call stack.
+  function bytesToBase64(bytes) {
+    var binary = "";
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null,
+        bytes.subarray(i, i + chunk));
+    }
+    if (typeof btoa !== "undefined") return btoa(binary);
+    return Buffer.from(binary, "binary").toString("base64");
+  }
+
+  function textToBase64(text) {
+    var str = String(text == null ? "" : text);
+    if (typeof TextEncoder !== "undefined") {
+      return bytesToBase64(new TextEncoder().encode(str));
+    }
+    return Buffer.from(str, "utf8").toString("base64");
+  }
+
+  function base64ToText(b64) {
+    var clean = String(b64 || "").replace(/\s+/g, "");
+    var binary;
+    if (typeof atob !== "undefined") {
+      binary = atob(clean);
+      var bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      if (typeof TextDecoder !== "undefined") {
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+      return binary;
+    }
+    return Buffer.from(clean, "base64").toString("utf8");
+  }
+
   function create(config) {
     config = config || {};
     var getToken = config.getToken || function () { return null; };
@@ -46,7 +133,7 @@
       (typeof fetch !== "undefined" ? fetch : null);
     var onUnauthorized = config.onUnauthorized || function () {};
 
-    function errorMessage(status, data, res) {
+    function errorMessage(status, data, res, context) {
       var serverMsg = (data && data.message) || "";
       if (status === 401) {
         return "Your GitHub connection has expired or was revoked. " +
@@ -68,10 +155,34 @@
           "that you can access the repository on GitHub.";
       }
       if (status === 404) {
+        if (context === "contents") {
+          return "That file or folder was not found on GitHub. " +
+            "It may have been moved or deleted — refresh the file list.";
+        }
         return "Repository not found on GitHub, or your GitHub " +
           "account cannot access it. Check the owner/name spelling.";
       }
       if (status === 422) {
+        if (context === "create-repo") {
+          var exists = data && Array.isArray(data.errors) &&
+            data.errors.some(function (e) {
+              return e.code === "already_exists" ||
+                /already exists/i.test(e.message || "");
+            });
+          if (exists) {
+            return "A repository with this name already exists on " +
+              "your GitHub account. Choose a different name, or " +
+              "link the existing repository instead.";
+          }
+          return "GitHub rejected this repository name or " +
+            "description. Use letters, numbers, dots, dashes or " +
+            "underscores in the name and try again.";
+        }
+        if (context === "contents") {
+          return "GitHub rejected this file change. The file may " +
+            "have changed on GitHub since you opened it — refresh " +
+            "the file list and try again.";
+        }
         var details = "";
         if (data && Array.isArray(data.errors) && data.errors.length) {
           details = data.errors.map(function (e) {
@@ -86,6 +197,11 @@
           ". Check the version and release notes and try again.";
       }
       if (status === 409) {
+        if (context === "contents") {
+          return "This file changed on GitHub since you opened it, " +
+            "so DevDeck did not overwrite it. Refresh the file " +
+            "list, open the file again and re-apply your change.";
+        }
         return "GitHub could not do this because the repository is " +
           "empty. Add a first commit on GitHub, then try again.";
       }
@@ -132,7 +248,8 @@
             if (res.status === 401) {
               try { onUnauthorized(); } catch (e) {}
             }
-            var err = new Error(errorMessage(res.status, data, res));
+            var err = new Error(
+              errorMessage(res.status, data, res, options.context));
             err.status = res.status;
             throw err;
           }
@@ -273,19 +390,218 @@
       });
     }
 
+    // Create a new repository on the connected GitHub account,
+    // with a README so it starts with a first commit and a
+    // default branch. The caller links + verifies it afterwards;
+    // nothing is reported created until GitHub confirms it.
+    function createRepo(options) {
+      options = options || {};
+      var name = String(options.name || "").trim();
+      if (!isValidRepoName(name)) {
+        return Promise.reject(new Error(
+          "Enter a repository name using letters, numbers, dots, " +
+          "dashes or underscores."));
+      }
+      return request(API_BASE + "/user/repos", {
+        method: "POST",
+        context: "create-repo",
+        body: {
+          name: name,
+          description: String(options.description || "").slice(0, 350),
+          private: !!options.privateRepo,
+          auto_init: true
+        }
+      }).then(function (data) {
+        var info = repoInfo(data || {});
+        info.latestRelease = null;
+        info.latestReleaseChecked = true;
+        return info;
+      });
+    }
+
+    function contentsUrl(repo, path, branch) {
+      var url = API_BASE + "/repos/" + repo + "/contents";
+      var clean = cleanPath(path);
+      if (clean) url += "/" + encodePath(clean);
+      if (branch) url += "?ref=" + encodeURIComponent(branch);
+      return url;
+    }
+
+    function contentItem(data) {
+      return {
+        name: data.name || "",
+        path: data.path || "",
+        type: data.type || "file", // file | dir | symlink | submodule
+        size: typeof data.size === "number" ? data.size : 0,
+        sha: data.sha || "",
+        htmlUrl: data.html_url || "",
+        downloadUrl: data.download_url || ""
+      };
+    }
+
+    function requireRepo(repo) {
+      var clean = normalizeRepo(repo);
+      if (!clean) {
+        throw new Error(
+          "Link a GitHub repository first, then use Files.");
+      }
+      return clean;
+    }
+
+    // List one folder of the repository (default branch unless a
+    // branch is given). Folders first, then files, each A–Z.
+    function listContents(repo, path, branch) {
+      var clean;
+      try { clean = requireRepo(repo); }
+      catch (e) { return Promise.reject(e); }
+      if (path && !isSafePath(path)) {
+        return Promise.reject(new Error("That folder path is not valid."));
+      }
+      return request(contentsUrl(clean, path, branch), {
+        context: "contents"
+      }).then(function (data) {
+        var items = (Array.isArray(data) ? data : [data])
+          .filter(Boolean).map(contentItem);
+        items.sort(function (a, b) {
+          var ad = a.type === "dir" ? 0 : 1;
+          var bd = b.type === "dir" ? 0 : 1;
+          if (ad !== bd) return ad - bd;
+          return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1;
+        });
+        return { path: cleanPath(path), items: items };
+      });
+    }
+
+    // Read one file. Text comes back decoded when GitHub returns
+    // the content inline (files up to about 1 MB); larger files
+    // come back with text === null and tooLarge === true so the
+    // caller can say so honestly instead of faking an editor.
+    function getFile(repo, path, branch) {
+      var clean;
+      try { clean = requireRepo(repo); }
+      catch (e) { return Promise.reject(e); }
+      if (!isSafePath(path)) {
+        return Promise.reject(new Error("That file path is not valid."));
+      }
+      return request(contentsUrl(clean, path, branch), {
+        context: "contents"
+      }).then(function (data) {
+        if (Array.isArray(data) || !data || data.type === "dir") {
+          throw new Error("That path is a folder, not a file.");
+        }
+        var item = contentItem(data);
+        item.text = null;
+        item.tooLarge = false;
+        if (data.encoding === "base64" && typeof data.content === "string") {
+          try { item.text = base64ToText(data.content); }
+          catch (e) { item.text = null; }
+        } else if (item.size > 0) {
+          item.tooLarge = true;
+        } else {
+          item.text = "";
+        }
+        return item;
+      });
+    }
+
+    function commitResult(data, fallbackPath) {
+      var content = (data && data.content) || {};
+      var commit = (data && data.commit) || {};
+      return {
+        path: content.path || fallbackPath || "",
+        sha: content.sha || "",
+        htmlUrl: content.html_url || "",
+        commitSha: commit.sha || "",
+        commitUrl: commit.html_url || ""
+      };
+    }
+
+    // Create or update one file in a single commit. Pass sha
+    // when updating an existing file (GitHub requires it and
+    // uses it to detect conflicts); omit it for a new file.
+    function putFile(repo, path, options) {
+      options = options || {};
+      var clean;
+      try { clean = requireRepo(repo); }
+      catch (e) { return Promise.reject(e); }
+      if (!isSafePath(path)) {
+        return Promise.reject(new Error("That file path is not valid."));
+      }
+      if (typeof options.contentBase64 !== "string") {
+        return Promise.reject(new Error("No file content was given."));
+      }
+      var body = {
+        message: String(options.message || "").trim() ||
+          ("Update " + cleanPath(path) + " from DevDeck"),
+        content: options.contentBase64
+      };
+      if (options.sha) body.sha = options.sha;
+      if (options.branch) body.branch = options.branch;
+      return request(contentsUrl(clean, path), {
+        method: "PUT",
+        context: "contents",
+        body: body
+      }).then(function (data) {
+        return commitResult(data, cleanPath(path));
+      });
+    }
+
+    // Delete one file in a single commit. sha is required by
+    // GitHub so a changed file is never deleted blindly.
+    function deleteFile(repo, path, options) {
+      options = options || {};
+      var clean;
+      try { clean = requireRepo(repo); }
+      catch (e) { return Promise.reject(e); }
+      if (!isSafePath(path)) {
+        return Promise.reject(new Error("That file path is not valid."));
+      }
+      if (!options.sha) {
+        return Promise.reject(new Error(
+          "Refresh the file list first — DevDeck needs the " +
+          "file's current version before deleting it."));
+      }
+      var body = {
+        message: String(options.message || "").trim() ||
+          ("Delete " + cleanPath(path) + " from DevDeck"),
+        sha: options.sha
+      };
+      if (options.branch) body.branch = options.branch;
+      return request(contentsUrl(clean, path), {
+        method: "DELETE",
+        context: "contents",
+        body: body
+      }).then(function (data) {
+        return commitResult(data, cleanPath(path));
+      });
+    }
+
     return {
       listRepos: listRepos,
       verifyRepo: verifyRepo,
       latestRelease: latestRelease,
       publishRelease: publishRelease,
-      uploadAsset: uploadAsset
+      uploadAsset: uploadAsset,
+      createRepo: createRepo,
+      listContents: listContents,
+      getFile: getFile,
+      putFile: putFile,
+      deleteFile: deleteFile
     };
   }
 
   var api = {
     create: create,
     normalizeRepo: normalizeRepo,
-    normalizeTag: normalizeTag
+    normalizeTag: normalizeTag,
+    sanitizeRepoName: sanitizeRepoName,
+    isValidRepoName: isValidRepoName,
+    cleanPath: cleanPath,
+    isSafePath: isSafePath,
+    encodePath: encodePath,
+    textToBase64: textToBase64,
+    base64ToText: base64ToText,
+    bytesToBase64: bytesToBase64
   };
 
   global.DevDeckGitHub = api;

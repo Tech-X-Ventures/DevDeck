@@ -635,6 +635,54 @@
     padding:8px 10px;border-radius:9px;min-height:38px}
   .appfoot nav button:hover{color:var(--red);background:var(--hover)}
   .appfoot .fnote{font-size:12.5px;color:var(--faint);line-height:1.65;margin:12px 0 0;max-width:720px}
+  /* ---------- Files (repository upload / edit) ---------- */
+  .files-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:15px 18px 12px}
+  .files-head h3{margin:0;font-size:16px;font-weight:800}
+  .files-head .sub{width:100%;font-size:13px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+  .files-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding:0 18px 14px}
+  .files-tools .searchbox{flex:1;min-width:170px}
+  .files-tools .searchbox input{width:100%;height:42px;border:1px solid var(--line);background:var(--surface);
+    color:var(--text);border-radius:11px;padding:0 14px;font-size:14px;outline:none}
+  .files-tools .searchbox input:focus{border-color:var(--red)}
+  .crumbs{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:0 18px 10px;font-size:13px}
+  .crumbs button{background:none;border:0;color:var(--red);font-weight:700;padding:4px 6px;border-radius:7px;min-height:32px}
+  .crumbs button:hover{background:var(--hover)}
+  .crumbs .sep{color:var(--faint)}
+  .crumbs .here{font-weight:800;padding:4px 6px;overflow-wrap:anywhere}
+  .dropzone{margin:0 18px 14px;border:1.5px dashed var(--line2);border-radius:14px;padding:18px;
+    text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6;background:var(--surface2)}
+  .dropzone.over{border-color:var(--red);background:var(--red-soft);color:var(--text)}
+  .dropzone b{color:var(--text)}
+  .filerow{display:flex;gap:12px;align-items:center;padding:11px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .filerow .fic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+    background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+  .filerow .fic svg{width:17px;height:17px}
+  .filerow .fmain{flex:1;min-width:150px}
+  .filerow .fname{font-weight:700;font-size:14px;overflow-wrap:anywhere;background:none;border:0;
+    color:var(--text);padding:2px 0;text-align:left;min-height:30px}
+  .filerow .fname:hover{color:var(--red)}
+  .filerow .fmeta{font-size:12.5px;color:var(--faint)}
+  .filerow .facts{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}
+  .files-note{margin:0 18px 14px}
+  .files-note .notice{margin:0}
+  .notice.green{background:var(--green-soft);color:var(--text)}
+  .notice.green svg{color:var(--green)}
+  .upload-list{margin:0 18px 14px;display:grid;gap:8px}
+  .upload-item{border:1px solid var(--line);border-radius:11px;padding:10px 13px;font-size:13px;background:var(--surface)}
+  .upload-item .bar{margin-top:7px}
+  .seg.wide{display:flex;width:100%}
+  .seg.wide button{flex:1;min-height:42px}
+  .editor-wrap{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+  .editor-gutter{flex:none;width:46px;padding:12px 8px 12px 0;text-align:right;overflow:hidden;
+    background:var(--surface2);color:var(--faint);border-right:1px solid var(--line);
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.65;white-space:pre}
+  .editor-area{flex:1;min-width:0;border:0;outline:none;resize:vertical;min-height:300px;padding:12px 14px;
+    background:var(--surface);color:var(--text);
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;line-height:1.65;white-space:pre}
+  @media (max-width:720px){
+    .filerow .facts{margin-left:48px}
+    .editor-area{min-height:240px}
+  }
   @media (max-width:900px){.acct-grid{grid-template-columns:1fr}}
   @media (max-width:720px){
     .acct-row .k{width:118px}
@@ -870,7 +918,7 @@ code, pre, kbd, samp, .mono {
   <!-- ============ LAUNCH ============ -->
   <section class="view" data-view="launch">
     <h2 class="secttl" style="margin-top:26px">Launch center</h2>
-    <p class="secsub">Releases, changelog, feedback, uptime and the launch checklist — the same checklist for every product, every time.</p>
+    <p class="secsub">Repository, files, releases, changelog, feedback, uptime and the launch checklist — the same checklist for every product, every time.</p>
     <div class="panel empty" id="launch-empty" style="display:none">
       <div class="big">Add a project first</div>
       <p>The Launch center works per project — its checklist, releases and repository. Add your first project, connect GitHub, then come back here to publish a real release.</p>
@@ -881,6 +929,7 @@ code, pre, kbd, samp, .mono {
 
     <div class="gh-card" id="gh-launch" style="margin-top:0;margin-bottom:16px"></div>
     <div class="panel" id="repo-panel" style="margin-bottom:16px"></div>
+    <div class="panel" id="files-panel" style="margin-bottom:16px"></div>
 
     <div class="launch-hero">
       <div class="lh-main">
@@ -1056,7 +1105,7 @@ code, pre, kbd, samp, .mono {
         </div>
         <div class="acct-card">
           <h3>GitHub connection</h3>
-          <p class="sub">Connect GitHub to link real repositories and publish releases from the Launch tab. DevDeck never sees your GitHub password, and you can revoke access anytime in your GitHub settings.</p>
+          <p class="sub">Connect GitHub to create or link real repositories, upload and edit files, and publish releases from the Launch tab. DevDeck never sees your GitHub password, and you can revoke access anytime in your GitHub settings.</p>
           <div id="acct-github"></div>
           <h3 style="margin-top:22px">Linked repositories</h3>
           <div class="acct-rows" id="acct-repos"></div>
@@ -1097,7 +1146,7 @@ code, pre, kbd, samp, .mono {
       <details>
         <summary>How does the GitHub connection work?</summary>
         <div class="ans">
-          <p>Continuing with GitHub at sign-in only signs you in — it does not give DevDeck access to your repositories. Repository access is a separate step: when you press Connect GitHub, GitHub shows its own consent screen asking for permission to read and write your repositories, including private ones, so DevDeck can check linked repositories and publish releases for you. DevDeck only publishes when you press Launch and confirm. DevDeck never sees or asks for your GitHub password.</p>
+          <p>Continuing with GitHub at sign-in only signs you in — it does not give DevDeck access to your repositories. Repository access is a separate step: when you press Connect GitHub, GitHub shows its own consent screen asking for permission to read and write your repositories, including private ones, so DevDeck can create repositories for you, check linked repositories, upload and edit their files, and publish releases for you. DevDeck changes a repository only when you create, upload, edit, delete or launch and confirm in DevDeck. DevDeck never sees or asks for your GitHub password.</p>
           <p>The connection stays on this device for this session, so you may be asked to reconnect after signing in again, in a new browser session, or on another device. You can disconnect here at any time from Profile &amp; settings, and revoke DevDeck's access completely anytime in your GitHub settings under Applications. Your linked repositories stay saved, but launching pauses until you reconnect.</p>
         </div>
       </details>
@@ -1126,6 +1175,12 @@ code, pre, kbd, samp, .mono {
         </div>
       </details>
       <details>
+        <summary>How do Files and creating a repository work?</summary>
+        <div class="ans">
+          <p>In the Launch tab, each product has a Files section for its linked repository. With GitHub connected you can create a new repository for the product from DevDeck (private or public, with a README), or link one you already have. Then you can browse its folders, upload files, create and edit text files, and delete files — every change is a real commit on GitHub, and DevDeck shows a link so you can verify it there. If an upload would overwrite an existing file, DevDeck asks first. Very large files and non-text files can be uploaded but not edited in DevDeck.</p>
+        </div>
+      </details>
+      <details>
         <summary>How does the feedback inbox work?</summary>
         <div class="ans">
           <p>Bug reports and feedback from your product's users land in the inbox per product. Each item is New until you mark it Seen, and Fixed when you have dealt with it. Counts show on Home and in Insights, from your own inbox only.</p>
@@ -1140,7 +1195,7 @@ code, pre, kbd, samp, .mono {
       <details>
         <summary>What is live today, and what is coming soon?</summary>
         <div class="ans">
-          <p>Live today: email sign-in with a 6-digit code, Google and GitHub sign-in (a phone number is required for your account), connecting GitHub to link real repositories and publish real releases, your private workspace, projects, launch checklist, changelog, feedback inbox and Insights — your data follows your account when you sign in again. Coming soon: download counts and live-site checks. Numbers shown come from your own workspace; anything not measured yet says so instead of showing a made-up figure.</p>
+          <p>Live today: email sign-in with a 6-digit code, Google and GitHub sign-in (a phone number is required for your account), connecting GitHub to create or link real repositories, upload and edit files, and publish real releases, your private workspace, projects, launch checklist, changelog, feedback inbox and Insights — your data follows your account when you sign in again. Coming soon: download counts and live-site checks. Numbers shown come from your own workspace; anything not measured yet says so instead of showing a made-up figure.</p>
         </div>
       </details>
       <details>
@@ -1162,7 +1217,7 @@ code, pre, kbd, samp, .mono {
       <h3>What DevDeck keeps</h3>
       <p>To run your workspace, DevDeck keeps the details you give it: your name, email and phone number for sign-in — a phone number is required for every account, including Google and GitHub sign-in — the projects you add, their linked repositories, releases and checklist progress, feedback sent to your products, and your preferences such as theme and notifications.</p>
       <h3>GitHub connection</h3>
-      <p>Continuing with GitHub at sign-in shares only your GitHub profile name and email with DevDeck; DevDeck never sees your GitHub password. Repository access is separate: only when you press Connect GitHub does GitHub ask your permission for DevDeck to read and write your repositories, including private ones, so it can check linked repositories and publish releases when you press Launch and confirm. The connection stays on this device for this session and is never part of your synced workspace, so you may need to reconnect on another device or in a new session. You can disconnect in DevDeck anytime, and revoke DevDeck's access completely anytime in your GitHub settings under Applications.</p>
+      <p>Continuing with GitHub at sign-in shares only your GitHub profile name and email with DevDeck; DevDeck never sees your GitHub password. Repository access is separate: only when you press Connect GitHub does GitHub ask your permission for DevDeck to read and write your repositories, including private ones, so it can create repositories, check linked repositories, upload and edit files, and publish releases — only when you do those things in DevDeck and confirm. The connection stays on this device for this session and is never part of your synced workspace, so you may need to reconnect on another device or in a new session. You can disconnect in DevDeck anytime, and revoke DevDeck's access completely anytime in your GitHub settings under Applications.</p>
       <h3>What DevDeck does not do</h3>
       <ul>
         <li>DevDeck does not sell your data.</li>
@@ -1363,8 +1418,8 @@ code, pre, kbd, samp, .mono {
     </div>
     <p class="msub" id="github-modal-sub" style="margin-top:6px"></p>
     <div class="teststeps" style="margin-top:4px">
-      <div class="teststep"><span class="tic">1</span><div><div class="tt">GitHub asks your permission</div><div class="ts">GitHub shows its own consent screen for repository access — reading and writing your repositories, including private ones — so DevDeck can check linked repositories and publish releases. Signing in with GitHub alone does not grant this.</div></div></div>
-      <div class="teststep"><span class="tic">2</span><div><div class="tt">DevDeck publishes only when you launch</div><div class="ts">Link one repository per product, then launch from the Launch tab. DevDeck publishes a real GitHub release only after you confirm the version, notes and optional APK file.</div></div></div>
+      <div class="teststep"><span class="tic">1</span><div><div class="tt">GitHub asks your permission</div><div class="ts">GitHub shows its own consent screen for repository access — reading and writing your repositories, including private ones — so DevDeck can create repositories, check linked repositories, upload and edit files, and publish releases. Signing in with GitHub alone does not grant this.</div></div></div>
+      <div class="teststep"><span class="tic">2</span><div><div class="tt">DevDeck changes GitHub only when you confirm</div><div class="ts">Create or link one repository per product, upload and edit its files, then launch from the Launch tab. Every change is a real commit or release on GitHub, made only after you confirm it in DevDeck.</div></div></div>
       <div class="teststep"><span class="tic">3</span><div><div class="tt">No password, revoke anytime</div><div class="ts">DevDeck never sees your GitHub password. Disconnect here anytime, or revoke DevDeck's access completely in your GitHub settings under Applications.</div></div></div>
     </div>
     <div class="notice gray" id="github-modal-note"></div>
@@ -1380,20 +1435,101 @@ code, pre, kbd, samp, .mono {
   <div class="sheet">
     <h2 id="repo-title">Link repository</h2>
     <p class="msub" id="repo-sub"></p>
-    <div class="field" id="repo-picker-field" style="display:none">
-      <label for="repo-picker">Your repositories</label>
-      <select id="repo-picker"><option value="">Choose a repository…</option></select>
-    </div>
     <div class="field">
-      <label for="repo-input">Repository (owner/name)</label>
-      <input id="repo-input" class="mono" placeholder="owner/repository-name" autocomplete="off" spellcheck="false">
+      <span class="seg wide" role="group" aria-label="Repository choice">
+        <button type="button" id="repo-mode-link" class="active">Link existing</button>
+        <button type="button" id="repo-mode-create">Create new</button>
+      </span>
+    </div>
+    <div id="repo-link-view">
+      <div class="field" id="repo-picker-field" style="display:none">
+        <label for="repo-picker">Your repositories</label>
+        <select id="repo-picker"><option value="">Choose a repository…</option></select>
+      </div>
+      <div class="field">
+        <label for="repo-input">Repository (owner/name)</label>
+        <input id="repo-input" class="mono" placeholder="owner/repository-name" autocomplete="off" spellcheck="false">
+      </div>
+      <p class="small-note" id="repo-note" style="margin-top:0"></p>
+      <div class="mfoot wrap">
+        <button class="btn" data-close-modal>Cancel</button>
+        <button class="btn" id="repo-save-only" style="display:none">Save name only</button>
+        <button class="btn primary" id="repo-save">Link repository</button>
+      </div>
+    </div>
+    <div id="repo-create-view" style="display:none">
+      <div class="field">
+        <label for="repo-create-name">New repository name</label>
+        <input id="repo-create-name" class="mono" placeholder="my-product" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="repo-create-desc">Description</label>
+        <input id="repo-create-desc" placeholder="What does this product do?">
+      </div>
+      <div class="field">
+        <label>Visibility</label>
+        <span class="seg wide" role="group" aria-label="Repository visibility">
+          <button type="button" id="repo-vis-private" class="active">Private</button>
+          <button type="button" id="repo-vis-public">Public</button>
+        </span>
+      </div>
+      <p class="small-note" id="repo-create-note" style="margin-top:0">DevDeck creates the repository on your GitHub account with a README, then links and verifies it for this product. Private means only people you give access can see it.</p>
+      <div class="mfoot wrap">
+        <button class="btn" data-close-modal>Cancel</button>
+        <button class="btn primary" id="repo-create-btn">Create repository</button>
+      </div>
     </div>
     <div id="repo-error"></div>
-    <p class="small-note" id="repo-note" style="margin-top:0"></p>
+  </div>
+</div>
+
+<!-- File editor modal -->
+<div class="modal" id="file-modal" role="dialog" aria-modal="true" aria-labelledby="file-title">
+  <div class="sheet wide">
+    <div class="pv-head">
+      <h2 id="file-title" style="overflow-wrap:anywhere">File</h2>
+    </div>
+    <p class="msub" id="file-sub" style="margin-top:6px"></p>
+    <div id="file-error"></div>
+    <div id="file-editor-area">
+      <div class="editor-wrap">
+        <div class="editor-gutter" id="file-gutter" aria-hidden="true">1</div>
+        <textarea class="editor-area" id="file-content" spellcheck="false" aria-label="File content"></textarea>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label for="file-message">Commit message</label>
+        <input id="file-message">
+      </div>
+    </div>
+    <div class="mfoot wrap">
+      <button class="btn" data-close-modal>Close</button>
+      <span id="file-github-link"></span>
+      <button class="btn primary" id="file-save">Save to GitHub</button>
+    </div>
+  </div>
+</div>
+
+<!-- New file modal -->
+<div class="modal" id="newfile-modal" role="dialog" aria-modal="true" aria-labelledby="newfile-title">
+  <div class="sheet wide">
+    <h2 id="newfile-title">New file</h2>
+    <p class="msub" id="newfile-sub"></p>
+    <div class="field">
+      <label for="newfile-path">File path</label>
+      <input id="newfile-path" class="mono" placeholder="notes.txt or docs/guide.md" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="newfile-content">Content</label>
+      <textarea id="newfile-content" rows="8" class="mono" spellcheck="false" placeholder="Write the file content here"></textarea>
+    </div>
+    <div class="field">
+      <label for="newfile-message">Commit message</label>
+      <input id="newfile-message">
+    </div>
+    <div id="newfile-error"></div>
     <div class="mfoot wrap">
       <button class="btn" data-close-modal>Cancel</button>
-      <button class="btn" id="repo-save-only" style="display:none">Save name only</button>
-      <button class="btn primary" id="repo-save">Link repository</button>
+      <button class="btn primary" id="newfile-save">Create file on GitHub</button>
     </div>
   </div>
 </div>
@@ -1889,7 +2025,7 @@ code, pre, kbd, samp, .mono {
     });
     if(!githubConnected){
       open.push({t: githubNeedsReconnect() ? "Reconnect GitHub" : "GitHub not connected",
-        s:"Connect GitHub to link real repositories and publish releases from the Launch tab. The connection stays on this device for this session.",
+        s:"Connect GitHub to create or link real repositories, upload and edit files, and publish releases from the Launch tab. The connection stays on this device for this session.",
         act:"connect", label: githubNeedsReconnect() ? "Reconnect GitHub" : "Connect GitHub"});
     }
     var noRepo = projects.filter(function(p){ return !p.repo; });
@@ -2016,15 +2152,15 @@ code, pre, kbd, samp, .mono {
   function ghCardHTML(){
     if(githubConnected){
       return '<div class="gh-main"><h3>GitHub connected <span class="pill green">Connected</span></h3>' +
-        '<p>Link a repository to each product and publish real releases from the Launch tab. DevDeck publishes only when you press Launch and confirm.</p></div>' +
+        '<p>Create or link a repository for each product, upload and edit its files, and publish real releases from the Launch tab. DevDeck changes GitHub only when you confirm.</p></div>' +
         '<button type="button" class="btn" data-gh="disconnect">Disconnect</button>';
     }
     var reconnect = githubNeedsReconnect();
     return '<div class="gh-main"><h3>' +
       (reconnect ? "Reconnect GitHub" : "Connect GitHub") + '</h3>' +
       '<p>' + (reconnect
-        ? "Your GitHub connection is not available in this session — it stays on this device for one session at a time. Reconnect to link repositories and publish releases."
-        : "Link real repositories and publish real releases from DevDeck. Repository access is asked for only in this step, on GitHub's own consent screen — signing in with GitHub alone does not grant it.") +
+        ? "Your GitHub connection is not available in this session — it stays on this device for one session at a time. Reconnect to create or link repositories, use Files and publish releases."
+        : "Create or link real repositories, upload and edit files, and publish real releases from DevDeck. Repository access is asked for only in this step, on GitHub's own consent screen — signing in with GitHub alone does not grant it.") +
       '</p></div>' +
       '<button type="button" class="btn dark" data-gh="connect">'+GH_ICON+
       (reconnect ? "Reconnect GitHub" : "Connect GitHub")+'</button>';
@@ -2049,15 +2185,15 @@ code, pre, kbd, samp, .mono {
     refreshGithubState();
     var reconnect = githubNeedsReconnect();
     document.getElementById("github-modal-sub").textContent = githubConnected
-      ? "GitHub is connected in this session. You can link repositories and publish releases from the Launch tab."
+      ? "GitHub is connected in this session. You can create or link repositories, upload and edit files, and publish releases from the Launch tab."
       : (reconnect
-        ? "Reconnect GitHub to link repositories and publish releases. The connection stays on this device for this session, so reconnecting after a new sign-in, a new browser session or on another device is normal."
-        : "Connect GitHub to link real repositories and publish real releases from DevDeck.");
+        ? "Reconnect GitHub to create or link repositories, use Files and publish releases. The connection stays on this device for this session, so reconnecting after a new sign-in, a new browser session or on another device is normal."
+        : "Connect GitHub to create or link real repositories, upload and edit files, and publish real releases from DevDeck.");
     document.getElementById("github-modal-note").innerHTML =
       svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',18) +
       '<div>' + (githubConnected
         ? "<b>Connected.</b> Disconnecting here removes the connection from this device. To revoke DevDeck's access completely, remove it in your GitHub settings under Applications."
-        : "<b>You stay in control.</b> GitHub asks for repository permission on its own consent screen. DevDeck never sees your GitHub password, publishes only when you press Launch and confirm, and you can revoke access anytime in your GitHub settings under Applications.") +
+        : "<b>You stay in control.</b> GitHub asks for repository permission on its own consent screen. DevDeck never sees your GitHub password, changes a repository only when you create, upload, edit, delete or launch and confirm, and you can revoke access anytime in your GitHub settings under Applications.") +
       '</div>';
     document.getElementById("github-continue").innerHTML = githubConnected
       ? "Disconnect GitHub"
@@ -2097,13 +2233,45 @@ code, pre, kbd, samp, .mono {
   });
 
   var repoProject = null, repoReturn = null;
+  var repoCreatePrivate = true;
+  function setRepoMode(create){
+    document.getElementById("repo-mode-link").classList.toggle("active", !create);
+    document.getElementById("repo-mode-create").classList.toggle("active", create);
+    document.getElementById("repo-link-view").style.display = create ? "none" : "";
+    document.getElementById("repo-create-view").style.display = create ? "" : "none";
+    document.getElementById("repo-error").innerHTML = "";
+    if(repoProject){
+      document.getElementById("repo-title").textContent = create
+        ? "Create repository — " + repoProject.name
+        : (repoProject.repo ? "Change repository — " : "Link repository — ") + repoProject.name;
+    }
+  }
+  function setRepoVisibility(privateRepo){
+    repoCreatePrivate = !!privateRepo;
+    document.getElementById("repo-vis-private").classList.toggle("active", repoCreatePrivate);
+    document.getElementById("repo-vis-public").classList.toggle("active", !repoCreatePrivate);
+  }
+  document.getElementById("repo-mode-link").addEventListener("click", function(){ setRepoMode(false); });
+  document.getElementById("repo-mode-create").addEventListener("click", function(){ setRepoMode(true); });
+  document.getElementById("repo-vis-private").addEventListener("click", function(){ setRepoVisibility(true); });
+  document.getElementById("repo-vis-public").addEventListener("click", function(){ setRepoVisibility(false); });
   function openRepo(p, returnTo){
     repoProject = p; repoReturn = returnTo || null;
     refreshGithubState();
+    setRepoMode(false);
+    setRepoVisibility(true);
+    document.getElementById("repo-create-name").value =
+      window.DevDeckGitHub ? DevDeckGitHub.sanitizeRepoName(p.name) : p.name;
+    document.getElementById("repo-create-desc").value = p.desc || "";
+    document.getElementById("repo-create-btn").textContent =
+      githubConnected ? "Create repository" : "Connect GitHub";
+    document.getElementById("repo-create-note").textContent = githubConnected
+      ? "DevDeck creates the repository on your GitHub account with a README, then links and verifies it for this product. Private means only people you give access can see it."
+      : "Connect GitHub first — creating a repository needs your GitHub connection in this session. After connecting, come back here and create it from DevDeck.";
     document.getElementById("repo-title").textContent = (p.repo ? "Change repository — " : "Link repository — ") + p.name;
     document.getElementById("repo-sub").textContent = githubConnected
-      ? "Pick one of your repositories, or type owner/name. DevDeck checks it on GitHub before linking, so launches go to a real repository."
-      : "Connect GitHub to pick and verify a real repository. Until then you can save the repository name only — it will not be checked on GitHub, and launching stays paused.";
+      ? "Link a repository you already have, or create a new one on your GitHub account — both from DevDeck. DevDeck checks the repository on GitHub before linking, so launches and files go to a real repository."
+      : "Connect GitHub to pick, verify or create a real repository. Until then you can save the repository name only — it will not be checked on GitHub, and launching stays paused.";
     var repoInput = document.getElementById("repo-input");
     repoInput.placeholder = "owner/repository-name";
     repoInput.value = p.repo || "";
@@ -2156,6 +2324,7 @@ code, pre, kbd, samp, .mono {
     if(this.value) document.getElementById("repo-input").value = this.value;
   });
   function repoDone(p, back, message){
+    resetFilesFor(p);
     syncWorkspace();
     closeModals(); renderLaunch(); renderProjects(""); renderInsights(); renderAccount(); renderOnboarding(); renderGitHub();
     toast(message);
@@ -2221,6 +2390,64 @@ code, pre, kbd, samp, .mono {
         '<div class="notice amber">' + warnIcon + '<div><b>Not linked.</b> ' +
         esc(err && err.message ? err.message :
           "That repository could not be verified on GitHub.") +
+        '</div></div>';
+      refreshGithubState(); renderGitHub();
+    });
+  });
+  document.getElementById("repo-create-btn").addEventListener("click", function(){
+    if(!repoProject) return;
+    refreshGithubState();
+    if(!githubConnected){
+      closeModals();
+      openGitHub(repoReturn);
+      return;
+    }
+    var name = document.getElementById("repo-create-name").value.trim();
+    var desc = document.getElementById("repo-create-desc").value.trim();
+    if(!window.DevDeckGitHub || !DevDeckGitHub.isValidRepoName(name)){
+      document.getElementById("repo-error").innerHTML =
+        '<div class="notice amber">' + warnIcon +
+        '<div><b>Check the name.</b> Use letters, numbers, dots, dashes or underscores, for example my-product.</div></div>';
+      document.getElementById("repo-create-name").focus();
+      return;
+    }
+    var client = ghClient();
+    if(!client){ toast("GitHub is unavailable right now. Please try again in a moment."); return; }
+    var p = repoProject, back = repoReturn, btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Creating on GitHub…';
+    document.getElementById("repo-error").innerHTML = "";
+    client.createRepo({
+      name: name, description: desc, privateRepo: repoCreatePrivate
+    }).then(function(created){
+      btn.innerHTML = '<span class="spin"></span> Verifying…';
+      /* Link only what GitHub confirms: verify the new
+         repository back before recording it on the product. */
+      return verifyRepo(created.fullName).then(function(info){
+        btn.disabled = false; btn.textContent = "Create repository";
+        applyRepoInfo(p, info);
+        filesNotice = {
+          projectId: p.id,
+          ok: true,
+          html: "<b>Repository created and verified:</b> " +
+            '<span class="mono">' + esc(info.fullName) + "</span> (" +
+            (info.privateRepo ? "private" : "public") +
+            ", default branch " + esc(info.defaultBranch || "main") + "). " +
+            "Upload or edit its files right here in DevDeck." +
+            githubLinkHTML(info.htmlUrl, "View repository on GitHub")
+        };
+        resetFilesFor(p);
+        repoDone(p, back,
+          "Repository created and verified: " + info.fullName + " (" +
+          (info.privateRepo ? "private" : "public") +
+          "). It is now linked to " + p.name + ".");
+      });
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = "Create repository";
+      document.getElementById("repo-error").innerHTML =
+        '<div class="notice amber">' + warnIcon + '<div><b>Not created.</b> ' +
+        esc(err && err.message ? err.message :
+          "The repository could not be created on GitHub.") +
         '</div></div>';
       refreshGithubState(); renderGitHub();
     });
@@ -2335,6 +2562,7 @@ code, pre, kbd, samp, .mono {
     if(!p){
       document.getElementById("launch-tabs").innerHTML = "";
       document.getElementById("repo-panel").innerHTML = "";
+      document.getElementById("files-panel").innerHTML = "";
       document.getElementById("checklist").innerHTML = "";
       document.getElementById("releases").innerHTML = "";
       document.getElementById("lh-title").textContent = "";
@@ -2397,7 +2625,715 @@ code, pre, kbd, samp, .mono {
         '</div>' +
         '<span class="st status '+(r.state === "Live" ? "live" : "")+'"><span class="dot"></span>'+esc(r.state)+'</span></div>';
     }).join("") : '<div class="empty"><div class="big">No releases yet</div><p>Draft your first release, then launch it from here.</p></div>';
+    renderFiles(p);
     renderFeedback(p);
+  }
+
+  /* ---------- Files: upload, edit, verify inside DevDeck ----------
+     Works on the selected product's linked + verified repository
+     through the same session-only GitHub connection as Launch.
+     Every change is a real commit on GitHub; DevDeck reports it
+     only after GitHub confirms, with a link to check it there. */
+  var MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+  var MAX_EDIT_BYTES = 1024 * 1024;
+  var TEXT_EXT = ("txt md markdown json js mjs cjs ts tsx jsx css scss html htm xml svg " +
+    "yml yaml toml ini cfg conf env sh bash zsh py rb php java c h cpp hpp cs go rs " +
+    "kt swift sql csv tsv log gitignore gitattributes editorconfig properties gradle " +
+    "lock example sample").split(" ");
+  var filesState = { projectId:null, repo:null, path:"", items:null,
+                     loading:false, error:"", search:"", loadedKey:"" };
+  var filesNotice = null; /* {projectId, ok, html} */
+  var uploadItems = [];   /* {name, status, detail, url} */
+  var filesUploading = false;
+  var filesLoadToken = 0;
+  var fileEdit = null;    /* {project, item, sha} */
+
+  function githubLinkHTML(url, label){
+    if(!url || !/^https:\/\/github\.com\//.test(url)) return "";
+    return ' <a href="' + esc(url) + '" target="_blank" ' +
+      'rel="noopener noreferrer">' + esc(label) + ' ↗</a>';
+  }
+  function resetFilesFor(p){
+    if(filesState.projectId !== p.id || filesState.repo !== (p.repo || null)){
+      filesState = { projectId:p.id, repo:p.repo || null, path:"",
+                     items:null, loading:false, error:"",
+                     search:"", loadedKey:"" };
+      uploadItems = [];
+    }
+  }
+  function formatSize(bytes){
+    if(!bytes) return "0 B";
+    if(bytes < 1024) return bytes + " B";
+    if(bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+  function fileExt(name){
+    var parts = String(name || "").toLowerCase().split(".");
+    return parts.length > 1 ? parts[parts.length - 1] : "";
+  }
+  function isEditableName(name){
+    var base = String(name || "").toLowerCase();
+    if(base === "dockerfile" || base === "makefile" ||
+       base === "license" || base === "readme") return true;
+    return TEXT_EXT.indexOf(fileExt(name)) !== -1;
+  }
+  function askConfirm(title, sub, yesLabel, primary){
+    return new Promise(function(resolve){
+      openConfirm(title, sub, yesLabel,
+        function(){ resolve(true); }, !!primary,
+        function(){ resolve(false); });
+    });
+  }
+  function filesKey(p){
+    return p.id + "|" + (p.repo || "") + "|" +
+      (p.repoBranch || "") + "|" + filesState.path;
+  }
+  function loadFiles(p, force){
+    var client = ghClient();
+    if(!client) return;
+    var key = filesKey(p);
+    if(!force && (filesState.loadedKey === key || filesState.loading)) return;
+    var token = ++filesLoadToken;
+    filesState.loading = true;
+    filesState.error = "";
+    client.listContents(p.repo, filesState.path, p.repoBranch || undefined)
+      .then(function(result){
+        if(token !== filesLoadToken) return;
+        filesState.loading = false;
+        filesState.items = result.items;
+        filesState.loadedKey = key;
+        if(launchProject() && launchProject().id === p.id) renderFiles(p);
+      }, function(err){
+        if(token !== filesLoadToken) return;
+        if(!filesState.path && err &&
+           (err.status === 404 || err.status === 409)){
+          /* An empty repository has no contents listing yet. */
+          filesState.loading = false;
+          filesState.items = [];
+          filesState.loadedKey = key;
+          if(launchProject() && launchProject().id === p.id) renderFiles(p);
+          return;
+        }
+        filesState.loading = false;
+        filesState.items = null;
+        filesState.loadedKey = key;
+        filesState.error = err && err.message ? err.message
+          : "The file list could not be loaded from GitHub.";
+        refreshGithubState(); renderGitHub();
+        if(launchProject() && launchProject().id === p.id) renderFiles(p);
+      });
+  }
+  function filesNoticeHTML(p){
+    if(!filesNotice || filesNotice.projectId !== p.id) return "";
+    return '<div class="files-note"><div class="notice ' +
+      (filesNotice.ok ? "green" : "amber") + '">' +
+      svgIcon(filesNotice.ok
+        ? '<path d="m4.5 12.5 5 5 10-11"/>'
+        : '<path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4M12 17.5h.01"/>', 18) +
+      '<div style="flex:1;min-width:0">' + filesNotice.html + '</div>' +
+      '<button type="button" class="btn small" id="files-notice-close">Dismiss</button>' +
+      '</div></div>';
+  }
+  function renderFiles(p){
+    var panel = document.getElementById("files-panel");
+    if(!panel) return;
+    resetFilesFor(p);
+    refreshGithubState();
+    var head = '<div class="files-head"><h3>Files</h3>' +
+      '<span class="sub">' + (p.repo
+        ? 'Upload, edit and check the files of <span class="mono">' + esc(p.repo) +
+          '</span> right here — every change is a real commit on GitHub, verified with a link.'
+        : 'Once a repository is linked, upload and edit its files right here in DevDeck — no need to open GitHub.') +
+      '</span></div>';
+    if(!p.repo){
+      panel.innerHTML = head +
+        '<div class="files-note"><div class="notice amber">' + warnIcon +
+        '<div style="flex:1;min-width:0"><b>No repository yet.</b> Create a new repository for ' +
+        esc(p.name) + ' from DevDeck, or link one you already have — then its files appear here.</div>' +
+        '<button type="button" class="btn small primary" id="files-repo-btn">Create or link repository</button>' +
+        '</div></div>';
+      document.getElementById("files-repo-btn")
+        .addEventListener("click", function(){ openRepo(p, null); });
+      return;
+    }
+    if(!githubConnected){
+      panel.innerHTML = head + filesNoticeHTML(p) +
+        '<div class="files-note"><div class="notice amber">' + warnIcon +
+        '<div style="flex:1;min-width:0"><b>' +
+        (githubNeedsReconnect() ? "Reconnect GitHub" : "Connect GitHub") +
+        ' to use Files.</b> Browsing, uploading and editing files in <span class="mono">' +
+        esc(p.repo) + '</span> needs your GitHub connection in this session.</div>' +
+        '<button type="button" class="btn small primary" id="files-connect-btn">' +
+        (githubNeedsReconnect() ? "Reconnect GitHub" : "Connect GitHub") +
+        '</button></div></div>';
+      document.getElementById("files-connect-btn")
+        .addEventListener("click", function(){ openGitHub(null); });
+      wireFilesNotice(p);
+      return;
+    }
+    if(!p.repoVerified){
+      panel.innerHTML = head + filesNoticeHTML(p) +
+        '<div class="files-note"><div class="notice amber">' + warnIcon +
+        '<div style="flex:1;min-width:0"><b>Repository not verified yet.</b> ' +
+        '<span class="mono">' + esc(p.repo) + '</span> is only a saved name. ' +
+        'Verify it on GitHub first, so files go to the right repository.</div>' +
+        '<button type="button" class="btn small primary" id="files-verify-btn">Verify repository</button>' +
+        '</div></div>';
+      document.getElementById("files-verify-btn")
+        .addEventListener("click", function(){ openRepo(p, null); });
+      wireFilesNotice(p);
+      return;
+    }
+    var crumbs = '<div class="crumbs" aria-label="Folder path">' +
+      '<button type="button" data-crumb="">' + esc(p.repo) + '</button>';
+    if(filesState.path){
+      var parts = filesState.path.split("/");
+      parts.forEach(function(part, i){
+        crumbs += '<span class="sep">/</span>';
+        if(i === parts.length - 1){
+          crumbs += '<span class="here">' + esc(part) + '</span>';
+        } else {
+          crumbs += '<button type="button" data-crumb="' +
+            esc(parts.slice(0, i + 1).join("/")) + '">' + esc(part) + '</button>';
+        }
+      });
+    }
+    crumbs += '</div>';
+    panel.innerHTML = head + filesNoticeHTML(p) +
+      (p.repoCanPush === false
+        ? '<div class="files-note"><div class="notice amber">' + warnIcon +
+          '<div><b>Read-only for your GitHub account.</b> You can browse files, but uploading, editing and deleting need write access to this repository.</div></div></div>'
+        : "") +
+      '<div class="files-tools">' +
+        '<span class="searchbox"><input id="files-search" type="search" ' +
+          'placeholder="Search files in this folder" aria-label="Search files in this folder" value="' +
+          esc(filesState.search) + '"></span>' +
+        '<button type="button" class="btn small primary" id="files-upload-btn"' +
+          (filesUploading || !filesState.items ? " disabled" : "") + '>Upload files</button>' +
+        '<button type="button" class="btn small" id="files-new-btn"' +
+          (filesUploading || !filesState.items ? " disabled" : "") + '>New file</button>' +
+        '<button type="button" class="btn small" id="files-refresh-btn">Refresh</button>' +
+        '<input type="file" id="files-input" multiple style="display:none" aria-label="Choose files to upload">' +
+      '</div>' + crumbs +
+      '<div class="dropzone" id="files-drop"><b>Drop files here to upload</b> to ' +
+        (filesState.path
+          ? '<span class="mono">' + esc(filesState.path) + '/</span>'
+          : 'the top folder of <span class="mono">' + esc(p.repo) + '</span>') +
+        ', or use Upload files. Up to ' + formatSize(MAX_UPLOAD_BYTES) +
+        ' per file. If a file name already exists, DevDeck asks before overwriting.</div>' +
+      '<div id="files-uploads"></div>' +
+      '<div id="files-list"></div>';
+    wireFilesNotice(p);
+    renderUploads();
+    renderFileList(p);
+    document.getElementById("files-search").addEventListener("input", function(){
+      filesState.search = this.value;
+      renderFileList(p);
+    });
+    var input = document.getElementById("files-input");
+    document.getElementById("files-upload-btn").addEventListener("click", function(){
+      input.click();
+    });
+    input.addEventListener("change", function(){
+      if(input.files && input.files.length) uploadFiles(p, input.files);
+      input.value = "";
+    });
+    document.getElementById("files-new-btn").addEventListener("click", function(){
+      openNewFile(p);
+    });
+    document.getElementById("files-refresh-btn").addEventListener("click", function(){
+      filesState.loadedKey = "";
+      loadFiles(p, true);
+      renderFiles(p);
+    });
+    panel.querySelectorAll("[data-crumb]").forEach(function(b){
+      b.addEventListener("click", function(){
+        filesState.path = b.dataset.crumb || "";
+        filesState.search = "";
+        filesState.items = null;
+        filesState.loadedKey = "";
+        loadFiles(p, true);
+        renderFiles(p);
+      });
+    });
+    var drop = document.getElementById("files-drop");
+    ["dragenter", "dragover"].forEach(function(ev){
+      drop.addEventListener(ev, function(e){
+        e.preventDefault(); drop.classList.add("over");
+      });
+    });
+    ["dragleave", "drop"].forEach(function(ev){
+      drop.addEventListener(ev, function(e){
+        e.preventDefault(); drop.classList.remove("over");
+      });
+    });
+    drop.addEventListener("drop", function(e){
+      var files = e.dataTransfer && e.dataTransfer.files;
+      if(files && files.length) uploadFiles(p, files);
+    });
+    loadFiles(p, false);
+  }
+  function wireFilesNotice(p){
+    var btn = document.getElementById("files-notice-close");
+    if(btn) btn.addEventListener("click", function(){
+      filesNotice = null;
+      renderFiles(p);
+    });
+  }
+  function renderUploads(){
+    var wrap = document.getElementById("files-uploads");
+    if(!wrap) return;
+    if(!uploadItems.length){ wrap.innerHTML = ""; return; }
+    wrap.innerHTML = '<div class="upload-list">' + uploadItems.map(function(u){
+      var pct = u.status === "done" ? 100
+        : u.status === "uploading" ? 60 : 0;
+      return '<div class="upload-item"><b>' + esc(u.name) + '</b> — ' +
+        esc(u.detail) +
+        (u.url ? githubLinkHTML(u.url, "View on GitHub") : "") +
+        (u.status === "uploading" || u.status === "done"
+          ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : "") +
+        '</div>';
+    }).join("") + '</div>';
+  }
+  function renderFileList(p){
+    var list = document.getElementById("files-list");
+    if(!list) return;
+    if(filesState.loading && !filesState.items){
+      list.innerHTML = '<div class="empty"><div class="big">' +
+        '<span class="spin"></span> Loading files from GitHub…</div></div>';
+      return;
+    }
+    if(filesState.error){
+      list.innerHTML = '<div class="files-note"><div class="notice amber">' +
+        warnIcon + '<div style="flex:1;min-width:0"><b>Files not loaded.</b> ' +
+        esc(filesState.error) + '</div>' +
+        '<button type="button" class="btn small" id="files-retry-btn">Try again</button>' +
+        '</div></div>';
+      document.getElementById("files-retry-btn").addEventListener("click", function(){
+        filesState.loadedKey = "";
+        loadFiles(p, true);
+        renderFiles(p);
+      });
+      return;
+    }
+    var items = filesState.items || [];
+    var q = filesState.search.trim().toLowerCase();
+    var shown = q
+      ? items.filter(function(it){ return it.name.toLowerCase().indexOf(q) !== -1; })
+      : items;
+    if(!items.length){
+      list.innerHTML = '<div class="empty"><div class="big">This folder is empty</div>' +
+        '<p>Upload files or create a new file — it will be committed to ' +
+        '<span class="mono">' + esc(p.repo) + '</span> on GitHub.</p></div>';
+      return;
+    }
+    if(!shown.length){
+      list.innerHTML = '<div class="empty"><div class="big">No files match that search</div>' +
+        '<p>Search looks in this folder only. Clear it to see every file here.</p></div>';
+      return;
+    }
+    list.innerHTML = shown.map(function(it, i){
+      var isDir = it.type === "dir";
+      var editable = !isDir && it.type === "file" &&
+        isEditableName(it.name) && it.size <= MAX_EDIT_BYTES;
+      return '<div class="filerow">' +
+        '<span class="fic">' + svgIcon(isDir
+          ? '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>'
+          : '<path d="M6 2h8l4 4v16H6Z"/><path d="M14 2v4h4"/>', 17) + '</span>' +
+        '<div class="fmain">' +
+          '<button type="button" class="fname" data-file-open="' + i + '">' +
+            esc(it.name) + (isDir ? "/" : "") + '</button>' +
+          '<div class="fmeta">' + (isDir ? "Folder"
+            : esc(formatSize(it.size)) +
+              (it.type !== "file" ? " · " + esc(it.type) : "") +
+              (!editable && it.type === "file"
+                ? (it.size > MAX_EDIT_BYTES
+                    ? " · too large to edit here (over " + formatSize(MAX_EDIT_BYTES) + ")"
+                    : " · not a text file, upload a new version to change it")
+                : "")) + '</div>' +
+        '</div>' +
+        '<span class="facts">' +
+          (!isDir && editable
+            ? '<button type="button" class="btn small" data-file-edit="' + i + '">Edit</button>' : "") +
+          (it.htmlUrl && /^https:\/\/github\.com\//.test(it.htmlUrl)
+            ? '<a class="btn small" style="display:inline-flex;align-items:center" href="' +
+              esc(it.htmlUrl) + '" target="_blank" rel="noopener noreferrer">GitHub ↗</a>' : "") +
+          (!isDir && it.type === "file"
+            ? '<button type="button" class="btn small" data-file-delete="' + i +
+              '" style="color:var(--red);border-color:var(--red)">Delete</button>' : "") +
+        '</span></div>';
+    }).join("");
+    function itemAt(btn, attr){
+      return shown[Number(btn.getAttribute(attr))];
+    }
+    list.querySelectorAll("[data-file-open]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var it = itemAt(b, "data-file-open");
+        if(!it) return;
+        if(it.type === "dir"){
+          filesState.path = it.path;
+          filesState.search = "";
+          filesState.items = null;
+          filesState.loadedKey = "";
+          loadFiles(p, true);
+          renderFiles(p);
+        } else {
+          openFile(p, it);
+        }
+      });
+    });
+    list.querySelectorAll("[data-file-edit]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var it = itemAt(b, "data-file-edit");
+        if(it) openFile(p, it);
+      });
+    });
+    list.querySelectorAll("[data-file-delete]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var it = itemAt(b, "data-file-delete");
+        if(it) deleteRepoFile(p, it);
+      });
+    });
+  }
+  function uploadFiles(p, fileList){
+    if(filesUploading) return;
+    var client = ghClient();
+    if(!client){ toast("GitHub is unavailable right now. Please try again in a moment."); return; }
+    var files = Array.prototype.slice.call(fileList || []);
+    if(!files.length) return;
+    filesUploading = true;
+    uploadItems = files.map(function(f){
+      return { name:f.name, status:"waiting", detail:"Waiting…", url:"" };
+    });
+    renderFiles(p);
+    var done = 0, skipped = 0, failed = 0, lastUrl = "";
+    var chain = Promise.resolve();
+    files.forEach(function(file, idx){
+      chain = chain.then(function(){
+        var slot = uploadItems[idx];
+        var safeName = String(file.name || "file").split(/[\\/]/).pop();
+        var path = filesState.path ? filesState.path + "/" + safeName : safeName;
+        if(file.size > MAX_UPLOAD_BYTES){
+          slot.status = "failed";
+          slot.detail = "Too large — DevDeck uploads up to " +
+            formatSize(MAX_UPLOAD_BYTES) + " per file. This file is " +
+            formatSize(file.size) + ".";
+          failed++;
+          renderUploads();
+          return null;
+        }
+        var existing = (filesState.items || []).filter(function(it){
+          return it.type === "file" && it.name === safeName;
+        })[0];
+        var proceed = Promise.resolve(true);
+        if(existing){
+          slot.status = "waiting";
+          slot.detail = "Already exists — asking you…";
+          renderUploads();
+          proceed = askConfirm(
+            "Overwrite " + safeName + "?",
+            safeName + " already exists in " +
+              (filesState.path || p.repo) +
+              ". Overwriting replaces it on GitHub in a new commit. " +
+              "The old version stays in the repository history.",
+            "Overwrite file", true);
+        }
+        return proceed.then(function(yes){
+          if(!yes){
+            slot.status = "skipped";
+            slot.detail = "Skipped — existing file kept.";
+            skipped++;
+            renderUploads();
+            return null;
+          }
+          slot.status = "uploading";
+          slot.detail = "Uploading to GitHub…";
+          renderUploads();
+          return file.arrayBuffer().then(function(buf){
+            return client.putFile(p.repo, path, {
+              contentBase64: DevDeckGitHub.bytesToBase64(new Uint8Array(buf)),
+              message: (existing ? "Update " : "Upload ") + path + " from DevDeck",
+              sha: existing ? existing.sha : undefined,
+              branch: p.repoBranch || undefined
+            });
+          }).then(function(result){
+            slot.status = "done";
+            slot.detail = existing ? "Updated on GitHub." : "Uploaded to GitHub.";
+            slot.url = result.commitUrl || result.htmlUrl || "";
+            if(slot.url) lastUrl = slot.url;
+            done++;
+            renderUploads();
+          }, function(err){
+            slot.status = "failed";
+            slot.detail = "Failed — " + (err && err.message
+              ? err.message : "GitHub did not accept this file.");
+            failed++;
+            renderUploads();
+          });
+        });
+      });
+    });
+    chain.then(function(){
+      filesUploading = false;
+      filesNotice = {
+        projectId: p.id,
+        ok: failed === 0,
+        html: "<b>Upload finished:</b> " + done + " uploaded" +
+          (skipped ? ", " + skipped + " skipped" : "") +
+          (failed ? ", " + failed + " failed (see above)" : "") +
+          " in <span class=\"mono\">" + esc(p.repo) + "</span>." +
+          githubLinkHTML(lastUrl, "View the commit on GitHub")
+      };
+      filesState.loadedKey = "";
+      loadFiles(p, true);
+      renderFiles(p);
+      toast("Upload finished for " + p.name + ": " + done + " uploaded" +
+        (failed ? ", " + failed + " failed." : "."));
+    });
+  }
+  function updateGutter(){
+    var area = document.getElementById("file-content");
+    var gutter = document.getElementById("file-gutter");
+    var lines = area.value.split("\n").length;
+    var out = [];
+    for(var i = 1; i <= lines; i++) out.push(i);
+    gutter.textContent = out.join("\n");
+    gutter.scrollTop = area.scrollTop;
+  }
+  function openFile(p, item){
+    var client = ghClient();
+    if(!client){ toast("GitHub is unavailable right now. Please try again in a moment."); return; }
+    fileEdit = null;
+    document.getElementById("file-title").textContent = item.path;
+    document.getElementById("file-sub").textContent =
+      "Loading from " + p.repo + "…";
+    document.getElementById("file-error").innerHTML = "";
+    document.getElementById("file-editor-area").style.display = "none";
+    document.getElementById("file-save").style.display = "none";
+    document.getElementById("file-github-link").innerHTML =
+      githubLinkHTML(item.htmlUrl, "View on GitHub");
+    openModal("file-modal");
+    client.getFile(p.repo, item.path, p.repoBranch || undefined)
+      .then(function(file){
+        var binary = file.text === null || file.tooLarge ||
+          (file.text && file.text.indexOf("\u0000") !== -1) ||
+          !isEditableName(file.name);
+        if(binary){
+          document.getElementById("file-sub").textContent =
+            formatSize(file.size) + " · " + p.repo;
+          document.getElementById("file-error").innerHTML =
+            '<div class="notice gray">' +
+            svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 18) +
+            '<div>' + (file.tooLarge || file.size > MAX_EDIT_BYTES
+              ? "This file is larger than " + formatSize(MAX_EDIT_BYTES) +
+                ", so DevDeck does not open it in the editor. Upload a new version to replace it, or open it on GitHub."
+              : "This is not a text file, so it cannot be edited here. Upload a new version to replace it, or open it on GitHub.") +
+            '</div></div>';
+          document.getElementById("file-github-link").innerHTML =
+            githubLinkHTML(file.htmlUrl || item.htmlUrl, "View on GitHub");
+          return;
+        }
+        fileEdit = { project:p, item:file, sha:file.sha };
+        document.getElementById("file-sub").textContent =
+          formatSize(file.size) + " · " + p.repo +
+          (p.repoBranch ? " · branch " + p.repoBranch : "") +
+          ". Saving commits straight to GitHub.";
+        document.getElementById("file-editor-area").style.display = "";
+        document.getElementById("file-save").style.display = "";
+        document.getElementById("file-content").value = file.text || "";
+        document.getElementById("file-message").value =
+          "Update " + file.path + " from DevDeck";
+        document.getElementById("file-github-link").innerHTML =
+          githubLinkHTML(file.htmlUrl, "View on GitHub");
+        updateGutter();
+      }, function(err){
+        document.getElementById("file-sub").textContent = p.repo;
+        document.getElementById("file-error").innerHTML =
+          '<div class="notice amber">' + warnIcon +
+          '<div><b>File not opened.</b> ' +
+          esc(err && err.message ? err.message
+            : "GitHub could not return this file.") + '</div></div>';
+        refreshGithubState(); renderGitHub();
+      });
+  }
+  document.getElementById("file-content").addEventListener("input", updateGutter);
+  document.getElementById("file-content").addEventListener("scroll", function(){
+    document.getElementById("file-gutter").scrollTop = this.scrollTop;
+  });
+  document.getElementById("file-content").addEventListener("keydown", function(e){
+    if(e.key === "Tab"){
+      e.preventDefault();
+      var start = this.selectionStart;
+      this.setRangeText("  ", start, this.selectionEnd, "end");
+      updateGutter();
+    }
+  });
+  document.getElementById("file-save").addEventListener("click", function(){
+    if(!fileEdit) return;
+    var client = ghClient();
+    if(!client){ toast("GitHub is unavailable right now. Please try again in a moment."); return; }
+    var p = fileEdit.project, item = fileEdit.item;
+    var btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Saving to GitHub…';
+    document.getElementById("file-error").innerHTML = "";
+    client.putFile(p.repo, item.path, {
+      contentBase64: DevDeckGitHub.textToBase64(
+        document.getElementById("file-content").value),
+      message: document.getElementById("file-message").value.trim() ||
+        ("Update " + item.path + " from DevDeck"),
+      sha: fileEdit.sha,
+      branch: p.repoBranch || undefined
+    }).then(function(result){
+      btn.disabled = false;
+      btn.textContent = "Save to GitHub";
+      fileEdit = null;
+      closeModals();
+      filesNotice = {
+        projectId: p.id, ok: true,
+        html: "<b>Saved and verified:</b> <span class=\"mono\">" +
+          esc(item.path) + "</span> was committed to " +
+          '<span class="mono">' + esc(p.repo) + "</span>." +
+          githubLinkHTML(result.commitUrl || result.htmlUrl,
+            "View the commit on GitHub")
+      };
+      filesState.loadedKey = "";
+      loadFiles(p, true);
+      renderFiles(p);
+      toast(item.path + " saved to GitHub.");
+    }, function(err){
+      btn.disabled = false;
+      btn.textContent = "Save to GitHub";
+      document.getElementById("file-error").innerHTML =
+        '<div class="notice amber">' + warnIcon +
+        '<div><b>Not saved.</b> ' +
+        esc(err && err.message ? err.message
+          : "GitHub did not accept this change.") + '</div></div>';
+      refreshGithubState(); renderGitHub();
+    });
+  });
+  function openNewFile(p){
+    document.getElementById("newfile-sub").textContent =
+      "Created in " + p.repo +
+      (filesState.path ? " under " + filesState.path + "/" : "") +
+      " as a real commit on GitHub.";
+    document.getElementById("newfile-path").value =
+      filesState.path ? filesState.path + "/" : "";
+    document.getElementById("newfile-content").value = "";
+    document.getElementById("newfile-message").value = "";
+    document.getElementById("newfile-error").innerHTML = "";
+    openModal("newfile-modal");
+    setTimeout(function(){
+      var i = document.getElementById("newfile-path");
+      i.focus();
+      i.setSelectionRange(i.value.length, i.value.length);
+    }, 50);
+  }
+  document.getElementById("newfile-save").addEventListener("click", function(){
+    var p = launchProject();
+    if(!p) return;
+    var client = ghClient();
+    if(!client){ toast("GitHub is unavailable right now. Please try again in a moment."); return; }
+    var path = DevDeckGitHub.cleanPath(
+      document.getElementById("newfile-path").value);
+    var errorBox = document.getElementById("newfile-error");
+    if(!DevDeckGitHub.isSafePath(path) || path.slice(-1) === "/"){
+      errorBox.innerHTML = '<div class="notice amber">' + warnIcon +
+        '<div><b>Check the path.</b> Give a file name, for example notes.txt or docs/guide.md.</div></div>';
+      document.getElementById("newfile-path").focus();
+      return;
+    }
+    var btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Creating on GitHub…';
+    errorBox.innerHTML = "";
+    /* Never overwrite from New file: check first, honestly. */
+    client.getFile(p.repo, path, p.repoBranch || undefined)
+      .then(function(){
+        throw new Error("exists");
+      }, function(err){
+        if(err && err.status === 404) return null;
+        throw err;
+      })
+      .then(function(){
+        return client.putFile(p.repo, path, {
+          contentBase64: DevDeckGitHub.textToBase64(
+            document.getElementById("newfile-content").value),
+          message: document.getElementById("newfile-message").value.trim() ||
+            ("Create " + path + " from DevDeck"),
+          branch: p.repoBranch || undefined
+        });
+      })
+      .then(function(result){
+        btn.disabled = false;
+        btn.textContent = "Create file on GitHub";
+        closeModals();
+        filesNotice = {
+          projectId: p.id, ok: true,
+          html: "<b>File created and verified:</b> <span class=\"mono\">" +
+            esc(path) + "</span> is now in " +
+            '<span class="mono">' + esc(p.repo) + "</span>." +
+            githubLinkHTML(result.commitUrl || result.htmlUrl,
+              "View the commit on GitHub")
+        };
+        filesState.loadedKey = "";
+        loadFiles(p, true);
+        renderFiles(p);
+        toast(path + " created on GitHub.");
+      }, function(err){
+        btn.disabled = false;
+        btn.textContent = "Create file on GitHub";
+        errorBox.innerHTML = '<div class="notice amber">' + warnIcon +
+          '<div><b>Not created.</b> ' + esc(
+            err && err.message === "exists"
+              ? path + " already exists in this repository. Open it from the file list to edit it instead."
+              : (err && err.message ? err.message
+                  : "GitHub did not accept this file.")) +
+          '</div></div>';
+        refreshGithubState(); renderGitHub();
+      });
+  });
+  function deleteRepoFile(p, item){
+    askConfirm(
+      "Delete " + item.name + "?",
+      item.path + " will be deleted from " + p.repo +
+        " in a new commit on GitHub. The file stays in the " +
+        "repository history, but it leaves the current branch.",
+      "Delete file", false)
+    .then(function(yes){
+      if(!yes) return null;
+      var client = ghClient();
+      if(!client){
+        toast("GitHub is unavailable right now. Please try again in a moment.");
+        return null;
+      }
+      return client.deleteFile(p.repo, item.path, {
+        message: "Delete " + item.path + " from DevDeck",
+        sha: item.sha,
+        branch: p.repoBranch || undefined
+      }).then(function(result){
+        filesNotice = {
+          projectId: p.id, ok: true,
+          html: "<b>Deleted and verified:</b> <span class=\"mono\">" +
+            esc(item.path) + "</span> was removed from " +
+            '<span class="mono">' + esc(p.repo) + "</span>." +
+            githubLinkHTML(result.commitUrl, "View the commit on GitHub")
+        };
+        filesState.loadedKey = "";
+        loadFiles(p, true);
+        renderFiles(p);
+        toast(item.path + " deleted from GitHub.");
+      }, function(err){
+        filesNotice = {
+          projectId: p.id, ok: false,
+          html: "<b>Not deleted.</b> " +
+            esc(err && err.message ? err.message
+              : "GitHub did not delete this file.")
+        };
+        renderFiles(p);
+        refreshGithubState(); renderGitHub();
+      });
+    });
   }
 
   /* ---------- Feedback inbox (per project, own workspace only) ---------- */
@@ -2777,7 +3713,8 @@ code, pre, kbd, samp, .mono {
         " This cannot be undone from DevDeck.",
         "Publish to GitHub",
         function(){ publishLaunch(p, tag, notes, file); },
-        true);
+        true,
+        function(){ openModal("launch-modal"); });
     }, function(err){
       confirmBtn.disabled = false;
       confirmBtn.innerHTML = '<svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2"/><path d="M14 4c3-2 7-2 7-2s0 4-2 7l-8 8H7v-4l7-9Z"/><circle cx="15" cy="9" r="2"/></svg> Launch now';
@@ -2844,36 +3781,49 @@ code, pre, kbd, samp, .mono {
 
   /* ---------- Modals ---------- */
   function openModal(id){ document.getElementById(id).classList.add("on"); }
-  function closeModals(){ testRunToken++; document.querySelectorAll(".modal").forEach(function(m){ m.classList.remove("on"); }); }
+  function closeModals(){
+    testRunToken++;
+    /* Closing the confirm dialog any way other than Confirm —
+       Cancel, Esc, backdrop — counts as cancelling, so callers
+       waiting on the answer (for example an upload asking about
+       overwriting a file) are never left hanging. */
+    var confirmWasOpen = document.getElementById("confirm-modal")
+      .classList.contains("on");
+    var onCancel = confirmWasOpen ? confirmCancelAction : null;
+    if(confirmWasOpen){ confirmAction = null; confirmCancelAction = null; }
+    document.querySelectorAll(".modal").forEach(function(m){ m.classList.remove("on"); });
+    if(onCancel) setTimeout(onCancel, 0);
+  }
   document.querySelectorAll("[data-close-modal]").forEach(function(b){ b.addEventListener("click", closeModals); });
   document.querySelectorAll(".modal").forEach(function(m){
     m.addEventListener("click", function(e){ if(e.target === m) closeModals(); });
   });
 
   /* ---------- Confirm dialog ---------- */
-  var confirmAction = null;
-  function openConfirm(title, sub, yesLabel, action, primary){
+  var confirmAction = null, confirmCancelAction = null;
+  function openConfirm(title, sub, yesLabel, action, primary, onCancel){
     document.getElementById("confirm-title").textContent = title;
     document.getElementById("confirm-sub").textContent = sub;
     var yesBtn = document.getElementById("confirm-yes");
     yesBtn.textContent = yesLabel;
     yesBtn.className = "btn " + (primary ? "primary" : "danger");
     confirmAction = action;
+    confirmCancelAction = onCancel || null;
     openModal("confirm-modal");
   }
   document.getElementById("confirm-yes").addEventListener("click", function(){
     var action = confirmAction;
-    confirmAction = null;
+    confirmAction = null; confirmCancelAction = null;
     closeModals();
     if(action) action();
   });
   document.getElementById("confirm-cancel").addEventListener("click", function(){
-    /* Cancelling the publish confirmation returns to the launch
-       form with version, notes and file choice untouched. */
-    if(confirmAction){
-      confirmAction = null;
-      setTimeout(function(){ openModal("launch-modal"); }, 0);
-    }
+    /* Cancelling runs the caller's own cancel step when it gave
+       one (for example returning to the launch form, or skipping
+       one file in an upload). */
+    var onCancel = confirmCancelAction;
+    confirmAction = null; confirmCancelAction = null;
+    if(onCancel) setTimeout(onCancel, 0);
   });
 
   /* ---------- Add / edit / delete project ---------- */
@@ -3021,10 +3971,10 @@ code, pre, kbd, samp, .mono {
           ? "GitHub connected"
           : (ghReconnect ? "Reconnect GitHub" : "GitHub not connected")) + '</b>' +
         '<span>' + (githubConnected
-          ? "Connected in this session. Launches publish real releases to your linked repositories, only when you confirm."
+          ? "Connected in this session. DevDeck can create repositories, upload and edit files, and publish releases — only when you confirm."
           : (ghReconnect
-            ? "Your GitHub connection is not available in this session. Reconnect to link repositories and publish releases."
-            : "Connect GitHub to link real repositories and publish releases. Repository access is asked for only in that step, on GitHub's own consent screen.")) +
+            ? "Your GitHub connection is not available in this session. Reconnect to create or link repositories, use Files and publish releases."
+            : "Connect GitHub to create or link real repositories, upload and edit files, and publish releases. Repository access is asked for only in that step, on GitHub's own consent screen.")) +
         '</span></div>' +
         (githubConnected
           ? '<button type="button" class="btn" id="acct-gh-btn">Disconnect</button>'
