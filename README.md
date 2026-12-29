@@ -53,7 +53,7 @@ Every new user starts with a completely fresh, empty workspace.
 
 ## Status
 
-Live — v1.0.5. Email, Google and GitHub sign-in, GitHub connection with
+Live — v1.0.6. Email, Google and GitHub sign-in, GitHub connection with
 repository creation, real repository linking, file upload and editing,
 and release publishing, private workspaces,
 projects, launch checklist, feedback, Insights and GitHub monitoring work today. Coming
