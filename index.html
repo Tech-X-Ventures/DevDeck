@@ -106,6 +106,29 @@
   .cat:hover .disc{border-color:var(--line2)}
   .cat.active{color:var(--red)}
   .cat.active .disc{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+  /* ---------- Vertical module rail (desktop) ---------- */
+  @media (min-width:721px){
+    .topbar-in{max-width:1240px}
+    .wrap{
+      max-width:1240px;display:grid;
+      grid-template-columns:208px minmax(0,1fr);column-gap:30px;align-items:start;
+    }
+    .wrap>section,.wrap>footer{grid-column:2;min-width:0}
+    .cats{
+      grid-column:1;grid-row:1/span 20;position:sticky;top:98px;
+      flex-direction:column;gap:6px;overflow:visible;padding:26px 0 6px;
+    }
+    .cat{
+      flex-direction:row;align-items:center;gap:13px;min-width:0;width:100%;
+      padding:9px 12px;border-radius:14px;text-align:left;
+    }
+    .cat .disc{width:44px;height:44px;flex:none}
+    .cat .disc svg{width:21px;height:21px}
+    .cat .clabel{font-size:15px}
+    .cat:hover{background:var(--hover)}
+    .cat:hover .disc{border-color:transparent}
+    .cat.active{background:var(--red-soft)}
+  }
   /* ---------- Insights ---------- */
   .ins-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
   .ins-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
@@ -530,9 +553,7 @@
     .cards{grid-template-columns:1fr;gap:18px}
     .pcard .visual{height:140px}
     .secttl{font-size:23px;margin-top:28px}
-    .cats{margin:0 -16px;padding:16px 16px 4px}
-    .cat{min-width:76px}
-    .cat .disc{width:58px;height:58px}
+    .cats{display:none}
     .summary{gap:11px}
     .summary .cell{padding:14px 15px}
     .summary .v{font-size:24px}
