@@ -20,20 +20,21 @@ account, so signing in again brings your projects and data back.
 - **Projects** — every product with Preview and Test actions.
 - **Insights** — checklist progress, latest versions, and honest
   not-tracked-yet states until real metrics are measured.
-- **GitHub** — monitor your connected GitHub account: repositories,
-  recent commits, releases, open issues and pull requests, and
-  repositories that have gone quiet, read live from GitHub.
-- **Launch** — connect GitHub, then create a new repository for a
+- **GitHub** — connect GitHub, then create a new repository for a
   product from inside DevDeck (private or public, with a README) or
   link a real repository you already have (picked from your
   repositories or typed as owner/name and verified on GitHub). Browse
   the repository's files, upload files, create and edit text files,
   and delete files — every change is a real commit on GitHub, shown
-  with a link so you can verify it there. Work through the launch
-  checklist and publish a real GitHub release with your version,
-  release notes, and an optional APK file. Without a file, the release
-  is published with notes only. Nothing is recorded as changed or
-  launched until GitHub confirms it.
+  with a link so you can verify it there. Also monitor your connected
+  GitHub account: repositories, recent commits, releases, open issues
+  and pull requests, and repositories that have gone quiet, read live
+  from GitHub.
+- **Launch** — work through the launch checklist and publish a real
+  GitHub release to the product's connected repository, with your
+  version, release notes, and an optional APK file. Without a file,
+  the release is published with notes only. Nothing is recorded as
+  changed or launched until GitHub confirms it.
 
 ## GitHub connection
 

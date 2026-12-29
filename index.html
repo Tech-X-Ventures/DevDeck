@@ -962,18 +962,15 @@ code, pre, kbd, samp, .mono {
   <!-- ============ LAUNCH ============ -->
   <section class="view" data-view="launch">
     <h2 class="secttl" style="margin-top:26px">Launch center</h2>
-    <p class="secsub">Repository, files, releases, changelog, feedback, uptime and the launch checklist — the same checklist for every product, every time.</p>
+    <p class="secsub">Releases, changelog, feedback, uptime and the launch checklist — the same checklist for every product, every time. Repository and files live in the GitHub tab; launching still publishes to your connected GitHub repository.</p>
     <div class="panel empty" id="launch-empty" style="display:none">
       <div class="big">Add a project first</div>
-      <p>The Launch center works per project — its checklist, releases and repository. Add your first project, connect GitHub, then come back here to publish a real release.</p>
+      <p>The Launch center works per project — its checklist and releases. Add your first project, connect GitHub in the GitHub tab, then come back here to publish a real release.</p>
       <button type="button" class="btn primary" data-add-project>Add your first project</button>
     </div>
     <div id="launch-main">
     <div class="chips" id="launch-tabs" role="tablist" aria-label="Choose a product"></div>
-
-    <div class="gh-card" id="gh-launch" style="margin-top:0;margin-bottom:16px"></div>
-    <div class="panel" id="repo-panel" style="margin-bottom:16px"></div>
-    <div class="panel" id="files-panel" style="margin-bottom:16px"></div>
+    <div class="panel" id="launch-gh-status" style="margin-bottom:16px"></div>
 
     <div class="launch-hero">
       <div class="lh-main">
@@ -1111,10 +1108,19 @@ code, pre, kbd, samp, .mono {
     <div class="ghmon-head">
       <div class="grow">
         <h2 class="secttl" style="margin-top:26px">GitHub</h2>
-        <p class="secsub" style="margin-bottom:0">Monitor your GitHub account, repositories, recent commits and releases — read live from GitHub, never guessed.</p>
+        <p class="secsub" style="margin-bottom:0">Your repository and files for the selected product, plus monitoring of your GitHub account, repositories, recent commits and releases — read live from GitHub, never guessed.</p>
       </div>
       <button type="button" class="btn" id="ghmon-refresh">Refresh</button>
     </div>
+    <div class="gh-card" id="gh-github" style="margin-top:16px;margin-bottom:16px"></div>
+    <div class="chips" id="github-tabs" role="tablist" aria-label="Choose a product"></div>
+    <div class="panel empty" id="github-noproject" style="display:none;margin-bottom:16px">
+      <div class="big">Add a project first</div>
+      <p>Repository and files work per product. Add a project, then create or link its repository here.</p>
+      <button type="button" class="btn primary" data-add-project>Add your first project</button>
+    </div>
+    <div class="panel" id="repo-panel" style="margin-bottom:16px"></div>
+    <div class="panel" id="files-panel" style="margin-bottom:16px"></div>
     <p class="ghmon-note" id="ghmon-checked" style="margin:10px 0 0"></p>
     <div id="ghmon-body" style="margin-top:16px"></div>
   </section>
@@ -1234,13 +1240,13 @@ code, pre, kbd, samp, .mono {
       <details>
         <summary>How do Files and creating a repository work?</summary>
         <div class="ans">
-          <p>In the Launch tab, each product has a Files section for its linked repository. With GitHub connected you can create a new repository for the product from DevDeck (private or public, with a README), or link one you already have. Then you can browse its folders, upload files, create and edit text files, and delete files — every change is a real commit on GitHub, and DevDeck shows a link so you can verify it there. If an upload would overwrite an existing file, DevDeck asks first. Very large files and non-text files can be uploaded but not edited in DevDeck.</p>
+          <p>In the GitHub tab, each product has a Files section for its linked repository. With GitHub connected you can create a new repository for the product from DevDeck (private or public, with a README), or link one you already have. Then you can browse its folders, upload files, create and edit text files, and delete files — every change is a real commit on GitHub, and DevDeck shows a link so you can verify it there. If an upload would overwrite an existing file, DevDeck asks first. Very large files and non-text files can be uploaded but not edited in DevDeck.</p>
         </div>
       </details>
               <details class="faq">
           <summary>What is the GitHub tab?</summary>
           <div class="ans">
-          <p>The GitHub tab monitors your connected GitHub account: your repositories, recent commits, releases, open issues and pull requests, and repositories that have gone quiet. It reads live from GitHub when you open or refresh it, and changes nothing on GitHub.</p>
+          <p>The GitHub tab is where each product's repository and files live: connect GitHub, create or link a repository, and upload, edit or delete files. It also monitors your connected GitHub account: your repositories, recent commits, releases, open issues and pull requests, and repositories that have gone quiet. Monitoring reads live from GitHub when you open or refresh the tab; file changes happen only when you confirm them. Publishing a release stays in the Launch tab.</p>
           </div>
         </details>
 <details>
@@ -1644,8 +1650,8 @@ code, pre, kbd, samp, .mono {
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="auth.js"></script>
-<script src="github.js"></script>
+<script src="auth.js?v=1.0.5"></script>
+<script src="github.js?v=1.0.5"></script>
 <script>
 (function(){
   "use strict";
@@ -1878,9 +1884,39 @@ code, pre, kbd, samp, .mono {
     m.addEventListener("click", function(){ go(n.id); });
     bottomnav.appendChild(m);
   });
-  function go(id){
+  /* Active module persists across refresh: the URL hash
+     (#projects, #insights, #github, #launch) is updated on every
+     module switch, with sessionStorage as fallback (for example
+     after a sign-in round-trip that clears the hash). Only the
+     five modules persist; account/help/etc. leave the hash as is. */
+  var MODULE_IDS = NAV.map(function(n){ return n.id; });
+  function validModule(id){
+    return MODULE_IDS.indexOf(id) !== -1 ? id : null;
+  }
+  function hashModule(){
+    return validModule(String(location.hash || "").replace(/^#/, "").toLowerCase());
+  }
+  function storedModule(){
+    try { return validModule(sessionStorage.getItem("devdeck.module")); }
+    catch(e){ return null; }
+  }
+  function restoreModule(){
+    return hashModule() || storedModule() || "home";
+  }
+  function persistModule(id){
+    try { sessionStorage.setItem("devdeck.module", id); } catch(e){}
+    try {
+      history.replaceState(null, "",
+        location.pathname + location.search + "#" + id);
+    } catch(e){}
+  }
+  function go(id, keepUrl){
+    /* keepUrl: initial restore must not rewrite the URL before a
+       sign-in return fragment in the hash has been consumed. */
+    if(validModule(id) && !keepUrl) persistModule(id);
     if(id === "insights") renderInsights();
-    if(id === "github") renderGithubTab();
+    if(id === "github"){ renderTabs(); renderLaunch(); renderGitHub(); renderGithubTab(); }
+    if(id === "launch"){ renderTabs(); renderLaunch(); renderGitHub(); }
     if(id === "account") renderAccount();
     if(id === "onboarding") renderOnboarding();
     document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.dataset.view === id); });
@@ -1889,6 +1925,11 @@ code, pre, kbd, samp, .mono {
   }
   document.querySelectorAll("[data-goto]").forEach(function(b){
     b.addEventListener("click", function(){ go(b.dataset.goto); });
+  });
+  window.addEventListener("hashchange", function(){
+    if(document.body.classList.contains("logged-out")) return;
+    var id = hashModule();
+    if(id) go(id);
   });
 
   /* ---------- Toast ---------- */
@@ -2125,8 +2166,17 @@ code, pre, kbd, samp, .mono {
   }
   function loadGithubMonitor(){
     var client = ghClient();
-    if(!client){
-      ghMon.error = "GitHub is unavailable right now. Please try again in a moment.";
+    var required = ["getUser", "listRepos", "listCommits",
+      "listReleases", "countOpenPullRequests"];
+    var ready = !!client && required.every(function(name){
+      return typeof client[name] === "function";
+    });
+    if(!ready){
+      // An older cached github.js can lack the monitoring methods;
+      // never sit on "Checking GitHub…" — say so and offer retry.
+      ghMon.loading = false;
+      ghMon.error = "DevDeck could not load its GitHub tools. " +
+        "Refresh the page and try again.";
       paintGithubMonitor();
       return;
     }
@@ -2134,7 +2184,20 @@ code, pre, kbd, samp, .mono {
     var checked = document.getElementById("ghmon-checked");
     if(checked) checked.textContent = ghCheckedText();
     paintGithubMonitor();
-    Promise.all([client.getUser(), client.listRepos()])
+    function fail(err){
+      ghMon.loading = false;
+      ghMon.error = (err && err.message) ? err.message
+        : "Could not load your GitHub data. Please try again.";
+      paintGithubMonitor();
+    }
+    var first;
+    try {
+      first = Promise.all([client.getUser(), client.listRepos()]);
+    } catch (err) {
+      fail(err);
+      return;
+    }
+    first
     .then(function(res){
       var user = res[0], repos = res[1].repos || [];
       var capped = !!res[1].capped;
@@ -2145,23 +2208,26 @@ code, pre, kbd, samp, .mono {
       });
       if(!releaseRepos.length) releaseRepos = top;
       releaseRepos = releaseRepos.slice(0, 5);
-      function settle(promise, fallback){
-        return promise.then(function(v){ return v; },
+      function settle(makePromise, fallback){
+        var promise;
+        try { promise = makePromise(); }
+        catch (e) { return Promise.resolve(fallback); }
+        return Promise.resolve(promise).then(function(v){ return v; },
           function(){ return fallback; });
       }
       var jobs = [];
       top.forEach(function(r){
-        jobs.push(settle(client.listCommits(r.fullName, 3), null)
+        jobs.push(settle(function(){ return client.listCommits(r.fullName, 3); }, null)
           .then(function(commits){
             return { kind:"commits", repo:r.fullName, value:commits };
           }));
-        jobs.push(settle(client.countOpenPullRequests(r.fullName), null)
+        jobs.push(settle(function(){ return client.countOpenPullRequests(r.fullName); }, null)
           .then(function(count){
             return { kind:"prs", repo:r.fullName, value:count };
           }));
       });
       releaseRepos.forEach(function(r){
-        jobs.push(settle(client.listReleases(r.fullName, 2), null)
+        jobs.push(settle(function(){ return client.listReleases(r.fullName, 2); }, null)
           .then(function(rels){
             return { kind:"releases", repo:r.fullName, value:rels };
           }));
@@ -2195,12 +2261,7 @@ code, pre, kbd, samp, .mono {
         ghMon.loading = false;
         paintGithubMonitor();
       });
-    }, function(err){
-      ghMon.loading = false;
-      ghMon.error = (err && err.message) ? err.message
-        : "Could not load your GitHub data. Please try again.";
-      paintGithubMonitor();
-    });
+    }).catch(fail);
   }
   function paintGithubMonitor(){
     var body = document.getElementById("ghmon-body");
@@ -2339,7 +2400,7 @@ code, pre, kbd, samp, .mono {
                         : "No repositories yet") + '</div><p>' +
         (d.repos.length
           ? "Try a different search."
-          : "Create a repository from the Launch tab, or on GitHub, " +
+          : "Create a repository from the GitHub tab, or on GitHub, " +
             "and it will appear here.") + '</p></div>') +
       '</div>';
     /* Recent commits */
@@ -2448,7 +2509,7 @@ code, pre, kbd, samp, .mono {
     if(noRepo.length){
       open.push({t:"No repository linked for " + noRepo.length + " product" + (noRepo.length > 1 ? "s" : ""),
         s:noRepo.map(function(p){ return p.name; }).join(", ") +
-          " — link one repository per product in the Launch tab before launching.",
+          " — link one repository per product in the GitHub tab before launching.",
         act:"launch", label:"Open Launch"});
     }
 
@@ -2568,7 +2629,7 @@ code, pre, kbd, samp, .mono {
   function ghCardHTML(){
     if(githubConnected){
       return '<div class="gh-main"><h3>GitHub connected <span class="pill green">Connected</span></h3>' +
-        '<p>Create or link a repository for each product, upload and edit its files, and publish real releases from the Launch tab. DevDeck changes GitHub only when you confirm.</p></div>' +
+        '<p>Create or link a repository for each product and upload and edit its files here in the GitHub tab; publish real releases from the Launch tab. DevDeck changes GitHub only when you confirm.</p></div>' +
         '<button type="button" class="btn" data-gh="disconnect">Disconnect</button>';
     }
     var reconnect = githubNeedsReconnect();
@@ -2583,7 +2644,7 @@ code, pre, kbd, samp, .mono {
   }
   function renderGitHub(){
     refreshGithubState();
-    ["gh-home","gh-launch"].forEach(function(id){
+    ["gh-home","gh-github"].forEach(function(id){
       var el = document.getElementById(id);
       if(!el) return;
       el.innerHTML = ghCardHTML();
@@ -2601,7 +2662,7 @@ code, pre, kbd, samp, .mono {
     refreshGithubState();
     var reconnect = githubNeedsReconnect();
     document.getElementById("github-modal-sub").textContent = githubConnected
-      ? "GitHub is connected in this session. You can create or link repositories, upload and edit files, and publish releases from the Launch tab."
+      ? "GitHub is connected in this session. You can create or link repositories and upload and edit files in the GitHub tab, and publish releases from the Launch tab."
       : (reconnect
         ? "Reconnect GitHub to create or link repositories, use Files and publish releases. The connection stays on this device for this session, so reconnecting after a new sign-in, a new browser session or on another device is normal."
         : "Connect GitHub to create or link real repositories, upload and edit files, and publish real releases from DevDeck.");
@@ -2959,17 +3020,24 @@ code, pre, kbd, samp, .mono {
     return projects.filter(function(p){ return p.id === launchId; })[0] || projects[0];
   }
   function renderTabs(){
-    var wrap = document.getElementById("launch-tabs");
-    wrap.innerHTML = "";
-    projects.forEach(function(p){
-      var c = document.createElement("button");
-      c.className = "chip" + (p.id === launchId ? " active" : "");
-      c.setAttribute("role", "tab");
-      c.setAttribute("aria-selected", p.id === launchId ? "true" : "false");
-      c.innerHTML = '<span class="cdot"></span>' + esc(p.name);
-      c.addEventListener("click", function(){ selectLaunch(p.id); });
-      wrap.appendChild(c);
+    /* One selected product, shared by the Launch and GitHub tabs:
+       Launch publishes it, GitHub shows its repository and files. */
+    ["launch-tabs","github-tabs"].forEach(function(wrapId){
+      var wrap = document.getElementById(wrapId);
+      if(!wrap) return;
+      wrap.innerHTML = "";
+      projects.forEach(function(p){
+        var c = document.createElement("button");
+        c.className = "chip" + (p.id === launchId ? " active" : "");
+        c.setAttribute("role", "tab");
+        c.setAttribute("aria-selected", p.id === launchId ? "true" : "false");
+        c.innerHTML = '<span class="cdot"></span>' + esc(p.name);
+        c.addEventListener("click", function(){ selectLaunch(p.id); });
+        wrap.appendChild(c);
+      });
     });
+    var np = document.getElementById("github-noproject");
+    if(np) np.style.display = projects.length ? "none" : "";
   }
   function renderLaunch(){
     persist();
@@ -2978,6 +3046,8 @@ code, pre, kbd, samp, .mono {
     document.getElementById("launch-main").style.display = p ? "" : "none";
     if(!p){
       document.getElementById("launch-tabs").innerHTML = "";
+      document.getElementById("github-tabs").innerHTML = "";
+      document.getElementById("launch-gh-status").innerHTML = "";
       document.getElementById("repo-panel").innerHTML = "";
       document.getElementById("files-panel").innerHTML = "";
       document.getElementById("checklist").innerHTML = "";
@@ -3000,6 +3070,35 @@ code, pre, kbd, samp, .mono {
       '<span class="pill '+(pend.length ? "amber" : "green")+'">Checklist '+prog.done+'/'+prog.total+'</span>' +
       '<span class="pill '+(p.repo ? "gray" : "amber")+'">' + (p.repo ? '<span class="mono">'+esc(p.repo)+'</span>' : 'No repository linked') + '</span>';
     document.getElementById("launch-btn").setAttribute("aria-label", "Launch " + p.name);
+    refreshGithubState();
+    var ls = document.getElementById("launch-gh-status");
+    if(ls){
+      var lsText, lsBtn, lsAct;
+      if(!githubConnected){
+        lsText = "<b>" + (githubNeedsReconnect() ? "Reconnect GitHub" : "Connect GitHub") +
+          " to launch.</b> Launching publishes a real release" +
+          (p.repo ? ' to <span class="mono">' + esc(p.repo) + "</span>" : "") +
+          " — connect in the GitHub tab, then launch from here.";
+        lsBtn = githubNeedsReconnect() ? "Reconnect GitHub" : "Connect GitHub";
+        lsAct = "connect";
+      } else if(!p.repo){
+        lsText = "<b>No repository linked yet.</b> Create or link a repository for " +
+          esc(p.name) + " in the GitHub tab — launching then publishes a real release there.";
+        lsBtn = "Open GitHub tab"; lsAct = "github";
+      } else {
+        lsText = "<b>Publishing to GitHub:</b> launching " + esc(p.name) +
+          ' publishes a real release to <span class="mono">' + esc(p.repo) +
+          "</span>. Repository and files are managed in the GitHub tab.";
+        lsBtn = "Open GitHub tab"; lsAct = "github";
+      }
+      ls.innerHTML = '<div class="repo-row"><span class="gh-ic" style="width:42px;height:42px">' + GH_ICON + "</span>" +
+        '<div style="flex:1;min-width:200px"><div class="rs">' + lsText + "</div></div>" +
+        '<button type="button" class="btn" id="launch-gh-btn">' + lsBtn + "</button></div>";
+      document.getElementById("launch-gh-btn").addEventListener("click", function(){
+        if(lsAct === "connect") openGitHub("launch");
+        else go("github");
+      });
+    }
     var rp = document.getElementById("repo-panel");
     rp.innerHTML = '<div class="repo-row"><span class="gh-ic" style="width:42px;height:42px">'+GH_ICON+'</span>' +
       '<div style="flex:1;min-width:200px"><div class="rt">' + esc(p.name) + ' repository</div>' +
@@ -3931,7 +4030,7 @@ code, pre, kbd, samp, .mono {
           ? (p.repoVerified
             ? "Verified on GitHub: " + p.repo + " — " + repoStatusText(p) + "."
             : "Repository name saved: " + p.repo + ", but not checked on GitHub yet. Connect GitHub and link it again to verify.")
-          : "No repository linked yet for " + p.name + ". Connect GitHub and link one in the Launch tab." },
+          : "No repository linked yet for " + p.name + ". Connect GitHub and link one in the GitHub tab." },
       { t:"Website status",
         result: "notchecked",
         s: "Not checked yet. Live up/down checks are coming soon, so DevDeck does not fake a pass." },
@@ -4326,7 +4425,7 @@ code, pre, kbd, samp, .mono {
     launchId = np.id;
     syncWorkspace();
     closeModals(); renderAll();
-    toast(name + " added to your private workspace. Next: connect GitHub and link its repository in the Launch tab.");
+    toast(name + " added to your private workspace. Next: connect GitHub and link its repository in the GitHub tab.");
     go("projects");
   });
 
@@ -4409,7 +4508,7 @@ code, pre, kbd, samp, .mono {
           esc(repoStatusText(p)) + '</span>' : "No repository linked yet") + '</span>' +
         '<span style="margin-left:auto"><button type="button" class="btn small" data-acct-repo="' + esc(p.id) + '">' +
         (p.repo ? "Change" : "Link repository") + '</button></span></div>';
-    }).join("") : '<div class="acct-row"><span class="v" style="color:var(--muted);font-weight:600">No projects yet — add one, then link its repository here or in the Launch tab.</span></div>';
+    }).join("") : '<div class="acct-row"><span class="v" style="color:var(--muted);font-weight:600">No projects yet — add one, then link its repository here or in the GitHub tab.</span></div>';
     document.querySelectorAll("[data-acct-repo]").forEach(function(b){
       b.addEventListener("click", function(){
         var p = projects.filter(function(x){ return x.id === b.dataset.acctRepo; })[0];
@@ -4810,7 +4909,7 @@ code, pre, kbd, samp, .mono {
     avatar.title = user.name;
     document.body.classList.remove("logged-out");
     renderAll();
-    go("home");
+    go(restoreModule());
     startAccountSync();
     /* If the account already has a saved name/phone, prefer it. */
     if(auth && auth.getProfile){
@@ -4888,21 +4987,21 @@ code, pre, kbd, samp, .mono {
 
   /* ---------- Init: restore the session, or show sign-in ---------- */
   renderAll();
-  go("home");
+  go(restoreModule(), true);
   if(auth){
     var oauthErrorMessage = null;
     auth.consumeOAuthReturn().then(function(result){
       if(result && result.error){
-        try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+        try { history.replaceState(null, "", location.pathname + location.search + "#" + restoreModule()); } catch(e){}
         oauthErrorMessage = result.intent === "github-connect"
-          ? "GitHub connection did not complete. Nothing was changed — you can try connecting again from the Launch tab."
+          ? "GitHub connection did not complete. Nothing was changed — you can try connecting again from the GitHub tab."
           : result.intent === "github-login"
             ? "GitHub sign-in did not complete. Please try again, or sign in with the 6-digit code we email you."
             : "Google sign-in did not complete. Please try again, or sign in with the 6-digit code we email you.";
         return auth.getValidSession();
       }
       if(result && result.session){
-        try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+        try { history.replaceState(null, "", location.pathname + location.search + "#" + restoreModule()); } catch(e){}
         if(result.accountMismatch){
           /* A connect round-trip landed in a different account.
              Refuse the switch: sign that session out and ask the
@@ -4937,7 +5036,7 @@ code, pre, kbd, samp, .mono {
         if(result.intent === "github-connect"){
           refreshGithubState();
           pendingGithubToast = githubConnected
-            ? "GitHub connected. Link a repository in the Launch tab, then launch to publish a real release."
+            ? "GitHub connected. Link a repository in the GitHub tab, then launch from the Launch tab to publish a real release."
             : "GitHub sign-in finished, but no repository connection was returned. Press Connect GitHub to try again.";
         }
         /* Same phone-mandatory gate as every other sign-in: no

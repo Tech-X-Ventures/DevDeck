@@ -239,11 +239,40 @@
         body = JSON.stringify(options.body);
         headers["Content-Type"] = "application/json";
       }
-      return fetchImpl(url, {
+      // Never spin forever on a hung connection: abort after a
+      // timeout and report it honestly. Uploads pass a longer
+      // timeoutMs. Guarded so Node test harnesses without
+      // AbortController still work.
+      var timeoutMs = typeof options.timeoutMs === "number"
+        ? options.timeoutMs
+        : (typeof config.timeoutMs === "number" ? config.timeoutMs : 20000);
+      var controller = null, timer = null, timedOut = false;
+      var fetchOptions = {
         method: options.method || "GET",
         headers: headers,
         body: body
-      }).then(function (res) {
+      };
+      if (timeoutMs > 0 && typeof AbortController !== "undefined") {
+        controller = new AbortController();
+        fetchOptions.signal = controller.signal;
+        timer = setTimeout(function () {
+          timedOut = true;
+          try { controller.abort(); } catch (e) {}
+        }, timeoutMs);
+      }
+      function clearTimer() {
+        if (timer !== null) { clearTimeout(timer); timer = null; }
+      }
+      var fetchPromise;
+      try {
+        fetchPromise = fetchImpl(url, fetchOptions);
+      } catch (e) {
+        clearTimer();
+        return Promise.reject(new Error(
+          "Could not reach GitHub. Check your connection and try again."));
+      }
+      return Promise.resolve(fetchPromise).then(function (res) {
+        clearTimer();
         return res.text().then(function (text) {
           var data = null;
           try { data = text ? JSON.parse(text) : null; } catch (e) {}
@@ -259,6 +288,12 @@
           return data;
         });
       }, function () {
+        clearTimer();
+        if (timedOut) {
+          throw new Error(
+            "GitHub took too long to respond. " +
+            "Check your connection and try again.");
+        }
         throw new Error(
           "Could not reach GitHub. Check your connection and try again.");
       });
@@ -341,6 +376,7 @@
         releaseId + "/assets?name=" + encodeURIComponent(file.name);
       return request(url, {
         method: "POST",
+        timeoutMs: 180000,
         rawBody: file,
         contentType: file.type || "application/octet-stream"
       }).then(function (data) {
@@ -555,6 +591,7 @@
       if (options.branch) body.branch = options.branch;
       return request(contentsUrl(clean, path), {
         method: "PUT",
+        timeoutMs: 120000,
         context: "contents",
         body: body
       }).then(function (data) {
