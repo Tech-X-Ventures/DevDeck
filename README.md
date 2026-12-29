@@ -18,6 +18,11 @@ account, so signing in again brings your projects and data back.
 - **Home** — all your products at a glance: live status, latest version,
   checklist progress, and what needs attention.
 - **Projects** — every product with Preview and Test actions.
+- **Insights** — checklist progress, latest versions, and honest
+  not-tracked-yet states until real metrics are measured.
+- **GitHub** — monitor your connected GitHub account: repositories,
+  recent commits, releases, open issues and pull requests, and
+  repositories that have gone quiet, read live from GitHub.
 - **Launch** — connect GitHub, then create a new repository for a
   product from inside DevDeck (private or public, with a README) or
   link a real repository you already have (picked from your
@@ -29,8 +34,6 @@ account, so signing in again brings your projects and data back.
   release notes, and an optional APK file. Without a file, the release
   is published with notes only. Nothing is recorded as changed or
   launched until GitHub confirms it.
-- **Insights** — checklist progress, latest versions, and honest
-  not-tracked-yet states until real metrics are measured.
 
 ## GitHub connection
 
@@ -52,5 +55,5 @@ Every new user starts with a completely fresh, empty workspace.
 Live — v1.0.4. Email, Google and GitHub sign-in, GitHub connection with
 repository creation, real repository linking, file upload and editing,
 and release publishing, private workspaces,
-projects, launch checklist, feedback and Insights work today. Coming
+projects, launch checklist, feedback, Insights and GitHub monitoring work today. Coming
 soon: download counts and live-site checks.

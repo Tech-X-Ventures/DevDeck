@@ -24,6 +24,9 @@
  *     {contentBase64:"…", message:"Update app.js", sha:"…", branch:"main"});
  *   gh.deleteFile("owner/name", "src/app.js",
  *     {message:"Delete app.js", sha:"…", branch:"main"});
+ *   gh.getUser(); gh.listCommits("owner/name", 3);
+ *   gh.listReleases("owner/name", 3);
+ *   gh.countOpenPullRequests("owner/name");
  */
 (function (global) {
   "use strict";
@@ -262,12 +265,25 @@
     }
 
     function repoInfo(data) {
+      data = data || {};
       return {
         fullName: data.full_name,
+        name: data.name || "",
+        owner: (data.owner && data.owner.login) || "",
+        description: data.description || "",
         defaultBranch: data.default_branch || "",
         htmlUrl: data.html_url || "",
         privateRepo: !!data.private,
-        canPush: !!(data.permissions && data.permissions.push)
+        canPush: !!(data.permissions && data.permissions.push),
+        language: data.language || "",
+        stars: data.stargazers_count || 0,
+        forks: data.forks_count || 0,
+        // GitHub counts open pull requests inside open_issues_count.
+        openIssues: data.open_issues_count || 0,
+        updatedAt: data.updated_at || "",
+        pushedAt: data.pushed_at || "",
+        archived: !!data.archived,
+        fork: !!data.fork
       };
     }
 
@@ -576,6 +592,99 @@
       });
     }
 
+    // The connected GitHub account, for the monitoring tab.
+    // totalPrivateRepos is only present when the token may see
+    // it; it stays null (not zero) when GitHub does not say.
+    function getUser() {
+      return request(API_BASE + "/user").then(function (data) {
+        data = data || {};
+        return {
+          login: data.login || "",
+          name: data.name || "",
+          avatarUrl: data.avatar_url || "",
+          htmlUrl: data.html_url || "",
+          publicRepos: typeof data.public_repos === "number"
+            ? data.public_repos : null,
+          totalPrivateRepos: typeof data.total_private_repos === "number"
+            ? data.total_private_repos : null,
+          followers: data.followers || 0,
+          following: data.following || 0
+        };
+      });
+    }
+
+    function cappedCount(value, fallback, max) {
+      var n = parseInt(value, 10);
+      if (!n || n < 1) n = fallback;
+      return Math.min(n, max);
+    }
+
+    // Latest commits on the default branch, newest first.
+    // An empty repository (409) honestly means no commits yet.
+    function listCommits(repo, perPage) {
+      var clean;
+      try { clean = requireRepo(repo); }
+      catch (e) { return Promise.reject(e); }
+      return request(API_BASE + "/repos/" + clean +
+        "/commits?per_page=" + cappedCount(perPage, 3, 30))
+        .then(function (data) {
+          return (Array.isArray(data) ? data : []).map(function (item) {
+            item = item || {};
+            var commit = item.commit || {};
+            var author = commit.author || {};
+            return {
+              sha: item.sha || "",
+              shortSha: String(item.sha || "").slice(0, 7),
+              message: String(commit.message || "").split("\n")[0],
+              authorName: author.name || "",
+              authorLogin: (item.author && item.author.login) || "",
+              date: author.date || "",
+              htmlUrl: item.html_url || ""
+            };
+          });
+        }, function (err) {
+          if (err && err.status === 409) return [];
+          throw err;
+        });
+    }
+
+    // Recent releases, newest first as GitHub returns them.
+    function listReleases(repo, perPage) {
+      var clean;
+      try { clean = requireRepo(repo); }
+      catch (e) { return Promise.reject(e); }
+      return request(API_BASE + "/repos/" + clean +
+        "/releases?per_page=" + cappedCount(perPage, 3, 30))
+        .then(function (data) {
+          return (Array.isArray(data) ? data : []).map(function (item) {
+            item = item || {};
+            return {
+              tag: item.tag_name || "",
+              name: item.name || item.tag_name || "",
+              publishedAt: item.published_at || item.created_at || "",
+              htmlUrl: item.html_url || "",
+              draft: !!item.draft,
+              prerelease: !!item.prerelease
+            };
+          });
+        });
+    }
+
+    // Open pull requests in one repository, via search (one
+    // small request, count only). Callers cap how many
+    // repositories they ask about so the API is not hammered.
+    function countOpenPullRequests(repo) {
+      var clean;
+      try { clean = requireRepo(repo); }
+      catch (e) { return Promise.reject(e); }
+      var q = "repo:" + clean + " type:pr state:open";
+      return request(API_BASE + "/search/issues?per_page=1&q=" +
+        encodeURIComponent(q)).then(function (data) {
+          return (data && typeof data.total_count === "number")
+            ? data.total_count : 0;
+        });
+    }
+
     return {
       listRepos: listRepos,
       verifyRepo: verifyRepo,
@@ -586,7 +695,11 @@
       listContents: listContents,
       getFile: getFile,
       putFile: putFile,
-      deleteFile: deleteFile
+      deleteFile: deleteFile,
+      getUser: getUser,
+      listCommits: listCommits,
+      listReleases: listReleases,
+      countOpenPullRequests: countOpenPullRequests
     };
   }
 
