@@ -683,6 +683,14 @@
   .files-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:15px 18px 12px}
   .files-head h3{margin:0;font-size:16px;font-weight:800}
   .files-head .sub{width:100%;font-size:13px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+  .hosting-body{padding:0 18px 16px}
+  .hosting-body .notice{margin:0 0 12px}
+  .hosting-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+  .hosting-actions .btn{min-height:44px}
+  .hosting-url{font-size:14px;font-weight:800;overflow-wrap:anywhere;margin:2px 0 4px}
+  .hosting-url a{color:var(--red);text-decoration:none}
+  .hosting-url a:hover{text-decoration:underline}
+  .hosting-meta{font-size:13px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere;margin:0 0 12px}
   .files-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding:0 18px 14px}
   .files-tools .searchbox{flex:1;min-width:170px}
   .files-tools .searchbox input{width:100%;height:42px;border:1px solid var(--line);background:var(--surface);
@@ -1128,6 +1136,7 @@ code, pre, kbd, samp, .mono {
       <button type="button" class="btn primary" data-add-project>Add your first project</button>
     </div>
     <div class="panel" id="repo-panel" style="margin-bottom:16px"></div>
+    <div class="panel" id="hosting-panel" style="margin-bottom:16px"></div>
     <div class="panel" id="files-panel" style="margin-bottom:16px"></div>
     <p class="ghmon-note" id="ghmon-checked" style="margin:10px 0 0"></p>
     <div id="ghmon-body" style="margin-top:16px"></div>
@@ -1217,7 +1226,7 @@ code, pre, kbd, samp, .mono {
       <details>
         <summary>How does the GitHub connection work?</summary>
         <div class="ans">
-          <p>Continuing with GitHub at sign-in only signs you in — it does not give DevDeck access to your repositories. Repository access is a separate step: when you press Connect GitHub, GitHub shows its own consent screen asking for permission to read and write your repositories, including private ones, so DevDeck can create repositories for you, check linked repositories, upload and edit their files, and publish releases for you. DevDeck changes a repository only when you create, upload, edit, delete or launch and confirm in DevDeck. DevDeck never sees or asks for your GitHub password.</p>
+          <p>Continuing with GitHub at sign-in only signs you in — it does not give DevDeck access to your repositories. Repository access is a separate step: when you press Connect GitHub, GitHub shows its own consent screen asking for permission to read and write your repositories, including private ones, so DevDeck can create repositories for you, check linked repositories, upload and edit their files, publish releases for you, and turn website hosting on or off for a linked repository. DevDeck changes a repository only when you create, upload, edit, delete, launch, or turn hosting on or off and confirm in DevDeck. DevDeck never sees or asks for your GitHub password.</p>
           <p>The connection stays on this device for this session, so you may be asked to reconnect after signing in again, in a new browser session, or on another device. You can disconnect here at any time from Profile &amp; settings, and revoke DevDeck's access completely anytime in your GitHub settings under Applications. Your linked repositories stay saved, but launching pauses until you reconnect.</p>
         </div>
       </details>
@@ -1254,9 +1263,16 @@ code, pre, kbd, samp, .mono {
               <details class="faq">
           <summary>What is the GitHub tab?</summary>
           <div class="ans">
-          <p>The GitHub tab is where each product's repository and files live: connect GitHub, create or link a repository, and upload, edit or delete files. It also monitors your connected GitHub account: your repositories, recent commits, releases, open issues and pull requests, and repositories that have gone quiet. Monitoring reads live from GitHub when you open or refresh the tab; file changes happen only when you confirm them. Publishing a release stays in the Launch tab.</p>
+          <p>The GitHub tab is where each product's repository and files live: connect GitHub, create or link a repository, upload, edit or delete files, and turn website hosting on or off. It also monitors your connected GitHub account: your repositories, recent commits, releases, open issues and pull requests, and repositories that have gone quiet. Monitoring reads live from GitHub when you open or refresh the tab; file and hosting changes happen only when you confirm them. Publishing a release stays in the Launch tab.</p>
           </div>
         </details>
+<details>
+        <summary>How does website hosting work?</summary>
+        <div class="ans">
+          <p>In the GitHub tab, each product with a linked repository has a Website hosting panel. Press Enable hosting and DevDeck finds your index.html itself — in the repository root or the docs folder — then, after you confirm, your website goes public at your-username.github.io/repository-name. The panel shows Building until GitHub confirms the site is live, with an Open live site button and a Refresh status button. Editing and saving files in DevDeck updates the live website. Disable hosting turns it off again; your repository and files stay untouched.</p>
+          <p>Hosting is free and for static websites only (HTML, CSS and JavaScript — no server backend), and free hosting needs a public repository. DevDeck never changes a repository's visibility for you.</p>
+        </div>
+      </details>
 <details>
         <summary>How does the feedback inbox work?</summary>
         <div class="ans">
@@ -1272,7 +1288,7 @@ code, pre, kbd, samp, .mono {
       <details>
         <summary>What is live today, and what is coming soon?</summary>
         <div class="ans">
-          <p>Live today: email sign-in with a 6-digit code, Google and GitHub sign-in (a phone number is required for your account), connecting GitHub to create or link real repositories, upload and edit files, and publish real releases, your private workspace, projects, launch checklist, changelog, feedback inbox and Insights — your data follows your account when you sign in again. Coming soon: download counts and live-site checks. Numbers shown come from your own workspace; anything not measured yet says so instead of showing a made-up figure.</p>
+          <p>Live today: email sign-in with a 6-digit code, Google and GitHub sign-in (a phone number is required for your account), connecting GitHub to create or link real repositories, upload and edit files, publish real releases, and turn on free website hosting for a linked repository, your private workspace, projects, launch checklist, changelog, feedback inbox and Insights — your data follows your account when you sign in again. Coming soon: download counts and live-site checks. Numbers shown come from your own workspace; anything not measured yet says so instead of showing a made-up figure.</p>
         </div>
       </details>
       <details>
@@ -1294,7 +1310,7 @@ code, pre, kbd, samp, .mono {
       <h3>What DevDeck keeps</h3>
       <p>To run your workspace, DevDeck keeps the details you give it: your name, email and phone number for sign-in — a phone number is required for every account, including Google and GitHub sign-in — the projects you add, their linked repositories, releases and checklist progress, feedback sent to your products, and your preferences such as theme and notifications.</p>
       <h3>GitHub connection</h3>
-      <p>Continuing with GitHub at sign-in shares only your GitHub profile name and email with DevDeck; DevDeck never sees your GitHub password. Repository access is separate: only when you press Connect GitHub does GitHub ask your permission for DevDeck to read and write your repositories, including private ones, so it can create repositories, check linked repositories, upload and edit files, and publish releases — only when you do those things in DevDeck and confirm. The connection stays on this device for this session and is never part of your synced workspace, so you may need to reconnect on another device or in a new session. You can disconnect in DevDeck anytime, and revoke DevDeck's access completely anytime in your GitHub settings under Applications.</p>
+      <p>Continuing with GitHub at sign-in shares only your GitHub profile name and email with DevDeck; DevDeck never sees your GitHub password. Repository access is separate: only when you press Connect GitHub does GitHub ask your permission for DevDeck to read and write your repositories, including private ones, so it can create repositories, check linked repositories, upload and edit files, publish releases, and turn website hosting on or off — only when you do those things in DevDeck and confirm. The connection stays on this device for this session and is never part of your synced workspace, so you may need to reconnect on another device or in a new session. You can disconnect in DevDeck anytime, and revoke DevDeck's access completely anytime in your GitHub settings under Applications.</p>
       <h3>What DevDeck does not do</h3>
       <ul>
         <li>DevDeck does not sell your data.</li>
@@ -1496,7 +1512,7 @@ code, pre, kbd, samp, .mono {
     <p class="msub" id="github-modal-sub" style="margin-top:6px"></p>
     <div class="teststeps" style="margin-top:4px">
       <div class="teststep"><span class="tic">1</span><div><div class="tt">GitHub asks your permission</div><div class="ts">GitHub shows its own consent screen for repository access — reading and writing your repositories, including private ones — so DevDeck can create repositories, check linked repositories, upload and edit files, and publish releases. Signing in with GitHub alone does not grant this.</div></div></div>
-      <div class="teststep"><span class="tic">2</span><div><div class="tt">DevDeck changes GitHub only when you confirm</div><div class="ts">Create or link one repository per product, upload and edit its files, then launch from the Launch tab. Every change is a real commit or release on GitHub, made only after you confirm it in DevDeck.</div></div></div>
+      <div class="teststep"><span class="tic">2</span><div><div class="tt">DevDeck changes GitHub only when you confirm</div><div class="ts">Create or link one repository per product, upload and edit its files, turn on website hosting, then launch from the Launch tab. Every change is a real commit or release on GitHub, made only after you confirm it in DevDeck.</div></div></div>
       <div class="teststep"><span class="tic">3</span><div><div class="tt">No password, revoke anytime</div><div class="ts">DevDeck never sees your GitHub password. Disconnect here anytime, or revoke DevDeck's access completely in your GitHub settings under Applications.</div></div></div>
     </div>
     <div class="notice gray" id="github-modal-note"></div>
@@ -1666,7 +1682,7 @@ code, pre, kbd, samp, .mono {
 <div class="toast" id="toast" role="status"></div>
 
 <script src="auth.js?v=1.0.5.1"></script>
-<script src="github.js?v=1.0.5.1"></script>
+<script src="github.js?v=1.0.5.2"></script>
 <script>
 (function(){
   "use strict";
@@ -2644,7 +2660,7 @@ code, pre, kbd, samp, .mono {
   function ghCardHTML(){
     if(githubConnected){
       return '<div class="gh-main"><h3>GitHub connected <span class="pill green">Connected</span></h3>' +
-        '<p>Create or link a repository for each product and upload and edit its files here in the GitHub tab; publish real releases from the Launch tab. DevDeck changes GitHub only when you confirm.</p></div>' +
+        '<p>Create or link a repository for each product, upload and edit its files, and turn on website hosting here in the GitHub tab; publish real releases from the Launch tab. DevDeck changes GitHub only when you confirm.</p></div>' +
         '<button type="button" class="btn" data-gh="disconnect">Disconnect</button>';
     }
     var reconnect = githubNeedsReconnect();
@@ -2685,7 +2701,7 @@ code, pre, kbd, samp, .mono {
       svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',18) +
       '<div>' + (githubConnected
         ? "<b>Connected.</b> Disconnecting here removes the connection from this device. To revoke DevDeck's access completely, remove it in your GitHub settings under Applications."
-        : "<b>You stay in control.</b> GitHub asks for repository permission on its own consent screen. DevDeck never sees your GitHub password, changes a repository only when you create, upload, edit, delete or launch and confirm, and you can revoke access anytime in your GitHub settings under Applications.") +
+        : "<b>You stay in control.</b> GitHub asks for repository permission on its own consent screen. DevDeck never sees your GitHub password, changes a repository only when you create, upload, edit, delete, launch, or turn hosting on or off and confirm, and you can revoke access anytime in your GitHub settings under Applications.") +
       '</div>';
     document.getElementById("github-continue").innerHTML = githubConnected
       ? "Disconnect GitHub"
@@ -3064,6 +3080,7 @@ code, pre, kbd, samp, .mono {
       document.getElementById("github-tabs").innerHTML = "";
       document.getElementById("launch-gh-status").innerHTML = "";
       document.getElementById("repo-panel").innerHTML = "";
+      document.getElementById("hosting-panel").innerHTML = "";
       document.getElementById("files-panel").innerHTML = "";
       document.getElementById("checklist").innerHTML = "";
       document.getElementById("releases").innerHTML = "";
@@ -3156,8 +3173,423 @@ code, pre, kbd, samp, .mono {
         '</div>' +
         '<span class="st status '+(r.state === "Live" ? "live" : "")+'"><span class="dot"></span>'+esc(r.state)+'</span></div>';
     }).join("") : '<div class="empty"><div class="big">No releases yet</div><p>Draft your first release, then launch it from here.</p></div>';
+    renderHosting(p);
     renderFiles(p);
     renderFeedback(p);
+  }
+
+  /* ---------- Website hosting (GitHub Pages) ----------
+     For the selected product's linked repository. Hosting is
+     turned on or off only after the user confirms in DevDeck;
+     status and the live link are whatever GitHub reports, and
+     the site is only called Live once GitHub says it is built.
+     DevDeck finds index.html itself (root first, then docs/) so
+     the user never makes a technical folder choice, and it
+     never changes a repository's visibility. */
+  var hostingState = { projectId:null, repo:null, info:null,
+                       loading:false, busy:false, error:"",
+                       loadedKey:"", notice:null };
+  var hostingToken = 0;
+  function hostingKey(p){
+    return p.id + "|" + (p.repo || "") + "|" +
+      (githubConnected ? "connected" : "off");
+  }
+  function expectedHostingUrl(p){
+    var parts = String(p.repo || "").split("/");
+    if(parts.length !== 2) return "";
+    var owner = parts[0], name = parts[1];
+    if(name.toLowerCase() === (owner + ".github.io").toLowerCase())
+      return "https://" + owner + ".github.io/";
+    return "https://" + owner + ".github.io/" + name + "/";
+  }
+  function hostingClient(){
+    var client = ghClient();
+    if(!client || !client.getPages || !client.enablePages ||
+       !client.disablePages || !client.detectWebsiteRoot) return null;
+    return client;
+  }
+  function hostingNoticeHTML(p){
+    var n = hostingState.notice;
+    if(!n || n.projectId !== p.id) return "";
+    return '<div class="notice ' + (n.ok ? "green" : "amber") + '">' +
+      svgIcon(n.ok
+        ? '<path d="m4.5 12.5 5 5 10-11"/>'
+        : '<path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4M12 17.5h.01"/>', 18) +
+      '<div style="flex:1;min-width:0">' + n.html + '</div>' +
+      '<button type="button" class="btn small" id="hosting-notice-close">Dismiss</button></div>';
+  }
+  function setHostingNotice(p, ok, html){
+    hostingState.notice = { projectId:p.id, ok:!!ok, html:html };
+  }
+  /* Once GitHub confirms the site is built, its address becomes
+     the project's live link so Preview and Launch use it too. */
+  function saveHostingLiveUrl(p, info){
+    if(info && info.enabled && info.live && info.url &&
+       p.liveUrl !== info.url){
+      p.liveUrl = info.url;
+      persist();
+    }
+  }
+  function loadHosting(p, force){
+    var client = hostingClient();
+    if(!client) return;
+    var key = hostingKey(p);
+    if(!force && (hostingState.loadedKey === key ||
+                  hostingState.loading)) return;
+    var token = ++hostingToken;
+    hostingState.loading = true;
+    hostingState.error = "";
+    client.getPages(p.repo).then(function(info){
+      if(token !== hostingToken) return;
+      hostingState.loading = false;
+      hostingState.info = info;
+      hostingState.loadedKey = key;
+      saveHostingLiveUrl(p, info);
+      if(launchProject() && launchProject().id === p.id)
+        renderHosting(p);
+    }, function(err){
+      if(token !== hostingToken) return;
+      hostingState.loading = false;
+      hostingState.info = null;
+      hostingState.loadedKey = key;
+      hostingState.error = err && err.message ? err.message
+        : "The hosting status could not be checked on GitHub.";
+      refreshGithubState();
+      if(launchProject() && launchProject().id === p.id)
+        renderHosting(p);
+    });
+  }
+  function renderHosting(p){
+    var panel = document.getElementById("hosting-panel");
+    if(!panel) return;
+    if(hostingState.projectId !== p.id ||
+       hostingState.repo !== (p.repo || null)){
+      hostingState = { projectId:p.id, repo:p.repo || null,
+        info:null, loading:false, busy:false, error:"",
+        loadedKey:"", notice:hostingState.notice &&
+          hostingState.notice.projectId === p.id
+          ? hostingState.notice : null };
+    }
+    refreshGithubState();
+    var head = '<div class="files-head"><h3>Website hosting</h3>' +
+      '<span class="sub">Put ' + esc(p.name) +
+      '\'s website live on the internet, free, from its linked ' +
+      'repository — no need to open GitHub. Static websites only ' +
+      '(HTML, CSS and JavaScript); a server backend does not run ' +
+      'on this hosting. Editing and saving files here updates ' +
+      'the live website.</span></div>';
+    function finish(body){
+      panel.innerHTML = head + '<div class="hosting-body">' +
+        hostingNoticeHTML(p) + body + '</div>';
+      var close = document.getElementById("hosting-notice-close");
+      if(close) close.addEventListener("click", function(){
+        hostingState.notice = null;
+        renderHosting(p);
+      });
+    }
+    if(!p.repo){
+      finish('<div class="notice amber">' + warnIcon +
+        '<div style="flex:1;min-width:0"><b>No repository linked yet.</b> ' +
+        'Link a repository for ' + esc(p.name) +
+        ' first — hosting publishes that repository as a website.</div>' +
+        '<button type="button" class="btn small primary" id="hosting-repo-btn">' +
+        'Create or link repository</button></div>');
+      document.getElementById("hosting-repo-btn")
+        .addEventListener("click", function(){ openRepo(p, null); });
+      return;
+    }
+    if(!githubConnected){
+      finish('<div class="notice amber">' + warnIcon +
+        '<div style="flex:1;min-width:0"><b>' +
+        (githubNeedsReconnect() ? "Reconnect GitHub" : "Connect GitHub") +
+        ' to use website hosting.</b> Checking or changing hosting for ' +
+        '<span class="mono">' + esc(p.repo) +
+        '</span> needs your GitHub connection in this session.</div>' +
+        '<button type="button" class="btn small primary" id="hosting-connect-btn">' +
+        (githubNeedsReconnect() ? "Reconnect GitHub" : "Connect GitHub") +
+        '</button></div>');
+      document.getElementById("hosting-connect-btn")
+        .addEventListener("click", function(){ openGitHub(null); });
+      return;
+    }
+    if(!p.repoVerified){
+      finish('<div class="notice amber">' + warnIcon +
+        '<div style="flex:1;min-width:0"><b>Repository not verified yet.</b> ' +
+        '<span class="mono">' + esc(p.repo) + '</span> is only a saved name. ' +
+        'Verify it on GitHub first, so hosting is turned on for the ' +
+        'right repository.</div>' +
+        '<button type="button" class="btn small primary" id="hosting-verify-btn">' +
+        'Verify repository</button></div>');
+      document.getElementById("hosting-verify-btn")
+        .addEventListener("click", function(){ openRepo(p, null); });
+      return;
+    }
+    if(!hostingClient()){
+      finish('<div class="notice amber">' + warnIcon +
+        '<div><b>Website hosting is unavailable right now.</b> ' +
+        'Refresh DevDeck and try again.</div></div>');
+      return;
+    }
+    var busy = hostingState.busy;
+    if(hostingState.loading && !hostingState.info){
+      finish('<p class="hosting-meta"><span class="spin"></span> ' +
+        'Checking hosting on GitHub…</p>');
+      loadHosting(p, false);
+      return;
+    }
+    if(hostingState.error){
+      finish('<div class="notice amber">' + warnIcon +
+        '<div style="flex:1;min-width:0"><b>Hosting status not checked.</b> ' +
+        esc(hostingState.error) + '</div>' +
+        '<button type="button" class="btn small" id="hosting-retry-btn">' +
+        'Try again</button></div>');
+      document.getElementById("hosting-retry-btn")
+        .addEventListener("click", function(){
+          hostingState.loadedKey = "";
+          hostingState.error = "";
+          loadHosting(p, true);
+          renderHosting(p);
+        });
+      return;
+    }
+    var info = hostingState.info;
+    if(!info){
+      finish('<p class="hosting-meta"><span class="spin"></span> ' +
+        'Checking hosting on GitHub…</p>');
+      loadHosting(p, false);
+      return;
+    }
+    if(info.enabled){
+      var statusPill = info.live
+        ? '<span class="pill green">Live</span>'
+        : (info.status === "errored"
+          ? '<span class="pill red">Build error</span>'
+          : '<span class="pill amber">Building</span>');
+      var url = info.url || expectedHostingUrl(p);
+      finish(
+        '<p class="hosting-meta">' + statusPill + ' ' +
+        (info.live
+          ? 'Your website is live.'
+          : (info.status === "errored"
+            ? 'GitHub could not build the website. Check the ' +
+              'index.html file, save a fix, then refresh the status.'
+            : 'GitHub is building your website. This usually ' +
+              'takes a minute — refresh the status to check.')) +
+        (info.sourcePath
+          ? ' Publishing from ' +
+            (info.sourcePath === "/docs"
+              ? 'the <span class="mono">docs</span> folder'
+              : 'the repository root') +
+            (info.sourceBranch
+              ? ' of branch <span class="mono">' +
+                esc(info.sourceBranch) + '</span>' : '') + '.'
+          : '') + '</p>' +
+        (url
+          ? '<p class="hosting-url"><a href="' + esc(url) +
+            '" target="_blank" rel="noopener noreferrer">' +
+            esc(url.replace(/^https?:\/\//, "")) + '</a></p>'
+          : '') +
+        '<div class="hosting-actions">' +
+        (url
+          ? '<a class="btn primary" style="display:inline-flex;align-items:center" href="' +
+            esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+            'Open live site ↗</a>' : '') +
+        '<button type="button" class="btn" id="hosting-refresh-btn"' +
+          (busy ? " disabled" : "") + '>Refresh status</button>' +
+        '<button type="button" class="btn" id="hosting-disable-btn"' +
+          (busy ? " disabled" : "") +
+          ' style="color:var(--red);border-color:var(--red)">' +
+          (busy ? "Working…" : "Disable hosting") + '</button>' +
+        '</div>');
+      document.getElementById("hosting-refresh-btn")
+        .addEventListener("click", function(){
+          hostingState.loadedKey = "";
+          loadHosting(p, true);
+          renderHosting(p);
+        });
+      document.getElementById("hosting-disable-btn")
+        .addEventListener("click", function(){ disableHosting(p); });
+      return;
+    }
+    /* Hosting is off. */
+    if(p.repoPrivate){
+      finish('<div class="notice amber">' + warnIcon +
+        '<div><b>Free website hosting needs a public repository.</b> ' +
+        '<span class="mono">' + esc(p.repo) + '</span> is private, so ' +
+        'hosting cannot be turned on for free. DevDeck never changes ' +
+        'a repository\'s visibility for you — if you want hosting, ' +
+        'make the repository public on GitHub yourself, then come ' +
+        'back and refresh.</div></div>' +
+        '<div class="hosting-actions">' +
+        '<button type="button" class="btn" id="hosting-refresh-btn"' +
+          (busy ? " disabled" : "") + '>Refresh status</button></div>');
+      document.getElementById("hosting-refresh-btn")
+        .addEventListener("click", function(){
+          hostingState.loadedKey = "";
+          verifyRepo(p.repo).then(function(fresh){
+            applyRepoInfo(p, fresh); persist();
+            loadHosting(p, true); renderHosting(p);
+          }, function(){ loadHosting(p, true); renderHosting(p); });
+        });
+      return;
+    }
+    finish(
+      '<p class="hosting-meta">Hosting is off. Turn it on and ' +
+      esc(p.name) + '\'s website will be public at ' +
+      '<span class="mono">' +
+      esc(expectedHostingUrl(p).replace(/^https?:\/\//, "")) +
+      '</span>. DevDeck finds your index.html itself — in the ' +
+      'repository root or the docs folder.</p>' +
+      '<div class="hosting-actions">' +
+      '<button type="button" class="btn primary" id="hosting-enable-btn"' +
+        (busy ? " disabled" : "") + '>' +
+        (busy ? "Working…" : "Enable hosting") + '</button>' +
+      '<button type="button" class="btn" id="hosting-refresh-btn"' +
+        (busy ? " disabled" : "") + '>Refresh status</button>' +
+      '</div>');
+    document.getElementById("hosting-enable-btn")
+      .addEventListener("click", function(){ enableHosting(p); });
+    document.getElementById("hosting-refresh-btn")
+      .addEventListener("click", function(){
+        hostingState.loadedKey = "";
+        loadHosting(p, true);
+        renderHosting(p);
+      });
+  }
+  function enableHosting(p){
+    var client = hostingClient();
+    if(!client || hostingState.busy) return;
+    hostingState.busy = true;
+    hostingState.notice = null;
+    renderHosting(p);
+    /* Re-verify first: visibility and the default branch may
+       have changed since the repository was linked. */
+    verifyRepo(p.repo).then(function(info){
+      applyRepoInfo(p, info);
+      persist();
+      if(info.privateRepo){
+        hostingState.busy = false;
+        setHostingNotice(p, false,
+          '<b>Hosting was not turned on.</b> Free website hosting ' +
+          'needs a public repository, and <span class="mono">' +
+          esc(p.repo) + '</span> is private. DevDeck never changes ' +
+          'a repository\'s visibility for you.');
+        renderHosting(p);
+        return null;
+      }
+      return client.detectWebsiteRoot(p.repo, info.defaultBranch)
+        .then(function(found){
+          if(!found.path){
+            hostingState.busy = false;
+            setHostingNotice(p, false,
+              '<b>No index.html found.</b> DevDeck checked the ' +
+              'repository root and the docs folder of ' +
+              '<span class="mono">' + esc(p.repo) + '</span> and ' +
+              'found no index.html in either, so hosting was not ' +
+              'enabled. Add an index.html file first — Files ' +
+              'below can create one — then try again.');
+            renderHosting(p);
+            return null;
+          }
+          var where = found.path === "/docs"
+            ? "the docs folder" : "the repository root";
+          var bothNote = (found.root && found.docs)
+            ? " index.html was found in both the root and the " +
+              "docs folder, so the repository root will be used."
+            : "";
+          return askConfirm("Enable website hosting?",
+            "Your website will be public at " +
+            expectedHostingUrl(p).replace(/^https?:\/\//, "") +
+            " — anyone with the link can open it. It will publish " +
+            "index.html from " + where + " of " + p.repo +
+            " (branch " + (info.defaultBranch || "main") + ")." +
+            bothNote + " Static websites only. You can turn " +
+            "hosting off again here anytime.",
+            "Enable hosting", true).then(function(yes){
+            if(!yes){
+              hostingState.busy = false;
+              renderHosting(p);
+              return null;
+            }
+            return client.enablePages(p.repo, info.defaultBranch,
+              found.path).then(function(pages){
+              hostingState.busy = false;
+              hostingState.info = pages;
+              hostingState.loadedKey = hostingKey(p);
+              hostingState.error = "";
+              saveHostingLiveUrl(p, pages);
+              setHostingNotice(p, true, pages.live
+                ? '<b>Website hosting is on and your site is live.</b>'
+                : '<b>Website hosting is on.</b> GitHub is ' +
+                  'building your website — refresh the status ' +
+                  'in a minute to see it live.');
+              renderHosting(p);
+              toast("Website hosting turned on for " + p.name + ".");
+            });
+          });
+        });
+    }).catch(function(err){
+      hostingState.busy = false;
+      setHostingNotice(p, false,
+        '<b>Hosting was not turned on.</b> ' +
+        esc(err && err.message ? err.message
+          : "GitHub could not turn on hosting. Please try again."));
+      refreshGithubState();
+      renderHosting(p);
+    });
+  }
+  function disableHosting(p){
+    var client = hostingClient();
+    if(!client || hostingState.busy) return;
+    var info = hostingState.info || {};
+    var url = info.url || expectedHostingUrl(p);
+    var clearsLive = !!(p.liveUrl && url && p.liveUrl === url);
+    askConfirm("Disable website hosting?",
+      "The website at " + url.replace(/^https?:\/\//, "") +
+      " will stop being public. Your repository and files stay " +
+      "exactly as they are, and you can turn hosting on again " +
+      "here anytime." +
+      (clearsLive
+        ? " This project's saved live link is that address, so " +
+          "it will be cleared too."
+        : ""),
+      "Disable hosting", false).then(function(yes){
+      if(!yes) return;
+      hostingState.busy = true;
+      hostingState.notice = null;
+      renderHosting(p);
+      client.disablePages(p.repo).then(function(){
+        /* Re-check instead of assuming it is off. */
+        return client.getPages(p.repo);
+      }).then(function(after){
+        hostingState.busy = false;
+        hostingState.info = after;
+        hostingState.loadedKey = hostingKey(p);
+        hostingState.error = "";
+        if(after.enabled){
+          setHostingNotice(p, false,
+            '<b>Hosting still shows as on.</b> GitHub has not ' +
+            'confirmed it is off yet — refresh the status in a ' +
+            'moment.');
+        } else {
+          if(clearsLive){ delete p.liveUrl; persist(); }
+          setHostingNotice(p, true,
+            '<b>Website hosting is off.</b> The website is no ' +
+            'longer public. Your repository and files are ' +
+            'untouched.');
+          toast("Website hosting turned off for " + p.name + ".");
+        }
+        renderHosting(p);
+      }).catch(function(err){
+        hostingState.busy = false;
+        setHostingNotice(p, false,
+          '<b>Hosting was not turned off.</b> ' +
+          esc(err && err.message ? err.message
+            : "GitHub could not turn off hosting. Please try again."));
+        refreshGithubState();
+        renderHosting(p);
+      });
+    });
   }
 
   /* ---------- Files: upload, edit, verify inside DevDeck ----------

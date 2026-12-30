@@ -27,6 +27,10 @@
  *   gh.getUser(); gh.listCommits("owner/name", 3);
  *   gh.listReleases("owner/name", 3);
  *   gh.countOpenPullRequests("owner/name");
+ *   gh.getPages("owner/name");
+ *   gh.detectWebsiteRoot("owner/name", "main");
+ *   gh.enablePages("owner/name", "main", "/docs");
+ *   gh.disablePages("owner/name");
  */
 (function (global) {
   "use strict";
@@ -166,6 +170,22 @@
           "account cannot access it. Check the owner/name spelling.";
       }
       if (status === 422) {
+        if (context === "pages") {
+          if (/already.*(enabled|exists)|pages.*already/i.test(serverMsg)) {
+            return "Website hosting is already turned on for this " +
+              "repository. Refresh the hosting status in DevDeck.";
+          }
+          if (/private/i.test(serverMsg)) {
+            return "Free website hosting needs a public repository. " +
+              "This repository is private, so hosting was not " +
+              "turned on. DevDeck never changes a repository's " +
+              "visibility for you.";
+          }
+          return "GitHub could not turn on website hosting" +
+            (serverMsg ? ": " + serverMsg : "") +
+            ". Check that the repository has an index.html file " +
+            "and try again.";
+        }
         if (context === "create-repo") {
           var exists = data && Array.isArray(data.errors) &&
             data.errors.some(function (e) {
@@ -722,6 +742,126 @@
         });
     }
 
+    /* ---------- Website hosting (GitHub Pages) ----------
+       Hosting is turned on or off only by these calls, which the
+       UI makes only after the user confirms. Status is whatever
+       GitHub reports: "built" means the site is live, anything
+       else (building, queued, errored) is reported as-is and
+       never rounded up to live. */
+
+    function pagesInfo(data) {
+      data = data || {};
+      var source = data.source || {};
+      return {
+        enabled: true,
+        status: String(data.status || ""),
+        live: data.status === "built",
+        url: data.html_url || "",
+        sourceBranch: source.branch || "",
+        sourcePath: source.path || "",
+        cname: data.cname || ""
+      };
+    }
+
+    // Current hosting state. GitHub answers 404 when hosting has
+    // never been turned on — that honestly means "off", not an
+    // error. Any other failure is thrown so the UI can say the
+    // status could not be checked.
+    function getPages(repo) {
+      var clean;
+      try { clean = requireRepo(repo); }
+      catch (e) { return Promise.reject(e); }
+      return request(API_BASE + "/repos/" + clean + "/pages", {
+        context: "pages"
+      }).then(function (data) {
+        return pagesInfo(data);
+      }, function (err) {
+        if (err && err.status === 404) {
+          return { enabled: false, status: "", live: false,
+                   url: "", sourceBranch: "", sourcePath: "",
+                   cname: "" };
+        }
+        throw err;
+      });
+    }
+
+    // Where the website's index.html lives: the repository root
+    // ("/") or the docs/ folder ("/docs"). Both are checked so
+    // the caller can say when both exist (root wins). A missing
+    // docs/ folder is normal, not an error; an empty repository
+    // honestly has no index.html anywhere.
+    function detectWebsiteRoot(repo, branch) {
+      var clean;
+      try { clean = requireRepo(repo); }
+      catch (e) { return Promise.reject(e); }
+      function hasIndex(path) {
+        return listContents(clean, path, branch || undefined)
+          .then(function (result) {
+            return result.items.some(function (it) {
+              return it.type === "file" &&
+                it.name.toLowerCase() === "index.html";
+            });
+          }, function (err) {
+            if (err && (err.status === 404 || err.status === 409)) {
+              return false;
+            }
+            throw err;
+          });
+      }
+      return Promise.all([hasIndex(""), hasIndex("docs")])
+        .then(function (found) {
+          return {
+            root: found[0],
+            docs: found[1],
+            path: found[0] ? "/" : (found[1] ? "/docs" : "")
+          };
+        });
+    }
+
+    // Turn hosting on for one branch + path ("/" or "/docs").
+    // GitHub's reply is the only proof: the returned status is
+    // usually "building" first, so callers must not call the
+    // site live until a later getPages reports "built".
+    function enablePages(repo, branch, path) {
+      var clean;
+      try { clean = requireRepo(repo); }
+      catch (e) { return Promise.reject(e); }
+      if (path !== "/" && path !== "/docs") {
+        return Promise.reject(new Error(
+          "Website hosting can only publish from the repository " +
+          "root or its docs folder."));
+      }
+      if (!String(branch || "").trim()) {
+        return Promise.reject(new Error(
+          "DevDeck does not know this repository's default " +
+          "branch yet. Link the repository again to verify it, " +
+          "then turn on hosting."));
+      }
+      return request(API_BASE + "/repos/" + clean + "/pages", {
+        method: "POST",
+        context: "pages",
+        body: { source: { branch: String(branch).trim(), path: path } }
+      }).then(function (data) {
+        return pagesInfo(data);
+      });
+    }
+
+    // Turn hosting off. GitHub answers 204 with no body; the
+    // caller re-checks status afterwards instead of assuming.
+    function disablePages(repo) {
+      var clean;
+      try { clean = requireRepo(repo); }
+      catch (e) { return Promise.reject(e); }
+      return request(API_BASE + "/repos/" + clean + "/pages", {
+        method: "DELETE",
+        context: "pages"
+      }).then(function () {
+        return { enabled: false, status: "", live: false,
+                 url: "", sourceBranch: "", sourcePath: "",
+                 cname: "" };
+      });
+    }
+
     return {
       listRepos: listRepos,
       verifyRepo: verifyRepo,
@@ -736,7 +876,11 @@
       getUser: getUser,
       listCommits: listCommits,
       listReleases: listReleases,
-      countOpenPullRequests: countOpenPullRequests
+      countOpenPullRequests: countOpenPullRequests,
+      getPages: getPages,
+      detectWebsiteRoot: detectWebsiteRoot,
+      enablePages: enablePages,
+      disablePages: disablePages
     };
   }
 
