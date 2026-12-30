@@ -46,6 +46,10 @@
     var storage = config.storage || defaultStorage();
     var listeners = [];
     var dataSyncs = {}; // appName -> sync controller, one per app
+    // Phone privacy: never keep the number in local storage. Delete
+    // any copy saved by an older version as soon as this loads.
+    try { if (storage) storage.removeItem("techx.profile.phone"); } catch (e) {}
+    try { if (storage) storage.removeItem("techx.profile.phoneEmail"); } catch (e) {}
 
     function defaultStorage() {
       try {
@@ -654,7 +658,7 @@
     // user+app): login in this app updates only this app's
     // name/phone/last_login, never another app's row. The legacy
     // shared profiles row is still written for backward
-    // compatibility and phone prefill; per-app truth is here.
+    // compatibility; per-app truth is here.
     // login_count is left at its default (no safe increment
     // without a server function; a client read-modify-write
     // would race across devices).
@@ -703,18 +707,17 @@
       }, function () { return null; });
     }
 
-    function syncProfile(appName) {
+    function syncProfile(appName, fields) {
+      fields = fields || {};
       var session = readStoredSession();
       if (!session || !session.accessToken || !session.user ||
           !session.user.id || !fetchImpl) {
         return Promise.resolve(false);
       }
       var email = session.user.email || "";
-      // Name/phone come from the sign-in form (auth-ui.js saves them
-      // to techx.profile.* on this device). Name is required there;
-      // the email prefix is only a fallback for sessions created
-      // before the name field existed. Phone is required at sign-in
-      // in every product; it is sent only when this device has it.
+      // The name may be remembered on this device, but the phone
+      // number never is. A typed number is passed in memory in
+      // fields.phone only for this account-profile save.
       function storedProfile(key) {
         try {
           var v = storage && storage.getItem(key);
@@ -730,9 +733,9 @@
       // Only send name/phone when this device actually has them:
       // a blank value must never erase what another device saved.
       var storedName = storedProfile("techx.profile.name");
-      if (storedName) body.name = storedName;
-      var storedPhone = storedProfile("techx.profile.phone");
-      if (storedPhone) body.phone = storedPhone;
+      if (fields.name || storedName) body.name = fields.name || storedName;
+      try { if (storage) storage.removeItem("techx.profile.phone"); } catch (e) {}
+      if (fields.phone) body.phone = fields.phone;
       function post(payload) {
         return fetchImpl(baseUrl + "/rest/v1/profiles", {
           method: "POST",
@@ -767,7 +770,7 @@
     // Resolves the row object or null; never throws.
     // Read this user's profile for THIS app first
     // (app_profiles row for appName); fall back to the legacy
-    // shared profiles row only to prefill name/phone, then save
+    // shared profiles row only to reuse the saved name/phone, then save
     // those into this app's own row so the phone step is not
     // asked again. Resolves row or null; never throws.
     function getProfile(appName) {

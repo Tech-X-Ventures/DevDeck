@@ -808,7 +808,7 @@ code, pre, kbd, samp, .mono {
           </div>
           <div class="login-field">
             <label for="login-phone">Phone</label>
-            <input id="login-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" required>
+            <input id="login-phone" type="tel" autocomplete="off" inputmode="tel" placeholder="10-digit mobile number" required>
           </div>
           <p class="login-error" id="login-error" role="alert"></p>
           <button type="submit" class="btn primary login-big" id="send-otp-btn">Send OTP</button>
@@ -859,7 +859,7 @@ code, pre, kbd, samp, .mono {
         <form id="phone-form" novalidate>
           <div class="login-field">
             <label for="gate-phone">Phone</label>
-            <input id="gate-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" required>
+            <input id="gate-phone" type="tel" autocomplete="off" inputmode="tel" placeholder="10-digit mobile number" required>
           </div>
           <p class="login-error" id="phone-error" role="alert"></p>
           <button type="submit" class="btn primary login-big" id="save-phone-btn">Save and continue</button>
@@ -1155,7 +1155,7 @@ code, pre, kbd, samp, .mono {
         </div>
         <div class="acct-card">
           <h3>Plan</h3>
-          <p class="sub">DevDeck is planned to be free for up to 2 projects. Pro, for more projects and measured insights, comes later.</p>
+          <p class="sub">All your projects are free in DevDeck — add as many as you like. Pro, for measured insights, comes later.</p>
           <div class="acct-rows" id="acct-plan"></div>
         </div>
         <div class="acct-card danger-card">
@@ -1245,7 +1245,7 @@ code, pre, kbd, samp, .mono {
       <details>
         <summary>What does DevDeck cost?</summary>
         <div class="ans">
-          <p>The plan: DevDeck is free for up to 2 projects, with the full launch checklist, releases, changelog and feedback inbox. A Pro plan for more projects and measured insights — downloads, uptime and feedback counts — comes later. Pricing will be announced before Pro launches; nothing is charged yet.</p>
+          <p>DevDeck is free for all your projects — add as many as you like, with the full launch checklist, releases, changelog and feedback inbox. A Pro plan for measured insights — downloads, uptime and feedback counts — comes later. Pricing will be announced before Pro launches; nothing is charged yet.</p>
         </div>
       </details>
       <details>
@@ -1681,7 +1681,7 @@ code, pre, kbd, samp, .mono {
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="auth.js?v=1.0.5.1"></script>
+<script src="auth.js?v=phonefix1"></script>
 <script src="github.js?v=1.0.5.2"></script>
 <script>
 (function(){
@@ -4989,7 +4989,7 @@ code, pre, kbd, samp, .mono {
     document.getElementById("acct-profile").innerHTML =
       '<div class="acct-row"><span class="k">Name</span><span class="v">' + esc(user ? user.name : "—") + '</span></div>' +
       '<div class="acct-row"><span class="k">Email</span><span class="v">' + esc(user ? user.email : "—") + '</span></div>' +
-      (user && user.phone ? '<div class="acct-row"><span class="k">Phone</span><span class="v">' + esc(user.phone) + '</span></div>' : '') +
+      (user && user.phoneSaved ? '<div class="acct-row"><span class="k">Phone</span><span class="v">Phone saved</span></div>' : '') +
       '<div class="acct-row"><span class="k">Sign-in method</span><span class="v">' + esc(signInMethod(user)) + '</span></div>' +
       '<div class="acct-row"><span class="k">Workspace</span><span class="v">' +
         "Private workspace — only you can see your projects and data" + '</span></div>';
@@ -4997,8 +4997,8 @@ code, pre, kbd, samp, .mono {
       '<div class="acct-row"><span class="k">Current plan</span><span class="v">' +
         "Free" + '</span></div>' +
       '<div class="acct-row"><span class="k">Projects</span><span class="v">' + projects.length +
-        " of 2 free projects" + '</span></div>' +
-      '<div class="acct-row"><span class="k">Pro</span><span class="v">Coming later — more projects, measured insights</span></div>';
+        (projects.length === 1 ? " project — all free" : " projects — all free") + '</span></div>' +
+      '<div class="acct-row"><span class="k">Pro</span><span class="v">Coming later — measured insights</span></div>';
     var notif = currentWorkspace && currentWorkspace.settings ? currentWorkspace.settings.notifications : true;
     var sw = document.getElementById("notif-switch");
     sw.classList.toggle("on", !!notif);
@@ -5138,6 +5138,15 @@ code, pre, kbd, samp, .mono {
     : null;
   var currentUser = null;
   var pendingLogin = null;
+  // Phone privacy: delete any number an older version saved on
+  // this device and always open with empty phone fields, so a
+  // signed-out open can never reveal the number.
+  try {
+    localStorage.removeItem("techx.profile.phone");
+    localStorage.removeItem("techx.profile.phoneEmail");
+  } catch(e){}
+  document.getElementById("login-phone").value = "";
+  document.getElementById("gate-phone").value = "";
   var otpTimer = null, otpExpiryLeft = 300, otpResendLeft = 0;
   var stopSync = null;
 
@@ -5224,6 +5233,7 @@ code, pre, kbd, samp, .mono {
       setLoginError("login-error", "Please enter your 10-digit mobile number. A phone number is required for your account.");
       return;
     }
+    phoneEl.value = "";
     if(!auth){
       setLoginError("login-error", "Sign-in is unavailable right now. Please try again in a moment.");
       return;
@@ -5310,18 +5320,21 @@ code, pre, kbd, samp, .mono {
     setBusy(btn, true, "Checking code…");
     auth.verifyOtp(pendingLogin.email, code).then(function(session){
       setBusy(btn, false, "Verify and continue");
-      /* Name/phone from the sign-in form follow the account. */
+      /* Name may be remembered; the typed phone is passed only in
+         memory to save to the account, never to local storage. */
       try {
         localStorage.setItem("techx.profile.name", pendingLogin.name);
-        localStorage.setItem("techx.profile.phone", pendingLogin.phone);
+        localStorage.removeItem("techx.profile.phone");
       } catch(err){}
+      var typedPhone = pendingLogin.phone;
       finishLogin({
         id: session && session.user && session.user.id,
         name: pendingLogin.name,
         email: (session && session.user && session.user.email) || pendingLogin.email,
-        phone: pendingLogin.phone,
+        phoneSaved: true,
         via: "email"
-      }, true);
+      }, true, typedPhone);
+      pendingLogin = null;
     }, function(err){
       setBusy(btn, false, "Verify and continue");
       otpInputs().forEach(function(i){ i.classList.add("invalid"); });
@@ -5347,9 +5360,12 @@ code, pre, kbd, samp, .mono {
     auth.signInWithGitHub(DEVDECK_URL, "login");
   });
 
-  function startAccountSync(){
+  function startAccountSync(phoneToSave){
     if(!auth) return;
-    auth.syncProfile("devdeck");
+    auth.syncProfile("devdeck", {
+      name: currentUser ? currentUser.name : "",
+      phone: phoneToSave || ""
+    });
     if(stopSync) { try { stopSync(); } catch(e){} stopSync = null; }
     stopSync = auth.startDataSync("devdeck");
   }
@@ -5359,15 +5375,16 @@ code, pre, kbd, samp, .mono {
      A phone already saved on the account passes straight through. */
   function requirePhoneThen(user, fresh){
     if(!user) return;
-    var own = normalizePhone(user.phone);
-    if(own){ user.phone = own; finishLogin(user, fresh); return; }
+    try { localStorage.removeItem("techx.profile.phone"); } catch(e){}
+    if(user.phoneSaved){ finishLogin(user, fresh); return; }
     if(auth && auth.getProfile){
       auth.getProfile("devdeck").then(function(profile){
         var saved = profile ? normalizePhone(profile.phone) : "";
         if(saved){
-          user.phone = saved;
+          // Saved on the account: pass silently, keep no digits.
+          user.phoneSaved = true;
           try {
-            localStorage.setItem("techx.profile.phone", saved);
+            localStorage.removeItem("techx.profile.phone");
             if(user.id) localStorage.setItem("techx.profile.owner", user.id);
           } catch(e){}
           finishLogin(user, fresh);
@@ -5396,21 +5413,22 @@ code, pre, kbd, samp, .mono {
     setLoginError("phone-error", "");
     var user = pendingGateUser, fresh = pendingGateFresh;
     pendingGateUser = null;
-    user.phone = phone;
+    user.phoneSaved = true;
+    phoneEl.value = "";
     try {
-      localStorage.setItem("techx.profile.phone", phone);
+      localStorage.removeItem("techx.profile.phone");
       localStorage.setItem("techx.profile.name", user.name);
       if(user.id) localStorage.setItem("techx.profile.owner", user.id);
     } catch(err){}
     /* finishLogin syncs the profile, saving this phone to the account. */
-    finishLogin(user, fresh);
+    finishLogin(user, fresh, phone);
   });
   document.getElementById("phone-signout").addEventListener("click", function(){
     pendingGateUser = null;
     if(auth) auth.signOut();
     showLoginStep(1);
   });
-  function finishLogin(user, fresh){
+  function finishLogin(user, fresh, phoneToSave){
     if(!user) return;
     currentUser = user;
     /* Same-device guard: if the workspace kept on this device belongs
@@ -5428,15 +5446,14 @@ code, pre, kbd, samp, .mono {
     document.getElementById("searchbox").value = "";
     stopOtpTimer();
     document.getElementById("profile-name").textContent = user.name;
-    document.getElementById("profile-email").textContent = user.email +
-      (user.phone ? " · " + user.phone : "");
+    document.getElementById("profile-email").textContent = user.email;
     var avatar = document.getElementById("avatar-btn");
     avatar.textContent = (user.name.charAt(0) || "D").toUpperCase();
     avatar.title = user.name;
     document.body.classList.remove("logged-out");
     renderAll();
     go(restoreModule());
-    startAccountSync();
+    startAccountSync(phoneToSave);
     /* If the account already has a saved name/phone, prefer it. */
     if(auth && auth.getProfile){
       auth.getProfile("devdeck").then(function(profile){
@@ -5448,11 +5465,11 @@ code, pre, kbd, samp, .mono {
           avatar.title = profile.name;
           try { localStorage.setItem("techx.profile.name", profile.name); } catch(e){}
         }
-        if(profile.phone && !currentUser.phone){
-          currentUser.phone = profile.phone;
+        if(profile.phone && !currentUser.phoneSaved){
+          currentUser.phoneSaved = true;
           document.getElementById("profile-email").textContent =
-            currentUser.email + " · " + profile.phone;
-          try { localStorage.setItem("techx.profile.phone", profile.phone); } catch(e){}
+            currentUser.email;
+          try { localStorage.removeItem("techx.profile.phone"); } catch(e){}
         }
         renderAccount();
       });
@@ -5490,6 +5507,12 @@ code, pre, kbd, samp, .mono {
     document.getElementById("profile-email").textContent = "";
     document.getElementById("avatar-btn").textContent = "?";
     document.getElementById("searchbox").value = "";
+    document.getElementById("login-phone").value = "";
+    document.getElementById("gate-phone").value = "";
+    try {
+      localStorage.removeItem("techx.profile.phone");
+      localStorage.removeItem("techx.profile.phoneEmail");
+    } catch(e){}
     stopOtpTimer();
     setProfileMenu(false);
     closeModals(); closeDrawer();
@@ -5568,7 +5591,7 @@ code, pre, kbd, samp, .mono {
         /* Same phone-mandatory gate as every other sign-in: no
            workspace and no sync until the account has a phone. */
         requirePhoneThen({ id: u.id, name: displayName, email: u.email || "",
-                      phone: "", via: via,
+                      phoneSaved: false, via: via,
                       providers: u.providers || [] },
                     result.intent !== "github-connect");
         return null;
@@ -5583,11 +5606,11 @@ code, pre, kbd, samp, .mono {
       return session;
     }).then(function(session){
       if(session && session.user){
-        var savedName = "", savedPhone = "";
+        var savedName = "";
         try {
+          localStorage.removeItem("techx.profile.phone");
           if(localStorage.getItem("techx.profile.owner") === session.user.id){
             savedName = localStorage.getItem("techx.profile.name") || "";
-            savedPhone = localStorage.getItem("techx.profile.phone") || "";
           }
         } catch(e){}
         var provider = session.user.provider;
@@ -5596,7 +5619,7 @@ code, pre, kbd, samp, .mono {
           name: savedName || session.user.name || session.user.userName ||
             String(session.user.email || "DevDeck user").split("@")[0],
           email: session.user.email || "",
-          phone: savedPhone,
+          phoneSaved: false,
           via: (provider === "google" || provider === "github")
             ? provider : "email",
           providers: session.user.providers || []
