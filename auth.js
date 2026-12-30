@@ -48,6 +48,8 @@
     var dataSyncs = {}; // appName -> sync controller, one per app
     // Phone privacy: never keep the number in local storage. Delete
     // any copy saved by an older version as soon as this loads.
+    try { if (storage) storage.removeItem("techx.profile.name"); } catch (e) {}
+    try { if (storage) storage.removeItem("techx.profile.email"); } catch (e) {}
     try { if (storage) storage.removeItem("techx.profile.phone"); } catch (e) {}
     try { if (storage) storage.removeItem("techx.profile.phoneEmail"); } catch (e) {}
 
@@ -732,8 +734,9 @@
       };
       // Only send name/phone when this device actually has them:
       // a blank value must never erase what another device saved.
-      var storedName = storedProfile("techx.profile.name");
-      if (fields.name || storedName) body.name = fields.name || storedName;
+      // Name only from this sign-in, passed in memory — never
+      // from local storage.
+      if (fields.name) body.name = fields.name;
       try { if (storage) storage.removeItem("techx.profile.phone"); } catch (e) {}
       if (fields.phone) body.phone = fields.phone;
       function post(payload) {

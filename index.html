@@ -800,11 +800,11 @@ code, pre, kbd, samp, .mono {
         <form id="login-form" novalidate>
           <div class="login-field">
             <label for="login-name">Name</label>
-            <input id="login-name" type="text" autocomplete="name" placeholder="Your name">
+            <input id="login-name" type="text" autocomplete="off" placeholder="Your name">
           </div>
           <div class="login-field">
             <label for="login-email">Email</label>
-            <input id="login-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+            <input id="login-email" type="email" autocomplete="off" inputmode="email" placeholder="you@example.com">
           </div>
           <div class="login-field">
             <label for="login-phone">Phone</label>
@@ -1681,7 +1681,7 @@ code, pre, kbd, samp, .mono {
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="auth.js?v=phonefix1"></script>
+<script src="auth.js?v=namefix1"></script>
 <script src="github.js?v=1.0.5.2"></script>
 <script>
 (function(){
@@ -5142,9 +5142,13 @@ code, pre, kbd, samp, .mono {
   // this device and always open with empty phone fields, so a
   // signed-out open can never reveal the number.
   try {
+    localStorage.removeItem("techx.profile.name");
+    localStorage.removeItem("techx.profile.email");
     localStorage.removeItem("techx.profile.phone");
     localStorage.removeItem("techx.profile.phoneEmail");
   } catch(e){}
+  document.getElementById("login-name").value = "";
+  document.getElementById("login-email").value = "";
   document.getElementById("login-phone").value = "";
   document.getElementById("gate-phone").value = "";
   var otpTimer = null, otpExpiryLeft = 300, otpResendLeft = 0;
@@ -5320,10 +5324,11 @@ code, pre, kbd, samp, .mono {
     setBusy(btn, true, "Checking code…");
     auth.verifyOtp(pendingLogin.email, code).then(function(session){
       setBusy(btn, false, "Verify and continue");
-      /* Name may be remembered; the typed phone is passed only in
-         memory to save to the account, never to local storage. */
+      /* Name and typed phone pass only in memory to save to the
+         account, never to local storage. */
       try {
-        localStorage.setItem("techx.profile.name", pendingLogin.name);
+        localStorage.removeItem("techx.profile.name");
+        localStorage.removeItem("techx.profile.email");
         localStorage.removeItem("techx.profile.phone");
       } catch(err){}
       var typedPhone = pendingLogin.phone;
@@ -5416,8 +5421,9 @@ code, pre, kbd, samp, .mono {
     user.phoneSaved = true;
     phoneEl.value = "";
     try {
+      localStorage.removeItem("techx.profile.name");
+      localStorage.removeItem("techx.profile.email");
       localStorage.removeItem("techx.profile.phone");
-      localStorage.setItem("techx.profile.name", user.name);
       if(user.id) localStorage.setItem("techx.profile.owner", user.id);
     } catch(err){}
     /* finishLogin syncs the profile, saving this phone to the account. */
@@ -5463,7 +5469,7 @@ code, pre, kbd, samp, .mono {
           document.getElementById("profile-name").textContent = profile.name;
           avatar.textContent = (profile.name.charAt(0) || "D").toUpperCase();
           avatar.title = profile.name;
-          try { localStorage.setItem("techx.profile.name", profile.name); } catch(e){}
+          try { localStorage.removeItem("techx.profile.name"); } catch(e){}
         }
         if(profile.phone && !currentUser.phoneSaved){
           currentUser.phoneSaved = true;
@@ -5507,9 +5513,13 @@ code, pre, kbd, samp, .mono {
     document.getElementById("profile-email").textContent = "";
     document.getElementById("avatar-btn").textContent = "?";
     document.getElementById("searchbox").value = "";
+    document.getElementById("login-name").value = "";
+    document.getElementById("login-email").value = "";
     document.getElementById("login-phone").value = "";
     document.getElementById("gate-phone").value = "";
     try {
+      localStorage.removeItem("techx.profile.name");
+      localStorage.removeItem("techx.profile.email");
       localStorage.removeItem("techx.profile.phone");
       localStorage.removeItem("techx.profile.phoneEmail");
     } catch(e){}
@@ -5567,19 +5577,17 @@ code, pre, kbd, samp, .mono {
           : result.intent === "github-login" ? "github"
           : (u.provider === "google" || u.provider === "github"
               ? u.provider : "email");
-        var savedName = "";
-        try {
-          if(localStorage.getItem("techx.profile.owner") === u.id)
-            savedName = localStorage.getItem("techx.profile.name") || "";
-        } catch(e){}
         /* Name from the provider profile for a fresh sign-in; a
-           connect return keeps the account's existing name. */
-        var displayName = result.intent === "github-connect" && savedName
-          ? savedName
-          : (u.name || u.userName || savedName ||
+           connect return keeps the signed-in account's name from
+           memory. Name is never read from or written to storage. */
+        var displayName = result.intent === "github-connect" &&
+            currentUser && currentUser.name
+          ? currentUser.name
+          : (u.name || u.userName ||
              String(u.email || "DevDeck user").split("@")[0]);
         try {
-          localStorage.setItem("techx.profile.name", displayName);
+          localStorage.removeItem("techx.profile.name");
+          localStorage.removeItem("techx.profile.email");
           if(u.id) localStorage.setItem("techx.profile.owner", u.id);
         } catch(e){}
         if(result.intent === "github-connect"){
@@ -5606,17 +5614,15 @@ code, pre, kbd, samp, .mono {
       return session;
     }).then(function(session){
       if(session && session.user){
-        var savedName = "";
         try {
+          localStorage.removeItem("techx.profile.name");
+          localStorage.removeItem("techx.profile.email");
           localStorage.removeItem("techx.profile.phone");
-          if(localStorage.getItem("techx.profile.owner") === session.user.id){
-            savedName = localStorage.getItem("techx.profile.name") || "";
-          }
         } catch(e){}
         var provider = session.user.provider;
         requirePhoneThen({
           id: session.user.id,
-          name: savedName || session.user.name || session.user.userName ||
+          name: session.user.name || session.user.userName ||
             String(session.user.email || "DevDeck user").split("@")[0],
           email: session.user.email || "",
           phoneSaved: false,
