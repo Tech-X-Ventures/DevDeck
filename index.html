@@ -269,6 +269,21 @@
   .pcard .activity{margin-left:auto;color:var(--faint);font-size:12.5px;font-weight:600;text-align:right}
   .card-actions{display:flex;gap:10px;margin-top:15px}
   .card-actions .btn{flex:1;justify-content:center;min-height:44px}
+  .cc{border-top:1px dashed var(--line2);margin-top:14px;padding-top:12px;display:block}
+  .cc-title{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:8px}
+  .cc-row{display:flex;gap:10px;align-items:baseline;font-size:13px;padding:3px 0;min-width:0}
+  .cc-k{flex:0 0 104px;color:var(--muted);font-weight:600}
+  .cc-v{flex:1;min-width:0;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+  .cc-v .sub{display:block;font-weight:600;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cc-pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:800}
+  .cc-pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .cc-pill.live{background:var(--green-soft);color:var(--green)}
+  .cc-pill.building{background:var(--amber-soft);color:var(--amber)}
+  .cc-pill.off{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+  .cc-next{background:var(--red-soft);border-radius:10px;padding:8px 11px;margin-top:9px;font-size:13px;display:block}
+  .cc-next b{color:var(--red)}
+  .cc-note{font-size:13px;color:var(--muted);font-weight:600;display:block}
+  .cc a.cc-link{overflow-wrap:anywhere}
   .btn .bic{width:17px;height:17px;flex:none}
 
   /* ---------- Panels & lists ---------- */
@@ -727,10 +742,13 @@
   .seg.wide{display:flex;width:100%}
   .seg.wide button{flex:1;min-height:42px}
   .editor-wrap{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
-  .editor-gutter{flex:none;width:46px;padding:12px 8px 12px 0;text-align:right;overflow:hidden;
+  .editor-gutter{flex:none;min-width:46px;padding:12px 8px 12px 10px;text-align:right;overflow:hidden;
     background:var(--surface2);color:var(--faint);border-right:1px solid var(--line);
-    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.65;white-space:pre}
-  .editor-area{flex:1;min-width:0;border:0;outline:none;resize:vertical;min-height:300px;padding:12px 14px;
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;line-height:1.65;white-space:pre;user-select:none}
+  .gutter-inner{white-space:pre;will-change:transform}
+  .editor-status{display:flex;justify-content:flex-end;gap:14px;margin-top:7px;
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;color:var(--muted)}
+  .editor-area{flex:1;min-width:0;border:0;outline:none;resize:vertical;height:min(52vh,480px);min-height:240px;padding:12px 14px;
     background:var(--surface);color:var(--text);
     font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;line-height:1.65;white-space:pre}
   .findbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
@@ -743,7 +761,7 @@
   .findbar .btn:disabled{opacity:.45;cursor:not-allowed}
   @media (max-width:720px){
     .filerow .facts{margin-left:48px}
-    .editor-area{min-height:240px}
+    .editor-area{height:min(46vh,380px);min-height:200px}
   }
   @media (max-width:900px){.acct-grid{grid-template-columns:1fr}}
   @media (max-width:720px){
@@ -1595,9 +1613,10 @@ code, pre, kbd, samp, .mono {
         <button type="button" class="btn" id="file-find-next" disabled>Next</button>
       </div>
       <div class="editor-wrap">
-        <div class="editor-gutter" id="file-gutter" aria-hidden="true">1</div>
+        <div class="editor-gutter" aria-hidden="true"><div class="gutter-inner" id="file-gutter">1</div></div>
         <textarea class="editor-area" id="file-content" spellcheck="false" aria-label="File content"></textarea>
       </div>
+      <div class="editor-status"><span id="file-lines"></span><span id="file-lncol" aria-live="polite">Ln 1, Col 1</span></div>
       <div class="field" style="margin-top:14px">
         <label for="file-message">Commit message</label>
         <input id="file-message">
@@ -1622,7 +1641,11 @@ code, pre, kbd, samp, .mono {
     </div>
     <div class="field">
       <label for="newfile-content">Content</label>
-      <textarea id="newfile-content" rows="8" class="mono" spellcheck="false" placeholder="Write the file content here"></textarea>
+      <div class="editor-wrap">
+        <div class="editor-gutter" aria-hidden="true"><div class="gutter-inner" id="newfile-gutter">1</div></div>
+        <textarea class="editor-area" id="newfile-content" rows="8" spellcheck="false" placeholder="Write the file content here" aria-label="New file content"></textarea>
+      </div>
+      <div class="editor-status"><span id="newfile-lines"></span><span id="newfile-lncol" aria-live="polite">Ln 1, Col 1</span></div>
     </div>
     <div class="field">
       <label for="newfile-message">Commit message</label>
@@ -1685,7 +1708,7 @@ code, pre, kbd, samp, .mono {
 
 <script src="auth.js?v=namefix1"></script>
 <script src="github.js?v=1.0.5.2"></script>
-<script src="app.js?v=csp1"></script>
+<script src="app.js?v=cc1"></script>
 <script src="download-latest.js?v=2"></script>
 </body>
 </html>

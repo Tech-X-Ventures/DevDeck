@@ -316,6 +316,151 @@
       '<text x="140" y="98" font-family="Plus Jakarta Sans, sans-serif" font-size="52" font-weight="800" fill="'+t.fg+'" opacity=".28">'+esc(p.initial)+'</text>' +
     '</svg>';
   }
+
+  /* ---------- Project Command Center (Projects tab cards) ----------
+     Live status per project from the existing GitHub connection
+     (github.js). Honest states only: no repository, not
+     connected, or a failed check never shows invented data.
+     Results are cached in memory for 60 seconds per repository
+     so re-rendering cards does not spam the API. */
+  var CC_TTL = 60000;
+  var ccCache = {};
+  function ccRelTime(iso){
+    var t = Date.parse(iso || "");
+    if(!t) return "";
+    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if(mins < 1) return "just now";
+    if(mins < 60) return mins + (mins === 1 ? " minute ago" : " minutes ago");
+    var hrs = Math.round(mins / 60);
+    if(hrs < 24) return hrs + (hrs === 1 ? " hour ago" : " hours ago");
+    var days = Math.round(hrs / 24);
+    if(days < 30) return days + (days === 1 ? " day ago" : " days ago");
+    var months = Math.round(days / 30);
+    if(months < 12) return months + (months === 1 ? " month ago" : " months ago");
+    var years = Math.round(months / 12);
+    return years + (years === 1 ? " year ago" : " years ago");
+  }
+  function ccSettle(promise){
+    return promise.then(
+      function(v){ return {ok:true, value:v}; },
+      function(e){ return {ok:false, error:e}; });
+  }
+  function ccFetch(repo){
+    var hit = ccCache[repo];
+    if(hit && (Date.now() - hit.at) < CC_TTL) return hit.promise;
+    var client = ghClient();
+    if(!client) return Promise.reject(new Error("GitHub is unavailable right now."));
+    var promise = Promise.all([
+      ccSettle(client.verifyRepo(repo)),
+      ccSettle(client.listCommits(repo, 1)),
+      ccSettle(client.getPages(repo)),
+      ccSettle(client.countOpenPullRequests(repo))
+    ]).then(function(r){
+      if(!r[0].ok) throw r[0].error;
+      var info = r[0].value;
+      var issues = (typeof info.openIssues === "number") ? info.openIssues : null;
+      var issuesCombined = false;
+      if(issues !== null && r[3].ok && typeof r[3].value === "number"){
+        issues = Math.max(0, issues - r[3].value);
+      } else if(issues !== null){
+        issuesCombined = true;
+      }
+      return {
+        info: info,
+        commit: (r[1].ok && r[1].value && r[1].value[0]) ? r[1].value[0] : null,
+        commitChecked: r[1].ok,
+        pages: r[2].ok ? r[2].value : null,
+        issues: issues,
+        issuesCombined: issuesCombined
+      };
+    });
+    ccCache[repo] = {at: Date.now(), promise: promise};
+    promise.then(null, function(){
+      if(ccCache[repo] && ccCache[repo].promise === promise)
+        delete ccCache[repo];
+    });
+    return promise;
+  }
+  function ccRow(k, v){
+    return '<span class="cc-row"><span class="cc-k">' + k +
+      '</span><span class="cc-v">' + v + '</span></span>';
+  }
+  function ccNext(text){
+    return '<span class="cc-next"><b>Next action:</b> ' + esc(text) + '</span>';
+  }
+  function ccRenderData(d){
+    var site, siteState;
+    if(!d.pages){
+      siteState = "unknown";
+      site = '<span class="cc-pill off"><span class="dot"></span>Unknown</span>';
+    } else if(d.pages.live){
+      siteState = "live";
+      site = '<span class="cc-pill live"><span class="dot"></span>Live</span>' +
+        (d.pages.url
+          ? ' <a class="cc-link" href="' + esc(d.pages.url) +
+            '" target="_blank" rel="noopener">' + esc(d.pages.url) + '</a>'
+          : '');
+    } else if(d.pages.enabled &&
+        /building|queued/i.test(d.pages.status || "")){
+      siteState = "building";
+      site = '<span class="cc-pill building"><span class="dot"></span>Building</span>';
+    } else if(d.pages.enabled){
+      siteState = "unknown";
+      site = '<span class="cc-pill off"><span class="dot"></span>Unknown</span>';
+    } else {
+      siteState = "off";
+      site = '<span class="cc-pill off"><span class="dot"></span>Not hosted</span>';
+    }
+    var commit = d.commit
+      ? esc(ccRelTime(d.commit.date) || "recently") +
+        (d.commit.message
+          ? '<span class="sub">' + esc(d.commit.message) + '</span>' : '')
+      : (d.commitChecked ? "No commits yet" : "Unknown");
+    var issues = (d.issues === null) ? "Unknown"
+      : String(d.issues) +
+        (d.issuesCombined ? ' <span class="sub">including pull requests</span>' : '');
+    var release = (d.info.latestRelease && d.info.latestRelease.tag)
+      ? esc(d.info.latestRelease.tag)
+      : (d.info.latestReleaseChecked === false ? "Unknown" : "No releases yet");
+    var next;
+    if(siteState === "off") next = "Enable website hosting";
+    else if(d.issues) next = "Review open issues";
+    else if(release === "No releases yet") next = "Publish your first release";
+    else next = "All clear — ship the next update";
+    return ccRow("Website", site) +
+      ccRow("Last commit", commit) +
+      ccRow("Open issues", issues) +
+      ccRow("Latest release", release) +
+      ccNext(next);
+  }
+  function ccHydrate(el, p){
+    var box = el.querySelector(".cc-body");
+    if(!box) return;
+    if(!p.repo){
+      box.innerHTML =
+        '<span class="cc-note">No repository linked yet.</span>' +
+        ccNext("Link a repository");
+      return;
+    }
+    refreshGithubState();
+    if(!githubConnected){
+      box.innerHTML =
+        '<span class="cc-note">Connect GitHub to see live status for ' +
+        esc(p.repo) + '.</span>' + ccNext("Connect GitHub");
+      return;
+    }
+    box.innerHTML = '<span class="cc-note">Checking live status…</span>';
+    ccFetch(p.repo).then(function(d){
+      if(document.body.contains(box)) box.innerHTML = ccRenderData(d);
+    }, function(err){
+      if(!document.body.contains(box)) return;
+      var msg = (err && err.message) ? err.message
+        : "Could not check live status right now.";
+      box.innerHTML =
+        '<span class="cc-note">' + esc(msg) + '</span>' +
+        ccNext("Try again in a little while");
+    });
+  }
   function productCard(p, showActions){
     var prog = checkProgress(p);
     var el = document.createElement("div");
@@ -339,7 +484,9 @@
           '<span class="activity">'+esc(p.activity)+'</span>' +
         '</span>' +
         (showActions
-          ? '<span class="card-actions">' +
+          ? '<span class="cc"><span class="cc-title">Command Center</span>' +
+              '<span class="cc-body"></span></span>' +
+            '<span class="card-actions">' +
               '<button type="button" class="btn" data-act="preview" aria-label="Preview '+esc(p.name)+'">' +
                 '<svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>' +
               '<button type="button" class="btn" data-act="test" aria-label="Test '+esc(p.name)+'">' +
@@ -348,6 +495,9 @@
           : '') +
       '</span>';
     el.addEventListener("click", function(e){
+      if(e.target.closest && e.target.closest("a.cc-link")){
+        e.stopPropagation(); return;
+      }
       var btn = e.target.closest ? e.target.closest("[data-act]") : null;
       if(btn){
         e.stopPropagation();
@@ -361,6 +511,7 @@
       if(e.target !== el) return;
       if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openDrawer(p); }
     });
+    if(showActions) ccHydrate(el, p);
     return el;
   }
   function renderHome(){
@@ -2368,14 +2519,48 @@
         (failed ? ", " + failed + " failed." : "."));
     });
   }
-  function updateGutter(){
-    var area = document.getElementById("file-content");
-    var gutter = document.getElementById("file-gutter");
+  /* Line-number gutter + Ln/Col indicator (VS Code style) for the
+     file viewer/editor and the new-file editor. Gutter font size
+     and line height match the textarea exactly, and its scroll
+     position follows the textarea, so numbers stay aligned on
+     long files. */
+  function syncEditor(areaId, gutterId, lncolId, linesId){
+    var area = document.getElementById(areaId);
+    var gutter = document.getElementById(gutterId);
+    if(!area || !gutter) return;
     var lines = area.value.split("\n").length;
     var out = [];
     for(var i = 1; i <= lines; i++) out.push(i);
     gutter.textContent = out.join("\n");
-    gutter.scrollTop = area.scrollTop;
+    gutter.style.transform = "translateY(" + (-area.scrollTop) + "px)";
+    var upto = area.value.slice(0, area.selectionStart || 0);
+    var ln = upto.split("\n").length;
+    var col = upto.length - upto.lastIndexOf("\n");
+    var lncol = document.getElementById(lncolId);
+    if(lncol) lncol.textContent = "Ln " + ln + ", Col " + col;
+    var linesEl = document.getElementById(linesId);
+    if(linesEl) linesEl.textContent =
+      lines + (lines === 1 ? " line" : " lines");
+  }
+  function updateGutter(){
+    syncEditor("file-content", "file-gutter", "file-lncol", "file-lines");
+  }
+  function updateNewfileGutter(){
+    syncEditor("newfile-content", "newfile-gutter",
+      "newfile-lncol", "newfile-lines");
+  }
+  function wireEditor(areaId, sync){
+    var area = document.getElementById(areaId);
+    if(!area) return;
+    ["input","click","keyup","focus","select"].forEach(function(ev){
+      area.addEventListener(ev, sync);
+    });
+    area.addEventListener("scroll", function(){
+      var gutter = document.getElementById(
+        areaId === "file-content" ? "file-gutter" : "newfile-gutter");
+      if(gutter) gutter.style.transform =
+        "translateY(" + (-area.scrollTop) + "px)";
+    });
   }
   /* Find in file (29 Dec 2026): literal, case-insensitive search inside
    * the editor textarea. Typing only counts matches so focus stays in
@@ -2430,7 +2615,7 @@
     var line = els.area.value.slice(0, start).split("\n").length - 1;
     var lineHeight = 13 * 1.65;
     els.area.scrollTop = Math.max(0, (line - 3) * lineHeight);
-    document.getElementById("file-gutter").scrollTop = els.area.scrollTop;
+    updateGutter();
     updateFileFindCount();
   }
   function resetFileFind(){
@@ -2493,7 +2678,10 @@
           ". Saving commits straight to GitHub.";
         document.getElementById("file-editor-area").style.display = "";
         document.getElementById("file-save").style.display = "";
-        document.getElementById("file-content").value = file.text || "";
+        var fileArea = document.getElementById("file-content");
+        fileArea.value = file.text || "";
+        fileArea.scrollTop = 0;
+        try { fileArea.setSelectionRange(0, 0); } catch(e){}
         document.getElementById("file-message").value =
           "Update " + file.path + " from DevDeck";
         document.getElementById("file-github-link").innerHTML =
@@ -2509,12 +2697,10 @@
         refreshGithubState(); renderGitHub();
       });
   }
+  wireEditor("file-content", updateGutter);
+  wireEditor("newfile-content", updateNewfileGutter);
   document.getElementById("file-content").addEventListener("input", function(){
-    updateGutter();
     computeFileFind();
-  });
-  document.getElementById("file-content").addEventListener("scroll", function(){
-    document.getElementById("file-gutter").scrollTop = this.scrollTop;
   });
   document.getElementById("file-content").addEventListener("keydown", function(e){
     if(e.key === "Tab"){
@@ -2576,6 +2762,7 @@
     document.getElementById("newfile-path").value =
       filesState.path ? filesState.path + "/" : "";
     document.getElementById("newfile-content").value = "";
+    updateNewfileGutter();
     document.getElementById("newfile-message").value = "";
     document.getElementById("newfile-error").innerHTML = "";
     openModal("newfile-modal");
