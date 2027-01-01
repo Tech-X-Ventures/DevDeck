@@ -1,0 +1,48 @@
+/* DevDeck — 7 design methods layer, 1 Jan 2027.
+   Keeps the approved white/red template. Loaded after the inline styles. */
+/* 1 Design system + 4 60-30-10: 60 white/light, 30 neutral, 10 red accent */
+:root{
+  --dm-space-1:4px;--dm-space-2:8px;--dm-space-3:16px;--dm-space-4:24px;
+  --dm-space-5:32px;--dm-space-6:40px;--dm-space-7:48px;--dm-space-8:64px;
+  --dm-accent:#e23744;--dm-accent-dark:#cb202d;
+  --dm-ease:cubic-bezier(.22,.61,.36,1);--dm-dur:220ms;
+  --dm-radius:16px;--dm-shadow:0 12px 32px rgba(226,55,68,.14);
+}
+/* 2 Eight-point grid */
+.login-main{padding:var(--dm-space-5) var(--dm-space-3)}
+.login-card{padding:var(--dm-space-5);border-radius:var(--dm-radius)}
+.login-field{margin-bottom:var(--dm-space-3)}
+.login-big{min-height:48px;margin-top:var(--dm-space-2)}
+.topbar-in{padding:var(--dm-space-2) var(--dm-space-3);gap:var(--dm-space-3)}
+.cards{gap:var(--dm-space-3)}
+/* 3 Type scale */
+.login-wordmark{font-size:clamp(32px,6vw,40px);line-height:1.1;letter-spacing:-.02em}
+.login-promise{font-size:16px;line-height:1.5}
+.login-sub,.login-note{font-size:13px;line-height:1.55}
+h1{letter-spacing:-.02em}h2{letter-spacing:-.015em}h3{letter-spacing:-.01em}
+/* 5 Hero 3D: login card tilt (JS sets --dm-rx/--dm-ry, desktop fine pointer only) */
+.login-card{transform:perspective(900px) rotateX(var(--dm-rx,0deg)) rotateY(var(--dm-ry,0deg));
+  transition:transform var(--dm-dur) var(--dm-ease),box-shadow var(--dm-dur) var(--dm-ease)}
+.login-card:hover{box-shadow:var(--dm-shadow)}
+/* 6 Scroll reveal: login/landing only, never workspace */
+.dm-reveal{opacity:.25;transform:translateY(16px);
+  transition:opacity 480ms var(--dm-ease),transform 480ms var(--dm-ease)}
+.dm-reveal.dm-in{opacity:1;transform:none}
+/* 7 Micro-interactions */
+.btn,.iconbtn,.linkbtn{transition:transform var(--dm-dur) var(--dm-ease),
+  box-shadow var(--dm-dur) var(--dm-ease),background-color var(--dm-dur) var(--dm-ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn:active,.iconbtn:active{transform:scale(.98)}
+.btn:focus-visible,.iconbtn:focus-visible,a:focus-visible{
+  outline:2px solid var(--dm-accent);outline-offset:2px}
+.search{transition:box-shadow var(--dm-dur) var(--dm-ease)}
+.search:focus-within{box-shadow:0 0 0 3px rgba(226,55,68,.18)}
+@media (max-width:480px){
+  .login-main{padding:var(--dm-space-4) var(--dm-space-3)}
+  .login-card{padding:var(--dm-space-4)}
+  .topbar-in{padding:var(--dm-space-2)}
+}
+@media (prefers-reduced-motion:reduce){
+  .login-card,.dm-reveal,.btn,.iconbtn,.linkbtn,.search{transition:none}
+  .login-card{transform:none}.dm-reveal{opacity:1;transform:none}
+}
