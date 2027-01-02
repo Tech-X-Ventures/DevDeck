@@ -58,3 +58,12 @@ repository creation, real repository linking, file upload and editing,
 and release publishing, private workspaces,
 projects, launch checklist, feedback, Insights and GitHub monitoring work today. Coming
 soon: download counts and live-site checks.
+
+## License
+Copyright (c) 2026-2027 Tech-X-Ventures.
+The source code of DevDeck is released under the [MIT License](LICENSE).
+The Tech-X-Ventures name, logo, branding and product content are not covered by the MIT License. All rights reserved.
+
+
+
+
